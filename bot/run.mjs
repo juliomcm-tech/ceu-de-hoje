@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const KIND = process.argv[2] === 'plano' ? 'plano' : 'top';
+const KIND = ['top', 'plano', 'tarde'].includes(process.argv[2]) ? process.argv[2] : (process.argv[2] || 'top'); // top = manhã; plano/tarde = o cérebro escolhe; ou um formato (quando, ordem, pquando, patudos, sorte, par…)
 const API = 'https://graph.facebook.com/v25.0';
 const { META_PAGE_ID: PAGE_ID, META_PAGE_TOKEN: TOKEN, IG_USER_ID: IG_ID } = process.env;
 const DRY = process.env.DRY_RUN === '1' || !PAGE_ID || !TOKEN;
@@ -27,8 +27,55 @@ async function make() {
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1');
     await page.waitForFunction(() => typeof botMake === 'function', null, { timeout: 60000 });
     await page.waitForTimeout(2500);
-    return await page.evaluate(k => botMake(k), KIND);
+    let job = { kind: KIND === 'tarde' ? 'plano' : KIND, theme: '' };
+    if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES())).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
+    console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
+    return await page.evaluate(j => botMake(j.kind, { theme: j.theme }), job);
   } finally { await browser.close(); }
+}
+
+// ---------- Cérebro: aprende com o que resulta melhor ----------
+// Lê as últimas publicações do Instagram e as estatísticas de cada uma (alcance, gostos, comentários, guardados, partilhas),
+// reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
+const FMT_OF = cap => { const c = (cap || '').trim();
+  if (/^✨ O Top dos signos/.test(c)) return ['top', ''];
+  if (/^🐾 O Top dos patudos/.test(c)) return ['patudos', ''];
+  let m = c.match(/^🐾 Os patudos de cada signo quando (.+?)…/); if (m) return ['pquando', m[1]];
+  m = c.match(/^😂 Os signos quando (.+?)…/); if (m) return ['quando', m[1]];
+  m = c.match(/^🏆 Os signos, do mais (.+?) ao menos/); if (m) return ['ordem', m[1]];
+  if (/^🍀 Os 3 signos/.test(c)) return ['sorte', ''];
+  if (/^💞 /.test(c)) return ['par', ''];
+  if (/^🃏 Escolhe/.test(c)) return ['escolhe', ''];
+  return ['outro', ''];
+};
+const CANDIDATOS = ['quando', 'ordem', 'pquando', 'patudos', 'sorte', 'par'];
+async function decide(themes) {
+  const wd = process.env.BOT_WD ? +process.env.BOT_WD : new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' })).getDay();
+  if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
+  if (wd === 3) return { kind: 'escolhe', theme: '' };   // quarta: pergunta interativa…
+  if (wd === 4) return { kind: 'revela', theme: '' };    // …quinta: a resposta
+  if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
+  const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
+  const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now();
+  const stats = {};
+  for (const x of posts.filter(x => now - Date.parse(x.timestamp) > 20 * 3600e3).slice(0, 30)) {
+    try { const ins = await graph(`/${x.id}/insights`, { metric: 'reach,likes,comments,saved,shares' }, 'GET'); const v = {}; (ins.data || []).forEach(d => v[d.name] = (d.values && d.values[0] ? d.values[0].value : d.total_value && d.total_value.value) || 0);
+      const score = ((v.likes || 0) + 2 * (v.comments || 0) + 3 * (v.saved || 0) + 3 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100;
+      (stats[x.f[0]] = stats[x.f[0]] || []).push(score); } catch (e) { }
+  }
+  try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
+  const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
+  console.log('🧠 Resultados por formato (pontos por 100 pessoas alcançadas):'); CANDIDATOS.forEach(f => console.log(`   ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length} ${stats[f].length === 1 ? "publicação" : "publicações"})`}`));
+  const lastTarde = posts.find(x => CANDIDATOS.includes(x.f[0])), last = lastTarde ? lastTarde.f[0] : '';
+  const pool = CANDIDATOS.filter(f => f !== last), fresh = pool.filter(f => !stats[f] || stats[f].length < 2);
+  let kind, why;
+  if (fresh.length) { kind = fresh[Math.floor(Math.random() * fresh.length)]; why = 'a experimentar um formato com poucos dados'; }
+  else if (Math.random() < 0.25) { kind = pool[Math.floor(Math.random() * pool.length)]; why = 'exploração (25% das vezes experimenta outro)'; }
+  else { kind = pool.reduce((a, b) => (avg(b) > avg(a) ? b : a)); why = 'o que está a resultar melhor'; }
+  let theme = '';
+  if (themes[kind]) { const used = new Set(posts.filter(x => x.f[0] === kind).slice(0, 20).map(x => x.f[1])), free = themes[kind].filter(t => !used.has(t)); const P = free.length ? free : themes[kind]; theme = P[Math.floor(Math.random() * P.length)]; }
+  console.log(`🧠 Escolha: ${kind}${theme ? ' · ' + theme : ''} (${why}; ontem: ${last || '—'})`);
+  return { kind, theme };
 }
 
 async function graph(p, params, method = 'POST') {
@@ -55,7 +102,7 @@ async function publishInstagram(buf, cap) {
   const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true' });
   await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
   for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
-    await sleep(15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
+    await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
     if (st.status_code === 'FINISHED') break;
     if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error('Instagram recusou o vídeo: ' + st.status_code);
     if (i === 39) throw new Error('Instagram demorou demasiado a processar o vídeo');

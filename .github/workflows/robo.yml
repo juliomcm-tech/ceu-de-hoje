@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tipo:
-        description: 'O que publicar'
+        description: 'O que publicar (plano = o robô escolhe sozinho)'
         type: choice
-        options: [top, plano]
+        options: [top, plano, quando, ordem, pquando, patudos, sorte, par]
         default: top
       ensaio:
         description: 'Só ensaio (gera o vídeo, não publica)'

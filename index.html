@@ -4745,8 +4745,10 @@ const QUANDO = {
   'vão às compras de roupa': ['Compra a primeira coisa', 'Só compra qualidade', 'Leva 10 peças para o provador', 'Compra para os filhos', 'Tudo o que brilha', 'Já sabe exatamente o que quer', 'Pede opinião a toda a gente', 'Compra tudo preto', 'Compra num país diferente', 'Só nos saldos', 'Loja vintage e única', 'Compra pela cor'],
   'perdem as chaves': ['Arromba a porta', 'Espera calmamente', 'Liga a 5 pessoas', 'Liga à mãe', 'Culpa toda a gente', 'Nunca perde as chaves', 'Procura em todos os bolsos', 'Sabe quem as levou', 'Estavam na mão o tempo todo', 'Tem cópias escondidas', 'Inventa um sistema novo', 'Estavam no frigorífico']
 };
+const ORDEM = {"teimoso": [1, 4, 7, 9, 0, 10, 5, 3, 8, 2, 6, 11], "romântico": [11, 6, 3, 1, 4, 7, 0, 5, 2, 8, 9, 10], "atrasado": [11, 8, 2, 6, 4, 10, 0, 3, 1, 7, 5, 9], "ciumento": [7, 1, 4, 3, 0, 9, 5, 11, 6, 2, 10, 8], "gastador": [4, 6, 8, 0, 1, 2, 11, 3, 10, 7, 5, 9], "dramático": [4, 3, 11, 7, 0, 6, 2, 1, 8, 5, 10, 9], "organizado": [5, 9, 1, 7, 3, 6, 10, 4, 0, 2, 8, 11], "aventureiro": [8, 0, 10, 2, 4, 7, 11, 6, 1, 9, 3, 5], "falador": [2, 8, 4, 6, 0, 10, 11, 3, 1, 5, 7, 9], "guloso": [1, 3, 4, 8, 11, 6, 0, 2, 7, 10, 5, 9], "sincero": [8, 0, 10, 5, 7, 9, 2, 4, 1, 6, 3, 11], "misterioso": [7, 11, 10, 9, 3, 5, 1, 6, 4, 2, 8, 0], "preguiçoso": [1, 11, 6, 3, 4, 2, 8, 10, 7, 0, 9, 5], "competitivo": [0, 4, 7, 9, 8, 1, 5, 10, 2, 6, 3, 11], "sensível": [11, 3, 6, 1, 4, 7, 5, 2, 0, 10, 8, 9]};
+const PQUANDO = {"ouvem o saco dos biscoitos": ["Já está à porta da cozinha", "Senta-se sem ninguém pedir", "Ladra/mia para toda a casa", "Olhar de quem não come há dias", "Exige o biscoito maior", "Espera em fila, bem educado", "Faz a sua melhor pose", "Aparece do nada, em silêncio", "Salta até ao teto", "Calcula quantos ainda há", "Abre o saco sozinho", "Já sonhava com isto"], "é hora do banho": ["Foge a correr pela casa", "Finge-se de morto", "Negocia com o olhar", "Chora como se fosse o fim", "Adora: fica lindo depois", "Já se lavou sozinho", "Aceita, mas com cara de drama", "Planeia a vingança", "Transforma o banho em festa", "Aguenta com dignidade", "Desaparece antes de começar", "Adora água, salta para a banheira"], "vão ao veterinário": ["Entra a puxar a trela", "Agarra-se ao chão da entrada", "Faz amizade com a sala toda", "Treme no colo do dono", "Quer mimos de toda a equipa", "Fica imóvel e muito sério", "Encanta o veterinário", "Olha fixamente para a seringa", "Quer cheirar tudo", "Paciente, como um senhor", "Tenta abrir a porta para fugir", "Esconde a cabeça no braço do dono"], "chega uma visita": ["Primeiro a chegar à porta", "Só se mexe se houver comida", "Mostra todos os brinquedos", "Fica no colo do dono, desconfiado", "Faz um espetáculo na sala", "Cheira os sapatos todos", "Faz charme à visita", "Observa tudo debaixo do sofá", "Salta para cima da visita", "Ignora, tem mais que fazer", "Senta-se no lugar da visita", "Dá logo carinho a toda a gente"], "o dono sai de casa": ["Ladra/mia até a porta fechar", "Volta para a cama quentinha", "Fala com os vizinhos todos", "Espera à porta, o dia todo", "Ocupa o sofá inteiro", "Arruma os brinquedos (ou não)", "Fica à janela a suspirar", "Investiga o roupeiro", "Faz uma festa na casa vazia", "Dorme com horário certo", "Inventa uma travessura nova", "Dorme abraçado à camisola do dono"], "veem outro animal na rua": ["Avança logo para conhecer", "Nem levanta a cabeça", "Faz mil perguntas com o focinho", "Esconde-se atrás das pernas do dono", "Pavoneia-se a passar", "Avalia de cima a baixo", "Quer logo ser amigo", "Fixa o olhar, não pestaneja", "Quer brincar já!", "Segue em frente, com classe", "Faz um som que ninguém conhece", "Fica a sonhar com o novo amigo"]};
 const SKY_TIPS = { rx: ['Confirma voos, reservas e mensagens', 'Lê bem antes de assinar', 'Faz cópias de segurança', 'Bom para rever e terminar coisas antigas'], cheia: ['Liberta o que já não te serve', 'Emoções à flor da pele: respira', 'Noite ótima para fotografar a Lua', 'Agradece o que já conseguiste'], nova: ['Escreve 3 desejos para este mês', 'Começa um projeto novo', 'Organiza a casa e a cabeça', 'Planta uma ideia e cuida dela'], ecl: ['Mudanças inesperadas abrem portas', 'Evita decisões precipitadas', 'Observa o que termina e o que começa', 'Nunca olhes para o Sol sem proteção'], dir: ['Mensagens e planos voltam a fluir', 'Bom para assinar o que adiaste', 'Retoma projetos parados', 'Ainda vai devagar uns dias: paciência'], sol: ['Nova energia no ar', 'Bom momento para recomeçar', 'Celebra os aniversariantes do signo', 'Ajusta os teus planos ao novo ritmo'] };
-const POST_TYPES = [['sorte', '🍀 3 signos com mais sorte'], ['quando', '😂 Os signos quando…'], ['escolhe', '🃏 Escolhe 1, 2 ou 3'], ['revela', '✨ Resposta do 1, 2 ou 3'], ['par', '💞 Identifica o teu par'], ['ceu', '🌕 Alerta do céu'], ['alma', '💫 Carta da Alma (4 cartões)']];
+const POST_TYPES = [['sorte', '🍀 3 signos com mais sorte'], ['quando', '😂 Os signos quando…'], ['ordem', '🏆 Do mais ao menos…'], ['pquando', '🐾 Os patudos quando…'], ['escolhe', '🃏 Escolhe 1, 2 ou 3'], ['revela', '✨ Resposta do 1, 2 ou 3'], ['par', '💞 Identifica o teu par'], ['ceu', '🌕 Alerta do céu'], ['alma', '💫 Carta da Alma (4 cartões)']];
 const POST_PLAN = [['ceu', 'Domingo: o céu da semana'], ['sorte', 'Segunda: começa a semana com sorte'], ['quando', 'Terça: humor para comentar'], ['escolhe', 'Quarta: pergunta interativa'], ['revela', 'Quinta: a resposta de ontem'], ['par', 'Sexta: identifica o teu par'], ['quando', 'Sábado: humor de fim de semana']];
 // ---------- desenho dos posts ----------
 function postHead(ctx, W, kicker, title, y = 120) {
@@ -4765,12 +4767,21 @@ async function drawPost(type, opt = {}) {
       ctx.fillStyle = '#eef'; ctx.font = 'italic 500 30px Manrope'; wrap(ctx, `«${firstSentence(r.headline)}»`, 100, y + 180, W - 200, 38, 2, 'left'); y += 300; });
     brandFoot(ctx, W, H); return { c, cap: `🍀 Os 3 signos com mais sorte esta semana:\n🥇 ${SIGNS[R[0].si].n}\n🥈 ${SIGNS[R[1].si].n}\n🥉 ${SIGNS[R[2].si].n}\n\nO teu está na lista? Comenta o teu signo 👇\n\n${TAGS}` };
   }
-  if (type === 'quando') {
-    const th = opt.theme || Object.keys(QUANDO)[Math.floor(seeded(seed)() * Object.keys(QUANDO).length)], L = QUANDO[th]; bg(ctx, W, H, seed, ['#c2457a', '#2a0a20']);
-    postHead(ctx, W, 'Os signos quando…', `…${th}`, 100); const cw = (W - 120) / 3, ch = 245;
+  if (type === 'quando' || type === 'pquando') {
+    const pet = type === 'pquando', D = pet ? PQUANDO : QUANDO, K = Object.keys(D), th = D[opt.theme] ? opt.theme : K[Math.floor(seeded(seed)() * K.length)], L = D[th]; bg(ctx, W, H, seed, pet ? ['#2f8f6a', '#0a2a20'] : ['#c2457a', '#2a0a20']);
+    postHead(ctx, W, pet ? 'Os patudos de cada signo quando…' : 'Os signos quando…', `…${th}`, 100); const cw = (W - 120) / 3, ch = 245;
     for (let i = 0; i < 12; i++) { const x = 60 + (i % 3) * cw, y = 290 + Math.floor(i / 3) * ch; ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(ctx, x + 8, y, cw - 16, ch - 18, 26); ctx.fill(); ctx.restore(); ctx.textAlign = 'center'; glyph(i, x + cw / 2, y + 70, 54); ctx.fillStyle = '#f2c76e'; ctx.font = '700 24px Manrope'; ctx.fillText(SIGNS[i].n.toUpperCase(), x + cw / 2, y + 108); ctx.fillStyle = '#fff'; ctx.font = '500 25px Manrope'; wrap(ctx, L[i], x + cw / 2, y + 145, cw - 40, 31, 3, 'center'); }
-    brandFoot(ctx, W, H); return { c, cap: `😂 Os signos quando ${th}…\n\nQual é o teu? Identifica quem é mesmo assim 👇\n\n${TAGS} #humor`, theme: th };
+    brandFoot(ctx, W, H); return { c, theme: th, cap: pet ? `🐾 Os patudos de cada signo quando ${th}…\n\nO teu é assim? Comenta o signo do teu patudo 👇\n\n${TAGS} #caes #gatos #animaisdeestimacao` : `😂 Os signos quando ${th}…\n\nQual é o teu? Identifica quem é mesmo assim 👇\n\n${TAGS} #humor` };
   }
+  if (type === 'ordem') {
+    const K = Object.keys(ORDEM), th = ORDEM[opt.theme] ? opt.theme : K[Math.floor(seeded(seed)() * K.length)], O = ORDEM[th]; bg(ctx, W, H, seed, ['#d08a2a', '#2a1606']);
+    postHead(ctx, W, 'Os signos', `Do mais ${th} ao menos ${th}`, 100); const y0 = 285, rh = 78, md = ['🥇', '🥈', '🥉'];
+    O.forEach((si, k) => { const y = y0 + k * rh; ctx.save(); ctx.fillStyle = k < 3 ? 'rgba(255,215,120,.16)' : 'rgba(255,255,255,.07)'; rr(ctx, 70, y, W - 140, rh - 10, 20); ctx.fill(); ctx.restore();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffe9a8'; ctx.font = k < 3 ? `40px ${EMOJI_F}` : '700 34px Manrope'; ctx.fillText(k < 3 ? md[k] : (k + 1) + 'º', 96, y + 50); glyph(si, 230, y + 36, 44); ctx.fillStyle = '#fff'; ctx.font = '700 38px "Cormorant Garamond"'; ctx.fillText(SIGNS[si].n, 280, y + 50);
+      const bw = (W - 140 - 560) * (1 - k / 12); ctx.save(); ctx.globalAlpha = .85; ctx.fillStyle = '#f2c76e'; rr(ctx, W - 100 - bw, y + 28, bw, 14, 7); ctx.fill(); ctx.restore(); });
+    brandFoot(ctx, W, H); return { c, theme: th, rows: O.map((si, k) => [70, y0 + k * rh, W - 140, rh - 10]), cap: `🏆 Os signos, do mais ${th} ao menos ${th}:\n\n🥇 ${SIGNS[O[0]].n}\n🥈 ${SIGNS[O[1]].n}\n🥉 ${SIGNS[O[2]].n}\n…\n12º ${SIGNS[O[11]].n}\n\nConcordas? Identifica o mais ${th} que conheces 👇\n\n${TAGS} #humor` };
+  }
+
   if (type === 'escolhe' || type === 'revela') {
     const ds = type === 'revela' ? dayStr(noonJd(t) - (wdOf(t) === 4 ? 1 : 0)) : t, r = seeded('fb3' + mondayOf(ds)), ids = []; while (ids.length < 3) { const k = Math.floor(r() * 22); if (!ids.includes(k)) ids.push(k); }
     bg(ctx, W, H, seed, ['#4a1d8a', '#0a0616']); const y0 = postHead(ctx, W, type === 'escolhe' ? 'Escolhe uma carta' : 'A tua resposta', type === 'escolhe' ? 'Escolhe 1, 2 ou 3' : 'O que te saiu?', 100);
@@ -4801,48 +4812,52 @@ async function drawPost(type, opt = {}) {
   SKY_TIPS[k].forEach(tp => { ctx.textAlign = 'left'; ctx.fillStyle = '#f2c76e'; ctx.font = `40px ${EMOJI_F}`; ctx.fillText('✦', 130, y); ctx.fillStyle = '#fff'; ctx.font = '500 36px Manrope'; wrap(ctx, tp, 190, y, W - 300, 44, 2, 'left'); y += 95; });
   brandFoot(ctx, W, H); return { c, cap: `${e.ic} ${e.t}: ${when}!\n\n${SKY_TIPS[k].map(x => '✦ ' + x).join('\n')}\n\nGuarda este post e partilha com quem precisa de saber 🔔\n\n${TAGS}` };
 }
+const STU_TH = { quando: QUANDO, pquando: PQUANDO, ordem: ORDEM };
 function openStudio(type) {
   const wd = wdOf(todayStr()), sug = POST_PLAN[wd][0]; type = type || ST.postType || sug; ST.postType = type;
   $('#infoTitle').textContent = '📣 Estúdio de posts e reels';
   $('#infoBody').innerHTML = `<div class="box stu"><p class="note">📅 Hoje (${WDAY[wd][0].toLowerCase()}) sugerimos: <b>${POST_TYPES.find(x => x[0] === sug)[1]}</b></p><div class="chips stc">${POST_TYPES.map(x => `<button class="qchip${x[0] === type ? ' on' : ''}" data-pt="${x[0]}">${x[1]}</button>`).join('')}</div>
-    ${type === 'quando' ? `<select id="stTh">${Object.keys(QUANDO).map(k => `<option${k === ST.postTheme ? ' selected' : ''}>${k}</option>`).join('')}</select>` : ''}
+    ${STU_TH[type] ? `<select id="stTh">${Object.keys(STU_TH[type]).map(k => `<option${k === ST.postTheme ? ' selected' : ''}>${type === 'ordem' ? 'Do mais ao menos ' + k : k}</option>`).join('')}</select>` : ''}
     <div class="stprev" id="stPrev"><p class="note">A desenhar…</p></div><label>Legenda (podes editar)<textarea id="stCap" rows="6"></textarea></label>
     <div class="drow"><button class="btn main" id="stSh">📤 Partilhar</button><button class="btn" id="stRl">🎬 Criar reel</button><button class="btn" id="stCp">📋 Copiar legenda</button></div><p class="note">🎬 O reel anima esta publicação. Escolhe a música já no Instagram ou no Facebook: dá mais alcance.</p></div>
     <div class="box"><h3>🗓️ O plano da semana</h3>${POST_PLAN.map((p, k) => `<p class="${k === wd ? 'today' : ''}">${k === wd ? '👉 ' : ''}${p[1]}</p>`).join('')}<p class="note">As imagens saem nas cores do teu ambiente e com o nome da tua página (Definições → Para quem publica). Os signos com sorte e os alertas são calculados com o céu real.</p></div>`;
   if (!$('#infoDlg').open) $('#infoDlg').showModal(); $('#infoDlg').scrollTop = 0;
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => openStudio(b.dataset.pt));
-  if ($('#stTh')) $('#stTh').onchange = () => { ST.postTheme = $('#stTh').value; openStudio('quando'); };
+  if ($('#stTh')) $('#stTh').onchange = () => { ST.postTheme = $('#stTh').value.replace(/^Do mais ao menos /, ''); openStudio(type); };
   drawPost(type, { theme: ST.postTheme }).then(r => { ST._post = r; $('#stPrev').innerHTML = r.cs ? `<div class="stmulti">${r.cs.map(x => `<img src="${stampOnce(x).toDataURL('image/jpeg', .8)}" alt="">`).join('')}</div><p class="note">4 cartões: publica-os juntos, em carrossel.</p>` : `<img src="${stampOnce(r.c).toDataURL('image/jpeg', .85)}" alt="">`; $('#stCap').value = r.cap; });
   $('#stSh').onclick = () => ST._post && shareCanvases(ST._post.cs ? ST._post.cs.map((c, i) => ({ name: `carta-da-alma-${i + 1}`, c })) : [{ name: 'post-' + type, c: ST._post.c }], $('#stCap').value);
   $('#stCp').onclick = () => copyAny($('#stCap').value);
-  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (type === 'quando' && r.c) return quandoReel(r.c, cap); reelFromCards(r.cs || [r.c], cap, 'reel-' + type); };
+  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if ((type === 'quando' || type === 'pquando' || type === 'ordem') && r.c) return quandoReel(r.c, cap, r.rows); reelFromCards(r.cs || [r.c], cap, 'reel-' + type); };
 }
-// «Os signos quando…» em vídeo: os 12 cartões viram-se um a um
-function buildQuandoReel(post, btn) {
-  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = .9, dur = t0 + n * st + 2.4;
+// «Os signos quando…» e «Do mais ao menos…» em vídeo: os cartões viram-se um a um (no ranking, do 12º ao 1º)
+function buildQuandoReel(post, btn, rows) {
+  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = rows ? 1 : .9, dur = t0 + n * st + 2.4;
+  const R = rows ? rows.map(r => [r[0], oy + r[1], r[2], r[3], 18]).reverse() : [...Array(12)].map((_, i) => [60 + (i % 3) * cw + 8, oy + 290 + Math.floor(i / 3) * ch, cw - 16, ch - 18, 26]);
   return recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
-    for (let i = 0; i < n; i++) { const x = 60 + (i % 3) * cw + 8, y = oy + 290 + Math.floor(i / 3) * ch, p = Math.max(0, Math.min(1, (t - t0 - i * st) / .35)); if (p >= 1) continue;
-      ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#1b1030'; rr(ctx, x, y, cw - 16, ch - 18, 26); ctx.fill(); ctx.fillStyle = '#f2c76e'; ctx.textAlign = 'center'; ctx.font = '700 90px "Cormorant Garamond"'; ctx.fillText('?', x + (cw - 16) / 2, y + 150); ctx.restore(); }
-    if (t > t0 + n * st + .3) { const e = Math.min(1, (t - t0 - n * st - .3) / .5); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText('Qual é o teu? Comenta 👇', 540, oy + 1350 + 120); ctx.restore(); }
+    R.forEach(([x, y, w, h, rad], i) => { const p = Math.max(0, Math.min(1, (t - t0 - i * st) / .35)); if (p >= 1) return;
+      ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#1b1030'; rr(ctx, x, y, w, h, rad); ctx.fill(); ctx.fillStyle = '#f2c76e'; ctx.textAlign = 'center'; ctx.font = rows ? '700 44px Manrope' : '700 90px "Cormorant Garamond"'; ctx.fillText(rows ? (n - i) + 'º' : '?', x + w / 2, y + (rows ? h / 2 + 16 : 150)); ctx.restore(); });
+    if (t > t0 + n * st + .3) { const e = Math.min(1, (t - t0 - n * st - .3) / .5); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText(rows ? 'Concordas? Comenta 👇' : 'Qual é o teu? Comenta 👇', 540, oy + 1350 + 120); ctx.restore(); }
   }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
 }
-async function quandoReel(post, cap) {
-  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b); } finally { b.remove(); } if (!r) return;
-  showReel(r, cap, 'reel-os-signos-quando');
+async function quandoReel(post, cap, rows) {
+  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b, rows); } finally { b.remove(); } if (!r) return;
+  showReel(r, cap, 'reel-' + (rows ? 'do-mais-ao-menos' : 'os-signos-quando'));
 }
 // legenda curta para reels (o Instagram aceita no máximo 2200 caracteres)
-function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; return `✨ O Top dos signos de hoje (${periodLabel()})\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nQual foi o teu lugar? Comenta o teu signo 👇\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
-// robô de publicações: gera o vídeo e a legenda sem tocar no ecrã. kind: 'top' (manhã) ou 'plano' (publicação do plano da semana)
-async function botMake(kind) {
-  await fontsReady(); let o = null, name = '';
-  if (kind === 'top') { ST.type = 'top'; ST.mode = 'dia'; o = await buildTopReel(null); name = 'top-' + todayStr(); if (o) o.cap = topReelCap(); }
-  else { const type = POST_PLAN[wdOf(todayStr())][0], post = await drawPost(type, {}); name = type + '-' + todayStr();
-    const r = type === 'quando' && post.c ? await buildQuandoReel(post.c, null) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
+function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; if (ST.pets) return `🐾 O Top dos patudos de hoje (${periodLabel()})\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nDe que signo é o teu patudo? Comenta 👇\nO dia do teu animal, grátis, em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo`; return `✨ O Top dos signos de hoje (${periodLabel()})\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nQual foi o teu lugar? Comenta o teu signo 👇\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+// robô de publicações: gera o vídeo e a legenda sem tocar no ecrã.
+// kind: 'top' (Top do dia), 'patudos' (Top dos patudos), 'plano' (plano da semana) ou um tipo do estúdio (sorte, quando, pquando, ordem, par, ceu, escolhe, revela); opt.theme escolhe o tema
+async function botMake(kind, opt = {}) {
+  await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
+  if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); ST.pets = false; }
+  else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
+    const r = (type === 'quando' || type === 'pquando' || type === 'ordem') && post.c ? await buildQuandoReel(post.c, null, post.rows) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
     o = r ? { r, cap: post.cap } : null; }
   if (!o) throw new Error('não consegui gravar o vídeo');
   const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name };
+  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name, fmt, theme };
 }
+const BOT_THEMES = () => ({ quando: Object.keys(QUANDO), pquando: Object.keys(PQUANDO), ordem: Object.keys(ORDEM) });
 
 // ---------- Tarot: elementos, 3 cartas, casal, semana ----------
 const PEL = { 'Urano e o elemento Ar': 'ar', 'Mercúrio': 'ar', 'a Lua': 'agua', 'Vénus': 'terra', 'Júpiter': 'fogo', 'Neptuno e o elemento Água': 'agua', 'Marte': 'fogo', 'o Sol': 'fogo', 'Plutão e o elemento Fogo': 'fogo', 'Saturno': 'terra' };
@@ -6283,7 +6298,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '29.11.2026 13:00';
+const APP_VERSION = '29.11.2026 13:15';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
