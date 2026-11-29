@@ -1,5 +1,5 @@
 // ===== App de telemóvel =====
-const APP_VERSION = '28.11.2026 00:45';
+const APP_VERSION = '29.11.2026 12:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -375,8 +375,8 @@ async function loadIntOnline(t) {
   try {
     if (t === 'livros') {
       const authors = [...new Set(L.filter(x => x.rating >= 4 || x.status === 2).map(x => x.by).filter(Boolean))];
-      if (authors.length) { const news = await cachedDaily('ceu_news', () => authorNews(authors)); const hv = new Set(L.map(x => norm2(x.title))); const nn = news.filter(n => !hv.has(norm2(n.title))).slice(0, 4); if (nn.length) h += `<div class="box"><h3>📢 Novidades dos teus autores</h3>${nn.map(n => `<div class="sug">${n.cover ? `<img src="${n.cover}" alt="">` : '<span class="ph0">📚</span>'}<div><b>${esc(n.title)}</b><small>${esc(n.by)} · ${n.year}</small></div><button class="ib addsug" data-t="${esc(n.title)}" data-b="${esc(n.by)}" data-c="${esc(n.cover)}">＋</button></div>`).join('')}</div>`; }
-      const S = intStats(t); if (S.topG) { const sg = await cachedDaily('ceu_sug_' + S.topG[0], () => bookSuggest(S.topG[0], L)); if (sg.length) h += `<div class="box"><h3>💡 Sugestões de ${S.topG[0].toLowerCase()}</h3>${sg.map(n => `<div class="sug">${n.cover ? `<img src="${n.cover}" alt="">` : '<span class="ph0">📚</span>'}<div><b>${esc(n.title)}</b><small>${esc(n.by)}</small></div><button class="ib addsug" data-t="${esc(n.title)}" data-b="${esc(n.by)}" data-c="${esc(n.cover)}">＋</button></div>`).join('')}</div>`; }
+      if (authors.length) try { const news = await cachedDaily('ceu_news', () => authorNews(authors)); const hv = new Set(L.map(x => norm2(x.title))); const nn = news.filter(n => !hv.has(norm2(n.title))).slice(0, 4); if (nn.length) h += `<div class="box"><h3>📢 Novidades dos teus autores</h3>${nn.map(n => `<div class="sug">${n.cover ? `<img src="${n.cover}" alt="">` : '<span class="ph0">📚</span>'}<div><b>${esc(n.title)}</b><small>${esc(n.by)} · ${n.year}</small></div><button class="ib addsug" data-t="${esc(n.title)}" data-b="${esc(n.by)}" data-c="${esc(n.cover)}">＋</button></div>`).join('')}</div>`; } catch (e) { }
+      const S = intStats(t); if (S.topG) { const sg = await bookSuggest(S.topG[0], L); if (sg.length) h += `<div class="box"><h3>💡 Sugestões de ${S.topG[0].toLowerCase()}</h3>${sg.map(n => `<div class="sug">${n.cover ? `<img src="${n.cover}" alt="">` : '<span class="ph0">📚</span>'}<div><b>${esc(n.title)}</b><small>${esc(n.by)}</small></div><button class="ib addsug" data-t="${esc(n.title)}" data-b="${esc(n.by)}" data-c="${esc(n.cover)}">＋</button></div>`).join('')}</div>`; }
     }
     if (t === 'series') {
       const tv = L.filter(x => x.tvmaze && x.status !== 2); let changed = false;
@@ -593,6 +593,26 @@ async function shareCanvases(list, cap) {
   $('#imgsBody').querySelectorAll('button').forEach(b => b.onclick = async () => { const x = list[+b.dataset.k]; await saveBlob(await blobOf(x.c), x.name + '.jpg'); });
   $('#imgs').showModal(); toast('Texto copiado');
 }
+// menu de partilha: imagens ou reel
+function shareMenu(title, items) {
+  let d = $('#shMenu'); if (!d) { d = document.createElement('dialog'); d.id = 'shMenu'; d.className = 'shmenu'; document.body.appendChild(d); }
+  d.innerHTML = `<h2>${esc(title)}</h2>${items.map((x, i) => `<button class="shopt" data-i="${i}"><span>${x[0]}</span><b>${esc(x[1])}<small>${esc(x[2])}</small></b></button>`).join('')}<div class="dlgfoot"><button class="btn" data-x>Fechar</button></div>`;
+  d.querySelector('[data-x]').onclick = () => d.close();
+  d.querySelectorAll('.shopt').forEach(b => b.onclick = async () => { const it = items[+b.dataset.i]; d.close(); await it[3](b); });
+  d.showModal();
+}
+function topShareMenu() {
+  const rb = $('#shareBtn');
+  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)]]);
+  if (ST.type === 'anos' && ST.bd) return shareMenu('Partilhar parabéns', [['🖼️', 'Partilhar cartão', 'A imagem dos parabéns', () => shareCurrent()], ['🎬', 'Criar reel', 'O cartão animado, em vídeo', () => reelFromCards([bdDraw(ST.bd, 'feed')], bdCap(ST.bd), 'reel-parabens', rb)]]);
+  let post = null; try { post = buildPost(ST.type); } catch (e) { }
+  if (!post || !post.cs || !post.cs.length) return shareCurrent();
+  shareMenu('Partilhar', [['🖼️', 'Partilhar imagens', post.cs.length > 1 ? `${post.cs.length} imagens, prontas para publicar` : 'A imagem, pronta para publicar', () => shareCurrent()], ['🎬', 'Criar reel', 'As imagens animadas, em vídeo', () => reelFromCards(post.cs.map(x => x.c), post.cap, 'reel-' + ST.type, rb)]]);
+}
+function sheetShareMenu() {
+  const S = $('#sheet'), c = S._canvas, nm = S._name || 'cartao', cap = S._cap || '', extra = S._extra || [];
+  shareMenu('Partilhar este cartão', [['🖼️', 'Partilhar cartão', 'Imagem para publicação (4:5)', () => shareCanvases(extra.concat([{ name: nm, c }]), cap)], ['📱', 'Partilhar em story', 'Imagem 9:16 para stories e estados', () => shareCanvases([{ name: nm + '-story', c: storyOf(c, nm) }], cap)], ['🎬', 'Criar reel', 'O cartão animado, em vídeo', b => reelFromCards(extra.map(x => x.c).concat([c]), cap, 'reel-' + nm, b)]]);
+}
 async function shareCurrent() {
   const btn = $('#shareBtn'); btn.disabled = true;
   try { if (ST.type === 'anos' && ST.bd) { await shareCanvases([{ name: 'parabens', c: bdDraw(ST.bd, ST.fmt === 'story' ? 'story' : 'feed') }], bdCap(ST.bd)); return; } const { cs, cap } = buildPost(ST.type); await shareCanvases(cs, cap); } finally { btn.disabled = false; }
@@ -653,7 +673,7 @@ async function init() {
   $('#when').onclick = () => { ST.date = todayStr(); render(); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { ST.type = b.dataset.t; render(); window.scrollTo({ top: 0 }); });
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { ST.mode = b.dataset.m; render(); });
-  $('#shareBtn').onclick = shareCurrent;
+  $('#shareBtn').onclick = topShareMenu;
   const pinUi = () => { $('#pinState').textContent = hasPin() ? '🔒 PIN ativo' : 'Sem PIN'; $('#pinDel').hidden = !hasPin(); };
   pinUi();
   $('#pinSet').onclick = async () => { const v = $('#pinNew').value.trim(); if (!/^\d{4,6}$/.test(v)) { toast('O PIN tem de ter 4 a 6 números'); return; } await setPin(v); store.set('ceu_pinlen', String(v.length)); $('#pinNew').value = ''; pinUi(); toast('PIN guardado 🔒'); };
@@ -665,7 +685,7 @@ async function init() {
   document.querySelectorAll('.installBtn').forEach(b => { b.onclick = doInstall; b.hidden = isStandalone(); });
   $('#installHelp').innerHTML = isIOS() ? '<p><b>iPhone:</b> abre no Safari ou no Chrome, toca em <b>Partilhar</b> (□↑) e escolhe <b>«Adicionar ao ecrã principal»</b>.</p>' : '<p><b>Android (Chrome):</b> toca nos <b>⋮</b> em cima à direita e escolhe <b>«Instalar app»</b> ou <b>«Adicionar ao ecrã principal»</b>.</p>';
   if (!isStandalone() && !store.get('ceu_inst_hide')) { $('#instBanner').hidden = false; if ($('#instHow')) $('#instHow').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No Safari: Partilhar ⬆️ → «Adicionar ao ecrã principal».' : 'Fica no ecrã do telemóvel, como uma app.'; $('#instClose').onclick = () => { $('#instBanner').hidden = true; store.set('ceu_inst_hide', '1'); }; $('#instGo').onclick = doInstall; }
-  $('#sheetShare').onclick = () => shareCanvases(($('#sheet')._extra || []).concat([{ name: $('#sheet')._name, c: $('#sheet')._canvas }]), $('#sheet')._cap);
+  $('#sheetShare').onclick = sheetShareMenu;
   $('#sheetPrev').onclick = () => openSheet(SHEET - 1); $('#sheetNext').onclick = () => openSheet(SHEET + 1);
   let tx = null; $('#sheetBody').addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
   $('#sheetBody').addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 70) openSheet(SHEET + (dx < 0 ? 1 : -1)); tx = null; });

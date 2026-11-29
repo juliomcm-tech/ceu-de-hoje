@@ -197,7 +197,7 @@ function bindLend(t, id) {
 }
 function lentReminders() {
   const L = intList('livros').filter(x => x.lent && lentDays(x) >= 30); if (!L.length) return '';
-  return `<div class="box careful2">${L.map(x => `<p>🤝 <b>«${esc(x.title)}»</b> está com ${esc(x.lent.to)} há ${lentDays(x)} dias. Já pediste de volta?</p>`).join('')}</div>`;
+  return `<div class="box careful2">${L.map(x => `<p>🤝 <b>«${esc(x.title)}»</b> está com ${esc(x.lent.to)} há ${pl(lentDays(x), 'dia', 'dias')}. Já pediste de volta?</p>`).join('')}</div>`;
 }
 
 // ---------- Meta de leitura ----------
@@ -210,7 +210,7 @@ function goalBox() {
   const R = 46, Cc = 2 * Math.PI * R;
   const msg = done >= g ? `🏆 Meta cumprida! ${done > g ? `Já vais ${done - g} acima.` : 'Parabéns!'}` : diff >= 1 ? `🚀 Vais ${Math.floor(diff)} livro${Math.floor(diff) > 1 ? 's' : ''} à frente do ritmo.` : diff <= -1 ? `🐢 Estás ${Math.ceil(-diff)} livro${Math.ceil(-diff) > 1 ? 's' : ''} atrás do ritmo. Ainda vais a tempo!` : '✨ Vais mesmo no ritmo certo.';
   const left = g - done, daysLeft = Math.max(1, diy - doy), per = left > 0 ? Math.round(daysLeft / left) : 0;
-  return `<div class="box goal"><div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" class="rbg"/><circle cx="55" cy="55" r="${R}" class="rfg" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * (1 - pct)}"/></svg><b>${done}<small>/${g}</small></b></div><div><h3>🎯 Meta ${y}</h3><p>${msg}</p>${left > 0 ? `<p class="note">Faltam ${left}: um livro a cada ${per} dias.</p>` : ''}<button class="link" id="goalEd">mudar meta</button></div></div>`;
+  return `<div class="box goal"><div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${R}" class="rbg"/><circle cx="55" cy="55" r="${R}" class="rfg" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc * (1 - pct)}"/></svg><b>${done}<small>/${g}</small></b></div><div><h3>🎯 Meta ${y}</h3><p>${msg}</p>${left > 0 ? `<p class="note">Faltam ${left}: um livro ${per === 1 ? 'por dia' : `a cada ${per} dias`}.</p>` : ''}<button class="link" id="goalEd">mudar meta</button></div></div>`;
 }
 function bindGoal() { if ($('#goalSet')) $('#goalSet').onclick = () => { const n = +$('#goalIn').value; if (n > 0) { goalSet(todayStr().slice(0, 4), n); ST.goalEdit = false; render(); } }; if ($('#goalEd')) $('#goalEd').onclick = () => { ST.goalEdit = true; render(); }; }
 
@@ -364,7 +364,7 @@ async function buildYearBook(y) {
     const T = tarotFor((D.p.name || '') + y + 'ano'), py = D.p.d ? personalYear(D.p.d, y) : null;
     const items = [];
     if (sg) items.push(`Nasceste com o Sol em ${sg.n}, signo de ${sg.el === 'agua' ? 'água' : sg.el}.`);
-    items.push(`${y} foi o ano chinês do ${D.cn.n} ${D.cn.e} (${D.cn.el}).`);
+    items.push(`${y} foi o ano chinês ${cnDo(D.cn.n)} ${D.cn.e} (${D.cn.el}).`);
     if (py) items.push(`Viveste o teu ano pessoal ${py}: ${YEAR_MEAN[py]}.`);
     items.push(D.sJ.jupiter.sign === D.sD.jupiter.sign ? `Júpiter, o planeta da sorte, passou o ano em ${SIGNS[D.sJ.jupiter.sign].n}.` : `Júpiter, o planeta da sorte, começou o ano em ${SIGNS[D.sJ.jupiter.sign].n} e terminou em ${SIGNS[D.sD.jupiter.sign].n}.`);
     items.push(D.sJ.saturn.sign === D.sD.saturn.sign ? `Saturno, o mestre da paciência, esteve em ${SIGNS[D.sJ.saturn.sign].n}.` : `Saturno, o mestre da paciência, mudou de ${SIGNS[D.sJ.saturn.sign].n} para ${SIGNS[D.sD.saturn.sign].n}.`);
@@ -463,7 +463,7 @@ async function buildYearBook(y) {
     if (A.learn) mid += `Aprendeste ${/^que\b/i.test(A.learn) ? '' : 'que '}${lowFirst(A.learn)}. `;
     if (A.leave) mid += `E deixaste para trás ${lowFirst(A.leave)}.`;
     parts.push(mid.trim());
-    parts.push(`O céu de ${y + 1} traz Júpiter em ${jn.n}${hj ? `, a abrir portas n${AREA[hj]}` : ''}. ${py2 ? `Vais viver o teu ano pessoal ${py2}: ${YEAR_MEAN[py2]}. ` : ''}É o ano chinês do ${D.cnNext.n} ${D.cnNext.e}, e a carta que te acompanha é ${T2[0]}: ${T2[2].replace(/viagem|viajar/g, 'caminho')}.`);
+    parts.push(`O céu de ${y + 1} traz Júpiter em ${jn.n}${hj ? `, a abrir portas n${AREA[hj]}` : ''}. ${py2 ? `Vais viver o teu ano pessoal ${py2}: ${YEAR_MEAN[py2]}. ` : ''}É o ano chinês ${cnDo(D.cnNext.n)} ${D.cnNext.e}, e a carta que te acompanha é ${T2[0]}: ${T2[2].replace(/viagem|viajar/g, 'caminho')}.`);
     if (A.wish) parts.push(`O teu desejo: ${lowFirst(A.wish)}. Que se cumpra. ✨`.replace(' ✨', ''));
     parts.push(`Com carinho,\n${first || 'eu'}, em ${y}`);
     const avail = H - 160 - yy; let size = 36, L; do { ctx.font = `500 ${size}px "Cormorant Garamond"`; L = parts.reduce((n, p) => n + linesOf(ctx, p, W - 280).length + 1, 0); size -= 2; } while (L * (size + 2) * 1.3 > avail && size > 24); size += 2;
@@ -730,7 +730,7 @@ async function vetPdf(i) {
   const newPage = () => { [c, ctx] = newCanvas(W, H); ctx.__noTheme = true; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#222'; y = 110; pages.push({ c }); };
   const L = (t, f = '500 30px Manrope', col = '#222', dy = 46) => { if (y > H - 120) newPage(); ctx.font = f; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(t, 100, y); y += dy; };
   newPage();
-  ctx.fillStyle = '#13795b'; ctx.fillRect(0, 0, W, 16); L(`Ficha de ${a.name}`, '700 56px Manrope', '#111', 70); L(`${sp[2]}${a.breed ? ' · ' + a.breed : ''} · nascido(a) a ${a.d.split('-').reverse().join('/')} (${ageOn(a.d)} anos)${a.adopt ? ' · adotado(a) a ' + a.adopt.split('-').reverse().join('/') : ''}`, '500 28px Manrope', '#555', 60);
+  ctx.fillStyle = '#13795b'; ctx.fillRect(0, 0, W, 16); L(`Ficha de ${a.name}`, '700 56px Manrope', '#111', 70); L(`${sp[2]}${a.breed ? ' · ' + a.breed : ''} · nascido(a) a ${a.d.split('-').reverse().join('/')} (${ageOn(a.d) < 1 ? 'menos de 1 ano' : pl(ageOn(a.d), 'ano', 'anos')})${a.adopt ? ' · adotado(a) a ' + a.adopt.split('-').reverse().join('/') : ''}`, '500 28px Manrope', '#555', 60);
   const pesos = C.filter(x => x.k === 'peso'); if (pesos[0]) L(`Peso atual: ${pesos[0].kg} kg (${pesos[0].d.split('-').reverse().join('/')})`, '600 30px Manrope', '#222', 60);
   for (const k of ['vac', 'des', 'vet', 'peso', 'banho']) { const R = C.filter(x => x.k === k); if (!R.length) continue; y += 14; L(`${CARE_T[k][1]}`, '700 34px Manrope', '#13795b', 50); ctx.strokeStyle = '#ddd'; ctx.beginPath(); ctx.moveTo(100, y - 34); ctx.lineTo(W - 100, y - 34); ctx.stroke(); R.forEach(x => L(`${x.d.split('-').reverse().join('/')}   ${x.kg ? x.kg + ' kg   ' : ''}${x.note || ''}${x.next ? '   (próxima: ' + x.next.split('-').reverse().join('/') + ')' : ''}`)); }
   if (!C.length) L('Ainda sem registos na caderneta.', 'italic 500 30px Manrope', '#777');

@@ -21,10 +21,10 @@ const PL = {
   venus: { n: 'Vénus', g: '♀', cor: 'Verde-esmeralda', hex: '#3ccf8e', kw: 'o amor', f: 1 },
   mars: { n: 'Marte', g: '♂', cor: 'Vermelho', hex: '#ef4444', kw: 'a ação', f: 0 },
   jupiter: { n: 'Júpiter', g: '♃', cor: 'Azul-real', hex: '#4f7cff', kw: 'a sorte', f: 0 },
-  saturn: { n: 'Saturno', g: '♄', cor: 'Preto', hex: '#9aa3b2', kw: 'a responsabilidade', f: 0 },
+  saturn: { n: 'Saturno', g: '♄', cor: 'Cinzento-chumbo', hex: '#9aa3b2', kw: 'a responsabilidade', f: 0 },
   uranus: { n: 'Urano', g: '♅', cor: 'Turquesa', hex: '#4fd1c5', kw: 'as surpresas', f: 0 },
   neptune: { n: 'Neptuno', g: '♆', cor: 'Azul-mar', hex: '#7c9cff', kw: 'os sonhos', f: 0 },
-  pluto: { n: 'Plutão', g: '♇', cor: 'Bordô', hex: '#b5527a', kw: 'a transformação', f: 0 }
+  pluto: { n: 'Plutão', g: '♇', cor: 'Grená', hex: '#b5527a', kw: 'a transformação', f: 0 }
 };
 const ASP_TXT = { conj: ['em conjunção com', 'une-se a'], sext: ['em sextil com', 'abre portas a'], quad: ['em quadratura com', 'choca com'], tri: ['em trígono com', 'flui com'], opo: ['em oposição a', 'confronta'] };
 const ASP_G = { conj: '☌', sext: '⚹', quad: '□', tri: '△', opo: '☍' };

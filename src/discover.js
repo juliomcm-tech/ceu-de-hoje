@@ -70,7 +70,8 @@ function lifeFacts() {
   return out;
 }
 const numa = k => k === 0 || k === 6 ? 'num' : 'numa';
-function moonEmoji(e) { return ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.round(e / 45) % 8]; }
+const MOON_ICO = { 'Lua Nova': '🌑', 'Lua Crescente': '🌒', 'Quarto Crescente': '🌓', 'Crescente Gibosa': '🌔', 'Lua Cheia': '🌕', 'Minguante Gibosa': '🌖', 'Quarto Minguante': '🌗', 'Lua Minguante': '🌘' };
+function moonEmoji(e) { return MOON_ICO[moonPhaseName(e)] || '🌙'; }
 // ---------- padrões teus (só aparecem com dados suficientes) ----------
 function cyPhaseOn(ds, o, st) {
   const S = st.S; let i = -1; for (let k = 0; k < S.length; k++) if (S[k].d <= ds) i = k; if (i < 0) return null;

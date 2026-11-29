@@ -757,7 +757,7 @@ const STAR_TONES = { // os 4 tons da app, para a imagem da constelação
   astral: { nm: 'Astral', bg: ['#2b1f66', '#06061a'], ink: '#eeedff', mute: '#b9b9e6', acc: '#f2c76e', star: '#fff1c4', dust: '#ffffff', neb: ['#7b5cff', '#ff6fb5', '#3fb8ff'], spk: ['#ffffff', '#f2c76e'] },
   branco: { nm: 'Branco', bg: ['#ffffff', '#ececf6'], ink: '#1d1d2b', mute: '#6a6a85', acc: '#c99a2e', star: '#2c2c44', dust: '#5a5a7a', neb: ['#c9b8ff', '#ffd9a0', '#a8d8ff'], spk: ['#c99a2e', '#8a7cd6'] },
   menta: { nm: 'Menta', bg: ['#f4fdf9', '#c9efdd'], ink: '#12332a', mute: '#4f7a6c', acc: '#2bb58a', star: '#13795b', dust: '#13795b', neb: ['#7fe6c1', '#a8e6ff', '#d4f7a8'], spk: ['#2bb58a', '#13795b'] },
-  pink: { nm: 'Pink', bg: ['#fff6f9', '#ffd3e3'], ink: '#3a1029', mute: '#8f5a75', acc: '#ff5a8a', star: '#c2185b', dust: '#c2185b', neb: ['#ff8fb1', '#d7a8ff', '#ffc2a8'], spk: ['#ff5a8a', '#c2185b'] }
+  pink: { nm: 'Rosa', bg: ['#fff6f9', '#ffd3e3'], ink: '#3a1029', mute: '#8f5a75', acc: '#ff5a8a', star: '#c2185b', dust: '#c2185b', neb: ['#ff8fb1', '#d7a8ff', '#ffc2a8'], spk: ['#ff5a8a', '#c2185b'] }
 };
 function soulSky(ctx, W, H, T, rnd) { // céu em todos os tons: nebulosas, via láctea, poeira de estrelas e brilhos
   const dark = T.bg[1] === '#06061a';

@@ -169,7 +169,8 @@ function drawSign(rd, pos) {
     ctx.fillStyle = '#fff'; ctx.fillText(v, vx, y + ch - 30);
   });
   ctx.textAlign = 'center'; ctx.fillStyle = '#d8d8f4'; ctx.font = `italic 600 ${S ? 36 : 32}px "Cormorant Garamond"`;
-  wrap(ctx, firstSentence(rd.advice.replace(/^O teu regente, ([^,]+), /, '$1 ').replace(/^(.)/, m => m.toUpperCase())), W / 2, y + ch + (S ? 66 : 50), W - 2 * P, S ? 42 : 34, 2, 'center');
+  { const adv = firstSentence(rd.advice.replace(/^O teu regente, ([^,]+), /, '$1 ').replace(/^(.)/, m => m.toUpperCase())), lh = S ? 42 : 34, maxW = W - 2 * P; let nl = 1, ln = ''; for (const w of adv.split(' ')) { const t = ln ? ln + ' ' + w : w; if (ctx.measureText(t).width > maxW && ln) { nl++; ln = w; } else ln = t; } nl = Math.min(nl, 2);
+    const lastMax = H - (S ? 200 : 46) - (S ? 52 : 40), ay = Math.min(y + ch + (S ? 66 : 50), lastMax - (nl - 1) * lh); wrap(ctx, adv, W / 2, ay, maxW, lh, 2, 'center'); }
   footer(ctx, W, H, S, 'Segue ' + brand() + ' · o teu horóscopo todos os dias');
   return c;
 }
@@ -665,16 +666,42 @@ function reelFrame(ctx, base, t) {
   }
   if (t > 12.3) { ctx.save(); ctx.globalAlpha = Math.min(1, (t - 12.3) / 0.5); footer(ctx, W, H, S, 'Tudo sobre o teu signo no post  ·  Segue ' + brand()); ctx.restore(); }
 }
-async function makeReel() {
-  const btn = $('#reel'); computeTop();
+// reel = animação do ranking e, a seguir, os 3 primeiros signos em cartão
+async function makeReel(btn) {
+  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy(); computeTop();
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', ['#7a5cff', '#2a1d6a']); wheel(bctx, 540, 300, 360, .08);
-  const r = await recordAnim((ctx, t) => reelFrame(ctx, base, t), 15, 1080, 1920, btn, '🎬 A criar…'); if (!r) return;
-  const ext = r.ext, blob = r.blob;
-  const v = $('#reelVid'); v.src = URL.createObjectURL(blob); $('#reelDlg').showModal();
-  $('#reelShare').onclick = async () => { const f = new File([blob], `reel-${ST.date}.${ext}`, { type: blob.type }); try { ST.cap = buildPost().cap; } catch (e) { ST.cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; } if (!(await shareFiles([f], ST.cap))) { await saveBlob(f, f.name); toast('Vídeo guardado e legenda copiada'); } };
-  $('#reelInfo').textContent = ext === 'webm' ? 'Formato WebM: o Facebook aceita. No iPhone, guarda primeiro e publica a partir do computador se não abrir.' : 'Formato MP4: pronto para os Reels.';
+  const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
+  const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
+  let r; try { r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
+  let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
+  showReel(r, cap, 'reel-top-' + ST.date);
 }
+function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
+function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, ['#7a5cff', '#2a1d6a']); wheel(x, 540, 960, 620, .05); return c; }
+// mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
+function cardsFrame(ctx, base, cards, t, seg, labels) {
+  const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];
+  if (t < n * seg) {
+    const a = ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
+    ctx.save(); ctx.globalAlpha = a * out; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.drawImage(c, (W - w) / 2, y, w, h); ctx.restore();
+    if (labels && labels[k]) { ctx.save(); ctx.globalAlpha = a * out; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 54px Manrope'; ctx.fillText(labels[k], W / 2, y - 50); ctx.restore(); }
+  } else { const e = ease(Math.min(1, (t - n * seg) / .6)); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 84px "Cormorant Garamond"'; ctx.fillText('Céu de Hoje', W / 2, H / 2 - 20); ctx.fillStyle = '#fff'; ctx.font = '600 40px Manrope'; ctx.fillText('O teu signo todos os dias', W / 2, H / 2 + 50); ctx.fillStyle = '#ffe9a8'; ctx.font = '700 36px Manrope'; ctx.fillText('ceudehoje.com', W / 2, H / 2 + 120); ctx.restore(); }
+}
+// reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
+async function reelFromCards(cards, cap, name, btn, labels) {
+  cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
+  const seg = cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  let r; try { r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg, labels), cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
+  showReel(r, cap, name);
+}
+function showReel(r, cap, name) {
+  const { blob, ext } = r, v = $('#reelVid'); v.src = URL.createObjectURL(blob); if (!$('#reelDlg').open) $('#reelDlg').showModal();
+  $('#reelShare').onclick = async () => { const f = new File([blob], `${name}.${ext}`, { type: blob.type }); ST.cap = cap; copySync(cap); if (!(await shareFiles([f], cap))) { await saveBlob(f, f.name); toast('Vídeo guardado e legenda copiada'); } };
+  $('#reelInfo').textContent = ext === 'webm' ? 'Formato WebM: o Facebook aceita. No iPhone, guarda primeiro e publica a partir do computador se não abrir.' : 'Formato MP4: pronto para os Reels. A legenda fica copiada: cola-a na publicação 📋';
+}
+// cartão em formato story (9:16): o cartão ao centro, sobre o céu
+function storyOf(c, seed) { const s = reelBg(seed || 'st'), x = s.getContext('2d'), w = 980, h = c.height * w / c.width; x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 50; x.drawImage(c, 50, (1920 - h) / 2, w, h); x.restore(); return s; }
 
 // ---------- O MEU CÉU ----------
 function calcMine() {
