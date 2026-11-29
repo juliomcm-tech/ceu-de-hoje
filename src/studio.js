@@ -104,14 +104,30 @@ function openStudio(type) {
   $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (type === 'quando' && r.c) return quandoReel(r.c, cap); reelFromCards(r.cs || [r.c], cap, 'reel-' + type); };
 }
 // «Os signos quando…» em vídeo: os 12 cartões viram-se um a um
-async function quandoReel(post, cap) {
-  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = .9, dur = t0 + n * st + 2.4, b = reelBusy();
-  let r; try { r = await recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
+function buildQuandoReel(post, btn) {
+  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = .9, dur = t0 + n * st + 2.4;
+  return recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
     for (let i = 0; i < n; i++) { const x = 60 + (i % 3) * cw + 8, y = oy + 290 + Math.floor(i / 3) * ch, p = Math.max(0, Math.min(1, (t - t0 - i * st) / .35)); if (p >= 1) continue;
       ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#1b1030'; rr(ctx, x, y, cw - 16, ch - 18, 26); ctx.fill(); ctx.fillStyle = '#f2c76e'; ctx.textAlign = 'center'; ctx.font = '700 90px "Cormorant Garamond"'; ctx.fillText('?', x + (cw - 16) / 2, y + 150); ctx.restore(); }
     if (t > t0 + n * st + .3) { const e = Math.min(1, (t - t0 - n * st - .3) / .5); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText('Qual é o teu? Comenta 👇', 540, oy + 1350 + 120); ctx.restore(); }
-  }, dur, 1080, 1920, b, '🎬 A criar o reel…'); } finally { b.remove(); } if (!r) return;
+  }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
+}
+async function quandoReel(post, cap) {
+  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b); } finally { b.remove(); } if (!r) return;
   showReel(r, cap, 'reel-os-signos-quando');
+}
+// legenda curta para reels (o Instagram aceita no máximo 2200 caracteres)
+function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; return `✨ O Top dos signos de hoje (${periodLabel()})\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nQual foi o teu lugar? Comenta o teu signo 👇\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+// robô de publicações: gera o vídeo e a legenda sem tocar no ecrã. kind: 'top' (manhã) ou 'plano' (publicação do plano da semana)
+async function botMake(kind) {
+  await fontsReady(); let o = null, name = '';
+  if (kind === 'top') { ST.type = 'top'; ST.mode = 'dia'; o = await buildTopReel(null); name = 'top-' + todayStr(); if (o) o.cap = topReelCap(); }
+  else { const type = POST_PLAN[wdOf(todayStr())][0], post = await drawPost(type, {}); name = type + '-' + todayStr();
+    const r = type === 'quando' && post.c ? await buildQuandoReel(post.c, null) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
+    o = r ? { r, cap: post.cap } : null; }
+  if (!o) throw new Error('não consegui gravar o vídeo');
+  const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name };
 }
 
 // ---------- Tarot: elementos, 3 cartas, casal, semana ----------

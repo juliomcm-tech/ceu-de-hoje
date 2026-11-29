@@ -667,15 +667,20 @@ function reelFrame(ctx, base, t) {
   if (t > 12.3) { ctx.save(); ctx.globalAlpha = Math.min(1, (t - 12.3) / 0.5); footer(ctx, W, H, S, 'Tudo sobre o teu signo no post  ·  Segue ' + brand()); ctx.restore(); }
 }
 // reel = animação do ranking e, a seguir, os 3 primeiros signos em cartão
-async function makeReel(btn) {
-  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy(); computeTop();
+async function buildTopReel(btn) {
+  computeTop();
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', ['#7a5cff', '#2a1d6a']); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
   const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
-  let r; try { r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
+  const r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
-  showReel(r, cap, 'reel-top-' + ST.date);
+  return r ? { r, cap } : null;
+}
+async function makeReel(btn) {
+  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
+  showReel(o.r, typeof topReelCap === 'function' ? topReelCap() : o.cap, 'reel-top-' + ST.date);
 }
 function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
 function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, ['#7a5cff', '#2a1d6a']); wheel(x, 540, 960, 620, .05); return c; }
@@ -691,7 +696,7 @@ function cardsFrame(ctx, base, cards, t, seg, labels) {
 // reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
 async function reelFromCards(cards, cap, name, btn, labels) {
   cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
-  const seg = cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  const seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let r; try { r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg, labels), cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
   showReel(r, cap, name);
 }

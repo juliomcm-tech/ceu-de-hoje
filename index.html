@@ -1622,15 +1622,20 @@ function reelFrame(ctx, base, t) {
   if (t > 12.3) { ctx.save(); ctx.globalAlpha = Math.min(1, (t - 12.3) / 0.5); footer(ctx, W, H, S, 'Tudo sobre o teu signo no post  ·  Segue ' + brand()); ctx.restore(); }
 }
 // reel = animação do ranking e, a seguir, os 3 primeiros signos em cartão
-async function makeReel(btn) {
-  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy(); computeTop();
+async function buildTopReel(btn) {
+  computeTop();
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', ['#7a5cff', '#2a1d6a']); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
   const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
-  let r; try { r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
+  const r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
-  showReel(r, cap, 'reel-top-' + ST.date);
+  return r ? { r, cap } : null;
+}
+async function makeReel(btn) {
+  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
+  showReel(o.r, typeof topReelCap === 'function' ? topReelCap() : o.cap, 'reel-top-' + ST.date);
 }
 function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
 function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, ['#7a5cff', '#2a1d6a']); wheel(x, 540, 960, 620, .05); return c; }
@@ -1646,7 +1651,7 @@ function cardsFrame(ctx, base, cards, t, seg, labels) {
 // reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
 async function reelFromCards(cards, cap, name, btn, labels) {
   cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
-  const seg = cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  const seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let r; try { r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg, labels), cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
   showReel(r, cap, name);
 }
@@ -4813,14 +4818,30 @@ function openStudio(type) {
   $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (type === 'quando' && r.c) return quandoReel(r.c, cap); reelFromCards(r.cs || [r.c], cap, 'reel-' + type); };
 }
 // «Os signos quando…» em vídeo: os 12 cartões viram-se um a um
-async function quandoReel(post, cap) {
-  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = .9, dur = t0 + n * st + 2.4, b = reelBusy();
-  let r; try { r = await recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
+function buildQuandoReel(post, btn) {
+  const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = .9, dur = t0 + n * st + 2.4;
+  return recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
     for (let i = 0; i < n; i++) { const x = 60 + (i % 3) * cw + 8, y = oy + 290 + Math.floor(i / 3) * ch, p = Math.max(0, Math.min(1, (t - t0 - i * st) / .35)); if (p >= 1) continue;
       ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#1b1030'; rr(ctx, x, y, cw - 16, ch - 18, 26); ctx.fill(); ctx.fillStyle = '#f2c76e'; ctx.textAlign = 'center'; ctx.font = '700 90px "Cormorant Garamond"'; ctx.fillText('?', x + (cw - 16) / 2, y + 150); ctx.restore(); }
     if (t > t0 + n * st + .3) { const e = Math.min(1, (t - t0 - n * st - .3) / .5); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText('Qual é o teu? Comenta 👇', 540, oy + 1350 + 120); ctx.restore(); }
-  }, dur, 1080, 1920, b, '🎬 A criar o reel…'); } finally { b.remove(); } if (!r) return;
+  }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
+}
+async function quandoReel(post, cap) {
+  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b); } finally { b.remove(); } if (!r) return;
   showReel(r, cap, 'reel-os-signos-quando');
+}
+// legenda curta para reels (o Instagram aceita no máximo 2200 caracteres)
+function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; return `✨ O Top dos signos de hoje (${periodLabel()})\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nQual foi o teu lugar? Comenta o teu signo 👇\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+// robô de publicações: gera o vídeo e a legenda sem tocar no ecrã. kind: 'top' (manhã) ou 'plano' (publicação do plano da semana)
+async function botMake(kind) {
+  await fontsReady(); let o = null, name = '';
+  if (kind === 'top') { ST.type = 'top'; ST.mode = 'dia'; o = await buildTopReel(null); name = 'top-' + todayStr(); if (o) o.cap = topReelCap(); }
+  else { const type = POST_PLAN[wdOf(todayStr())][0], post = await drawPost(type, {}); name = type + '-' + todayStr();
+    const r = type === 'quando' && post.c ? await buildQuandoReel(post.c, null) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
+    o = r ? { r, cap: post.cap } : null; }
+  if (!o) throw new Error('não consegui gravar o vídeo');
+  const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name };
 }
 
 // ---------- Tarot: elementos, 3 cartas, casal, semana ----------
@@ -6262,7 +6283,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '29.11.2026 12:30';
+const APP_VERSION = '29.11.2026 13:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
