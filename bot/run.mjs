@@ -17,6 +17,7 @@ const DRY = process.env.DRY_RUN === '1' || !PAGE_ID || !TOKEN;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'out');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const safe = t => String(t).replace(/EAA[A-Za-z0-9]{10,}/g, '[token escondido]').split(TOKEN || '\u0000').join('[token escondido]').split(PAGE_ID || '\u0000').join('[página]');
 
 async function make() {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -82,13 +83,13 @@ async function graph(p, params, method = 'POST') {
   const u = new URL(API + p); const body = new URLSearchParams({ ...params, access_token: TOKEN });
   const r = await fetch(method === 'GET' ? u + '?' + body : u, method === 'GET' ? {} : { method, body });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error(`${p}: ${JSON.stringify(j.error || j)}`);
+  if (!r.ok || j.error) throw new Error(safe(`${p}: ${JSON.stringify(j.error || j)}`));
   return j;
 }
 async function rupload(url, buf, extra = {}) {
   const r = await fetch(url, { method: 'POST', headers: { Authorization: 'OAuth ' + TOKEN, offset: '0', file_size: String(buf.length), ...extra }, body: buf });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error || j.success === false) throw new Error(`upload: ${JSON.stringify(j.error || j)}`);
+  if (!r.ok || j.error || j.success === false) throw new Error(safe(`upload: ${JSON.stringify(j.error || j)}`));
   return j;
 }
 
@@ -99,10 +100,10 @@ async function publishFacebook(buf, cap) {
     await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap });
     return 'reel ' + s.video_id;
   } catch (e) { // plano B: o mesmo vídeo como publicação de vídeo normal na página
-    console.log('ℹ️ O Facebook recusou o Reel (' + e.message.slice(0, 160) + '). A publicar como vídeo normal…');
+    console.log('ℹ️ O Facebook recusou o Reel (' + safe(e.message).slice(0, 200) + '). A publicar como vídeo normal…');
     const fd = new FormData(); fd.append('access_token', TOKEN); fd.append('description', cap); fd.append('source', new Blob([buf], { type: 'video/mp4' }), 'reel.mp4');
     const r = await fetch(`https://graph-video.facebook.com/v25.0/${PAGE_ID}/videos`, { method: 'POST', body: fd }); const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.error) throw new Error('vídeo: ' + JSON.stringify(j.error || j));
+    if (!r.ok || j.error) throw new Error(safe('vídeo: ' + JSON.stringify(j.error || j)));
     return 'vídeo ' + j.id;
   }
 }
@@ -129,8 +130,9 @@ try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
 const buf = await readFile(file); await unlink(raw).catch(() => {});
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
+if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }
 if (DRY) { console.log('Modo de ensaio: não publiquei nada.'); process.exit(0); }
 let fail = 0; const ONDE = process.env.ONDE || 'ambos';
-if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap)); } catch (e) { fail++; console.error('❌ Facebook:', e.message); } }
-if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', e.message); } }
+if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap)); } catch (e) { fail++; console.error('❌ Facebook:', safe(e.message)); } }
+if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', safe(e.message)); } }
 process.exit(fail ? 1 : 0);
