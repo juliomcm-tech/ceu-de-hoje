@@ -11,6 +11,11 @@ on:
         type: choice
         options: [top, plano, quando, ordem, pquando, patudos, sorte, par]
         default: top
+      onde:
+        description: 'Onde publicar'
+        type: choice
+        options: [ambos, facebook, instagram]
+        default: ambos
       ensaio:
         description: 'Só ensaio (gera o vídeo, não publica)'
         type: boolean
@@ -45,6 +50,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.ensaio && '1' || '0' }}
           TZ: Europe/Lisbon
+          ONDE: ${{ github.event_name == 'workflow_dispatch' && inputs.onde || 'ambos' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TIPO="${{ inputs.tipo }}";
           elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; else TIPO=top; fi

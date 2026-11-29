@@ -93,10 +93,18 @@ async function rupload(url, buf, extra = {}) {
 }
 
 async function publishFacebook(buf, cap) {
-  const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' });
-  await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf);
-  await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap });
-  return s.video_id;
+  try {
+    const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' });
+    await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf);
+    await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap });
+    return 'reel ' + s.video_id;
+  } catch (e) { // plano B: o mesmo vídeo como publicação de vídeo normal na página
+    console.log('ℹ️ O Facebook recusou o Reel (' + e.message.slice(0, 160) + '). A publicar como vídeo normal…');
+    const fd = new FormData(); fd.append('access_token', TOKEN); fd.append('description', cap); fd.append('source', new Blob([buf], { type: 'video/mp4' }), 'reel.mp4');
+    const r = await fetch(`https://graph-video.facebook.com/v25.0/${PAGE_ID}/videos`, { method: 'POST', body: fd }); const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error('vídeo: ' + JSON.stringify(j.error || j));
+    return 'vídeo ' + j.id;
+  }
 }
 async function publishInstagram(buf, cap) {
   const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true' });
@@ -122,7 +130,7 @@ const buf = await readFile(file); await unlink(raw).catch(() => {});
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (DRY) { console.log('Modo de ensaio: não publiquei nada.'); process.exit(0); }
-let fail = 0;
-try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap)); } catch (e) { fail++; console.error('❌ Facebook:', e.message); }
-if (IG_ID) { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', e.message); } }
+let fail = 0; const ONDE = process.env.ONDE || 'ambos';
+if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap)); } catch (e) { fail++; console.error('❌ Facebook:', e.message); } }
+if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', e.message); } }
 process.exit(fail ? 1 : 0);
