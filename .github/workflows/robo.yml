@@ -11,7 +11,7 @@ on:
       tipo:
         description: 'O que publicar (manha/plano = o robô escolhe sozinho)'
         type: choice
-        options: [manha, plano, dilema, respostas, pergunta, resposta, enigma, encontra, intruso, evento, topcurto, como, top, topdet, patudos, patudosdet, quando, ordem, pquando, sorte, par, 'lua:cabelo', 'lua:unhas', 'lua:pele', 'lua:depilacao', 'lua:fertilidade']
+        options: [manha, plano, dilema, alma, respostas, pergunta, resposta, enigma, encontra, intruso, evento, topcurto, como, top, topdet, patudos, patudosdet, quando, ordem, pquando, sorte, par, 'lua:cabelo', 'lua:unhas', 'lua:pele', 'lua:depilacao', 'lua:fertilidade']
         default: manha
       onde:
         description: 'Onde publicar'

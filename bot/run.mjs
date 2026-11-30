@@ -44,6 +44,7 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
+  if (/^💫 Sabias que tens uma carta/.test(c)) return ['alma', ''];
   if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
   if (/^✨ A revelação/.test(c)) return ['resposta', ''];
   if (/^🧩 Que signo sou eu/.test(c)) return ['enigma', ''];
@@ -159,7 +160,8 @@ async function decide(themes, ev) {
   if (ev && ev.big) return { kind: 'evento', theme: '' };   // eclipse, Mercúrio retrógrado/direto, solstício ou equinócio
   if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
   if (ev) return { kind: 'evento', theme: '' };               // Lua Cheia/Nova, entrada do Sol num signo, outro retrógrado
-  if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
+  if (wd === 0) return { kind: 'ceu', theme: '' };
+  if (wd === 6) return { kind: 'alma', theme: '' };      // sábado: Carta da Alma e o grupo «Procuro a minha metade»       // domingo: o céu da semana
   if (wd === 3) return { kind: 'pergunta', theme: '' };  // quarta: pergunta do signo…
   if (wd === 4) { const q = await perguntaRecente().catch(e => { console.log('ℹ️ Não consegui ler a pergunta de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; });   // …quinta: a revelação, com o que as pessoas responderam
     if (q ? q.found : dom !== 8) { if (q) console.log(`🤔 Respostas à pergunta de ontem: ${q.answers.length} comentários`); return { kind: 'resposta', theme: '', answers: q ? q.answers : [], date: q ? q.date : '' }; }

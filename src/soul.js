@@ -293,7 +293,7 @@ function openSoul() {
   dlg.innerHTML = `<div class="soulwrap"><button class="tclose" id="soulX" aria-label="Fechar">✕</button>
     <p class="soulhint" id="soulHint">${first ? 'A tua alma tem uma carta só tua. Toca na carta para a virar ✨' : 'Inclina o telemóvel ou passa o dedo pela carta'}</p>
     <div class="soulstage">${soul3dHtml(o, first)}</div>
-    <div class="soulbtns"><button class="btn" id="soulFlip">↻ Ver o verso</button><button class="btn main" id="soulSh">📤 Partilhar</button><button class="btn" id="soulLk">🔗 Enviar o link</button>${'NDEFReader' in window ? '<button class="btn" id="soulNfc">📶 Gravar num chip NFC</button>' : ''}${SOUL_SHOP ? '<button class="btn soon" data-soon="porta-chaves">🔑 Encomendar porta-chaves <small>brevemente</small></button><button class="btn soon" data-soon="carta">🃏 Encomendar a carta <small>brevemente</small></button>' : ''}</div>
+    <div class="soulbtns"><button class="btn" id="soulFlip">↻ Ver o verso</button><button class="btn main" id="soulSh">📤 Partilhar</button><button class="btn" id="soulLk">🔗 Enviar o link</button><button class="btn" id="soulGrp">👥 Grupo «Procuro a minha metade»</button>${'NDEFReader' in window ? '<button class="btn" id="soulNfc">📶 Gravar num chip NFC</button>' : ''}${SOUL_SHOP ? '<button class="btn soon" data-soon="porta-chaves">🔑 Encomendar porta-chaves <small>brevemente</small></button><button class="btn soon" data-soon="carta">🃏 Encomendar a carta <small>brevemente</small></button>' : ''}</div>
     <div class="soulinfo" id="soulInfo"${first ? ' hidden' : ''}>
       ${soulTodayHtml(o)}${soulSealBox(o) || soulMoonDoubt()}
       <div class="soulwant"><b>💞 A tua metade perfeita</b><p>${soulWantTxt(o)}</p><p class="note">Só cerca de 1 em cada 1300 pessoas tem estas três ligações contigo. Partilha a tua carta: quem a ler descobre se é a tua metade.</p></div>
@@ -309,6 +309,7 @@ function openSoul() {
   $('#soulFlip').onclick = async () => { await soulMotionOk(); card.classList.toggle('flip'); $('#soulFlip').textContent = card.classList.contains('flip') ? '↻ Ver a frente' : '↻ Ver o verso'; };
   $('#soulSh').onclick = () => shareSoul(o);
   $('#soulLk').onclick = () => soulSendLink(o);
+  $('#soulGrp').onclick = () => soulGroup(o);
   if ($('#soulRedo')) $('#soulRedo').onclick = () => { if (!confirmBox('Refazer a tua Carta da Alma com o perfil novo?\n\nVais ter uma carta nova. Os links, QR e chips que já partilhaste continuam a abrir a carta antiga, que deixa de ser a tua.')) return; try { localStorage.removeItem('ceu_soul_seal'); } catch (e) { } toast('✨ A tua carta nova está pronta'); openSoul(); };
   if ($('#soulNfc')) $('#soulNfc').onclick = () => soulWriteNfc(o);
   dlg.querySelectorAll('[data-soon]').forEach(b => b.onclick = () => toast(b.dataset.soon === 'carta' ? '🃏 Em breve vais poder encomendar a tua carta impressa a sério ✨' : '🔑 Em breve vais poder encomendar o teu porta-chaves da alma ✨', 4000));
@@ -317,6 +318,19 @@ function openSoul() {
   $('#soulLinks').onclick = () => soulLinksView(); $('#soulFam').onclick = familySoulView;
 }
 
+// grupo do Facebook para encontrar a metade (partilha a carta lá; a app não publica nada sozinha)
+const SOUL_GROUP = 'https://www.facebook.com/groups/1868663767641653';
+function soulGroup(o) {
+  const cap = `💫 Procuro a minha metade: ${soulWantTxt(o)}. Lê o QR da minha carta ou abre ${soulLink(o)} e descobre se és tu! 💞`;
+  $('#infoTitle').textContent = '👥 Procuro a minha metade';
+  $('#infoBody').innerHTML = `<div class="box"><p>No nosso grupo do Facebook, cada pessoa partilha a sua Carta da Alma e procura quem tem as três ligações com ela: ${esc(soulWantTxt(o))}.</p>
+    <p><b>1.</b> Guarda a imagem da tua carta.</p><div class="drow"><button class="btn" id="sgImg">🖼️ Guardar a imagem da carta</button></div>
+    <p><b>2.</b> Copia o texto pronto.</p><div class="drow"><button class="btn" id="sgCap">📋 Copiar o texto</button></div>
+    <p><b>3.</b> Entra no grupo e publica a imagem com o texto.</p><div class="drow"><a class="btn main" href="${SOUL_GROUP}" target="_blank" rel="noopener">👥 Abrir o grupo</a></div>
+    <p class="note">Por segurança, partilha só o teu primeiro nome. Nunca publiques o teu telefone, morada ou data de nascimento completa.</p></div>`;
+  if (!$('#infoDlg').open) $('#infoDlg').showModal(); $('#infoDlg').scrollTop = 0;
+  $('#sgImg').onclick = () => shareSoul(o); $('#sgCap').onclick = () => copyAny(cap);
+}
 // ---------- Partilhar (frente + selo QR) ----------
 function svgImg(svg) { return new Promise(res => { const im = new Image(); im.onload = () => (im.decode ? im.decode().then(() => res(im), () => res(im)) : res(im)); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
 async function shareSoul(o) {
@@ -505,7 +519,7 @@ async function soulWriteNfc(o) {
 // ---------- Estúdio: carrossel de 4 cartões a explicar a Carta da Alma ----------
 async function soulPromoCanvases() {
   await fontsReady();
-  const me = soulMe() || soulOf({ name: 'Júlio Melo', d: '1985-03-20', t: '14:30', c: '0' }), w = soulWant(me);
+  const me = (!/[?&]bot=1/.test(location.search) && soulMe()) || soulOf({ name: 'Sofia Lopes', d: '1990-03-20', t: '14:30', c: '0' }), w = soulWant(me);
   const twin = Object.assign({}, me, { s: w.s, m: w.m, n: w.n, serial: '7QK2M9XA', first: 'Alma gémea', ar: 3, asc: null, el: SIGNS[w.s].el, stone: SIGN_EXTRA[w.s].pedra, col: SOUL_COL[w.n] });
   const other = soulOf({ name: 'Marta Silva', d: '1987-09-22', t: '08:10', c: '1' });
   const [F, B, T, O] = await Promise.all([svgImg(soulSVG2(me)), svgImg(soulBackSVG(me)), svgImg(soulSVG2(twin)), svgImg(soulSVG2(other))]);
