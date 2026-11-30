@@ -222,7 +222,7 @@ async function publishFacebook(buf, cap, imgs) {
 }
 async function publishInstagram(buf, cap) {
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
-  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
+  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
   await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
   for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
     await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
