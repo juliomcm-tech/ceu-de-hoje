@@ -54,6 +54,7 @@ jobs:
           TZ: Europe/Lisbon
           ONDE: ${{ github.event_name == 'workflow_dispatch' && inputs.onde || 'ambos' }}
           IG_COLLABORATORS: ${{ vars.IG_COLLABORATORS }}
+          SLOT: ${{ github.event.schedule }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TIPO="${{ inputs.tipo }}";
           elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; elif [ "${{ github.event.schedule }}" = "37 12 * * *" ]; then TIPO=dilema; elif [ "${{ github.event.schedule }}" = "29 10-22/3 * * *" ]; then TIPO=respostas; else TIPO=manha; fi

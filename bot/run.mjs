@@ -11,6 +11,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const KIND = process.argv[2] || 'manha'; // manha / plano (tarde): o cérebro escolhe; ou um formato fixo (top, topdet, quando, ordem, pquando, patudos, sorte, par, pergunta, resposta, enigma, encontra, intruso, lua:cabelo…)
+// o GitHub às vezes atrasa os agendamentos horas a fio: se chegar muito tarde, não publica fora de horas (as respostas a comentários correm sempre)
+{ const m = String(process.env.SLOT || '').match(/^(\d+) (\d+) \* \* \*$/); if (m) { const now = new Date(), slot = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), +m[2], +m[1]); let late = (now - slot) / 60000; if (late < -60) late += 1440;
+  if (late > 150) { console.log(`⏰ O GitHub atrasou este agendamento ${Math.round(late)} minutos: não publico fora de horas.`); process.exit(0); } } }
 const API = 'https://graph.facebook.com/v25.0';
 const { META_PAGE_ID: PAGE_ID, META_PAGE_TOKEN: TOKEN, IG_USER_ID: IG_ID } = process.env;
 let PTOKEN = TOKEN; // token da página (o robô vai buscá-lo se o segredo tiver o token pessoal)
