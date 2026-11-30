@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       tipo:
-        description: 'O que publicar (plano = o robô escolhe sozinho)'
+        description: 'O que publicar (manha/plano = o robô escolhe sozinho)'
         type: choice
-        options: [top, plano, quando, ordem, pquando, patudos, sorte, par]
-        default: top
+        options: [manha, plano, top, topdet, patudos, patudosdet, quando, ordem, pquando, sorte, par, 'lua:cabelo', 'lua:unhas', 'lua:pele', 'lua:depilacao', 'lua:fertilidade']
+        default: manha
       onde:
         description: 'Onde publicar'
         type: choice
@@ -53,7 +53,7 @@ jobs:
           ONDE: ${{ github.event_name == 'workflow_dispatch' && inputs.onde || 'ambos' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TIPO="${{ inputs.tipo }}";
-          elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; else TIPO=top; fi
+          elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; else TIPO=manha; fi
           node bot/run.mjs "$TIPO"
       - name: Guardar o vídeo (para veres)
         if: always()

@@ -1415,7 +1415,7 @@ function drawLuaCat(cat) { // o calendário da categoria escolhida (cabelo, unha
 function capLuaCat(cat) {
   const [a, b] = periodRange(ST.date, 'mes'), days = daysIn(a, b), C = LUA_CATS.find(x => x[0] === cat) || LUA_CATS[0], G = days.map(d => luaGuide(d)[cat]);
   const best = days.filter((d, i) => G[i] >= 3).map(d => +d.slice(8)), good = days.filter((d, i) => G[i] === 2).map(d => +d.slice(8)), own = ST.brand && !/^c[ée]u de hoje$/i.test(ST.brand.trim());
-  return [`${C[1]} ${C[2].replace(' (tradição)', '').toUpperCase()} · ${periodLabel('mes').toUpperCase()}`, '', `🌙 Os melhores dias pela Lua:`, `⭐ Ótimos: ${best.join(', ') || '—'}`, `👍 Bons: ${good.join(', ') || '—'}`, '', LUA_WHY[cat] || '', '',
+  return [`${C[1]} ${C[2].replace(' (tradição)', '').toUpperCase()} · ${periodLabel('mes').toUpperCase()}`, '', `🌙 Os melhores dias pela Lua:`, `⭐ Ótimos: ${best.join(', ') || '—'}`, `👍 Bons: ${good.join(', ') || '—'}`, '', LUA_WHY[cat] || '', cat === 'fertilidade' ? 'ℹ️ Tradição lunar, por curiosidade: não substitui o médico.' : '', '',
     own ? `📅 Marca já o teu dia com ${ST.brand.trim()}!` : '📌 Guarda para marcares no dia certo!', `🌙 Calendário lunar grátis: ${APP_URL}`, '', `#calendariolunar #lua #${cat}`].join('\n');
 }
 function capLuaDay() {
@@ -1632,6 +1632,18 @@ async function buildTopReel(btn) {
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
   return r ? { r, cap } : null;
 }
+// reel detalhado: capa e as páginas com os 12 signos (formato story), uma a uma
+async function buildTopDetReel(btn) {
+  const keep = [ST.fmt, ST.cover]; ST.fmt = 'story'; ST.cover = true; computeTop(); let cs; try { cs = buildPost('top').cs.filter(x => !/ceu$/.test(x.name)).map(x => x.c); } finally { [ST.fmt, ST.cover] = keep; }
+  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cs, t, seg), cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
+  return r ? { r, cap: topDetCap() } : null;
+}
+function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀 e comenta o signo dele 👇\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 e comenta como está a ser o teu dia 👇\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+async function makeDetReel(btn) {
+  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  let o; try { o = await buildTopDetReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
+  showReel(o.r, o.cap, 'reel-top-detalhado-' + ST.date);
+}
 async function makeReel(btn) {
   const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
@@ -1642,7 +1654,9 @@ function reelBg(seed) { const c = document.createElement('canvas'); c.width = 10
 // mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
 function cardsFrame(ctx, base, cards, t, seg, labels) {
   const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];
-  if (t < n * seg) {
+  if (t < n * seg && c.height / c.width > 1.6) { // slides 9:16: ocupam o ecrã todo e deslizam
+    const a = ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
+  } else if (t < n * seg) {
     const a = ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
     ctx.save(); ctx.globalAlpha = a * out; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.drawImage(c, (W - w) / 2, y, w, h); ctx.restore();
     if (labels && labels[k]) { ctx.save(); ctx.globalAlpha = a * out; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 54px Manrope'; ctx.fillText(labels[k], W / 2, y - 50); ctx.restore(); }
@@ -4850,7 +4864,9 @@ function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '
 async function botMake(kind, opt = {}) {
   await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
   let imgs = [];
-  if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
+  if (kind === 'topdet' || kind === 'patudosdet') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudosdet'; o = await buildTopDetReel(null); name = kind + '-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
+  else if (/^lua:/.test(kind)) { const cat = kind.slice(4); ST.type = 'lua'; ST.mode = 'mes'; ST.luaCat = cat; const c = drawLuaCat(cat), bgc = reelBg('lua' + cat); const r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, [c], t, 7), 8.6, 1080, 1920, null, ''); o = r ? { r, cap: capLuaCat(cat) } : null; imgs = [c]; name = 'lua-' + cat + '-' + todayStr(); fmt = 'lua'; theme = cat; }
+  else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
     const r = (type === 'quando' || type === 'pquando' || type === 'ordem') && post.c ? await buildQuandoReel(post.c, null, post.rows) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
     o = r ? { r, cap: post.cap } : null; imgs = (post.cs || [post.c]).filter(Boolean).slice(0, 4); }
@@ -6299,7 +6315,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '29.11.2026 13:15';
+const APP_VERSION = '30.11.2026 10:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -6903,7 +6919,7 @@ function shareMenu(title, items) {
 }
 function topShareMenu() {
   const rb = $('#shareBtn');
-  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)]]);
+  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)], ['📜', 'Criar reel detalhado', 'Todos os signos, página a página (≈ 20 s)', () => makeDetReel(rb)]]);
   if (ST.type === 'anos' && ST.bd) return shareMenu('Partilhar parabéns', [['🖼️', 'Partilhar cartão', 'A imagem dos parabéns', () => shareCurrent()], ['🎬', 'Criar reel', 'O cartão animado, em vídeo', () => reelFromCards([bdDraw(ST.bd, 'feed')], bdCap(ST.bd), 'reel-parabens', rb)]]);
   let post = null; try { post = buildPost(ST.type); } catch (e) { }
   if (!post || !post.cs || !post.cs.length) return shareCurrent();

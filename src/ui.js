@@ -1,5 +1,5 @@
 // ===== App de telemóvel =====
-const APP_VERSION = '29.11.2026 13:15';
+const APP_VERSION = '30.11.2026 10:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -603,7 +603,7 @@ function shareMenu(title, items) {
 }
 function topShareMenu() {
   const rb = $('#shareBtn');
-  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)]]);
+  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)], ['📜', 'Criar reel detalhado', 'Todos os signos, página a página (≈ 20 s)', () => makeDetReel(rb)]]);
   if (ST.type === 'anos' && ST.bd) return shareMenu('Partilhar parabéns', [['🖼️', 'Partilhar cartão', 'A imagem dos parabéns', () => shareCurrent()], ['🎬', 'Criar reel', 'O cartão animado, em vídeo', () => reelFromCards([bdDraw(ST.bd, 'feed')], bdCap(ST.bd), 'reel-parabens', rb)]]);
   let post = null; try { post = buildPost(ST.type); } catch (e) { }
   if (!post || !post.cs || !post.cs.length) return shareCurrent();

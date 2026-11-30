@@ -460,7 +460,7 @@ function drawLuaCat(cat) { // o calendário da categoria escolhida (cabelo, unha
 function capLuaCat(cat) {
   const [a, b] = periodRange(ST.date, 'mes'), days = daysIn(a, b), C = LUA_CATS.find(x => x[0] === cat) || LUA_CATS[0], G = days.map(d => luaGuide(d)[cat]);
   const best = days.filter((d, i) => G[i] >= 3).map(d => +d.slice(8)), good = days.filter((d, i) => G[i] === 2).map(d => +d.slice(8)), own = ST.brand && !/^c[ée]u de hoje$/i.test(ST.brand.trim());
-  return [`${C[1]} ${C[2].replace(' (tradição)', '').toUpperCase()} · ${periodLabel('mes').toUpperCase()}`, '', `🌙 Os melhores dias pela Lua:`, `⭐ Ótimos: ${best.join(', ') || '—'}`, `👍 Bons: ${good.join(', ') || '—'}`, '', LUA_WHY[cat] || '', '',
+  return [`${C[1]} ${C[2].replace(' (tradição)', '').toUpperCase()} · ${periodLabel('mes').toUpperCase()}`, '', `🌙 Os melhores dias pela Lua:`, `⭐ Ótimos: ${best.join(', ') || '—'}`, `👍 Bons: ${good.join(', ') || '—'}`, '', LUA_WHY[cat] || '', cat === 'fertilidade' ? 'ℹ️ Tradição lunar, por curiosidade: não substitui o médico.' : '', '',
     own ? `📅 Marca já o teu dia com ${ST.brand.trim()}!` : '📌 Guarda para marcares no dia certo!', `🌙 Calendário lunar grátis: ${APP_URL}`, '', `#calendariolunar #lua #${cat}`].join('\n');
 }
 function capLuaDay() {
@@ -677,6 +677,18 @@ async function buildTopReel(btn) {
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
   return r ? { r, cap } : null;
 }
+// reel detalhado: capa e as páginas com os 12 signos (formato story), uma a uma
+async function buildTopDetReel(btn) {
+  const keep = [ST.fmt, ST.cover]; ST.fmt = 'story'; ST.cover = true; computeTop(); let cs; try { cs = buildPost('top').cs.filter(x => !/ceu$/.test(x.name)).map(x => x.c); } finally { [ST.fmt, ST.cover] = keep; }
+  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cs, t, seg), cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
+  return r ? { r, cap: topDetCap() } : null;
+}
+function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀 e comenta o signo dele 👇\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 e comenta como está a ser o teu dia 👇\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+async function makeDetReel(btn) {
+  const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  let o; try { o = await buildTopDetReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
+  showReel(o.r, o.cap, 'reel-top-detalhado-' + ST.date);
+}
 async function makeReel(btn) {
   const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
@@ -687,7 +699,9 @@ function reelBg(seed) { const c = document.createElement('canvas'); c.width = 10
 // mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
 function cardsFrame(ctx, base, cards, t, seg, labels) {
   const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];
-  if (t < n * seg) {
+  if (t < n * seg && c.height / c.width > 1.6) { // slides 9:16: ocupam o ecrã todo e deslizam
+    const a = ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
+  } else if (t < n * seg) {
     const a = ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
     ctx.save(); ctx.globalAlpha = a * out; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.drawImage(c, (W - w) / 2, y, w, h); ctx.restore();
     if (labels && labels[k]) { ctx.save(); ctx.globalAlpha = a * out; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 54px Manrope'; ctx.fillText(labels[k], W / 2, y - 50); ctx.restore(); }

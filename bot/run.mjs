@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const KIND = ['top', 'plano', 'tarde'].includes(process.argv[2]) ? process.argv[2] : (process.argv[2] || 'top'); // top = manhã; plano/tarde = o cérebro escolhe; ou um formato (quando, ordem, pquando, patudos, sorte, par…)
+const KIND = process.argv[2] || 'manha'; // manha / plano (tarde): o cérebro escolhe; ou um formato fixo (top, topdet, quando, ordem, pquando, patudos, sorte, par, lua:cabelo…) // top = manhã; plano/tarde = o cérebro escolhe; ou um formato (quando, ordem, pquando, patudos, sorte, par…)
 const API = 'https://graph.facebook.com/v25.0';
 const { META_PAGE_ID: PAGE_ID, META_PAGE_TOKEN: TOKEN, IG_USER_ID: IG_ID } = process.env;
 let PTOKEN = TOKEN; // token da página (o robô vai buscá-lo se o segredo tiver o token pessoal)
@@ -29,8 +29,9 @@ async function make() {
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1');
     await page.waitForFunction(() => typeof botMake === 'function', null, { timeout: 60000 });
     await page.waitForTimeout(2500);
-    let job = { kind: KIND === 'tarde' ? 'plano' : KIND, theme: '' };
-    if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES())).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
+    let job = { kind: KIND === 'tarde' ? 'plano' : KIND === 'manha' ? 'top' : KIND, theme: '' };
+    if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
+    else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES())).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
     console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
     return await page.evaluate(j => botMake(j.kind, { theme: j.theme }), job);
   } finally { await browser.close(); }
@@ -40,6 +41,9 @@ async function make() {
 // Lê as últimas publicações do Instagram e as estatísticas de cada uma (alcance, gostos, comentários, guardados, partilhas),
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
+  if (/^🔮 O horóscopo de hoje/.test(c)) return ['topdet', ''];
+  if (/^🐾 O horóscopo dos patudos/.test(c)) return ['patudosdet', ''];
+  if (/^\S+ [A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{4,} · /.test(c) && /calendariolunar/.test(c)) return ['lua', ''];
   if (/^✨ O Top dos signos/.test(c)) return ['top', ''];
   if (/^🐾 O Top dos patudos/.test(c)) return ['patudos', ''];
   let m = c.match(/^🐾 Os patudos de cada signo quando (.+?)…/); if (m) return ['pquando', m[1]];
@@ -51,22 +55,36 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   return ['outro', ''];
 };
 const CANDIDATOS = ['quando', 'ordem', 'pquando', 'patudos', 'sorte', 'par'];
-async function decide(themes) {
-  const wd = process.env.BOT_WD ? +process.env.BOT_WD : new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' })).getDay();
-  if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
-  if (wd === 3) return { kind: 'escolhe', theme: '' };   // quarta: pergunta interativa…
-  if (wd === 4) return { kind: 'revela', theme: '' };    // …quinta: a resposta
-  if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
+async function igStats() {
   const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
-  const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now();
-  const stats = {};
+  const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now(), stats = {};
   for (const x of posts.filter(x => now - Date.parse(x.timestamp) > 20 * 3600e3).slice(0, 30)) {
     try { const ins = await graph(`/${x.id}/insights`, { metric: 'reach,likes,comments,saved,shares' }, 'GET'); const v = {}; (ins.data || []).forEach(d => v[d.name] = (d.values && d.values[0] ? d.values[0].value : d.total_value && d.total_value.value) || 0);
-      const score = ((v.likes || 0) + 2 * (v.comments || 0) + 3 * (v.saved || 0) + 3 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100;
-      (stats[x.f[0]] = stats[x.f[0]] || []).push(score); } catch (e) { }
+      (stats[x.f[0]] = stats[x.f[0]] || []).push(((v.likes || 0) + 2 * (v.comments || 0) + 3 * (v.saved || 0) + 3 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100); } catch (e) { }
   }
-  try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
   const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
+  return { posts, stats, avg };
+}
+const lisbon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
+// manhã: Top rápido (ranking animado) ou Top detalhado (todos os signos) — o que resultar melhor, alternando de vez em quando
+async function decideMorning() {
+  if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
+  const { posts, stats, avg } = await igStats(), M = ['top', 'topdet'];
+  M.forEach(f => console.log(`🧠 manhã · ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length})`}`));
+  const last = (posts.find(x => M.includes(x.f[0])) || { f: [''] }).f[0], fresh = M.filter(f => !stats[f] || stats[f].length < 3);
+  const kind = fresh.length ? fresh.find(f => f !== last) || fresh[0] : Math.random() < 0.25 ? M.find(f => f !== last) : M.reduce((a, b) => (avg(b) > avg(a) ? b : a));
+  console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
+}
+async function decide(themes) {
+  const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
+  const LUA = ['cabelo', 'unhas', 'pele', 'depilacao', 'fertilidade', 'romance', 'horta']; // 1.ª semana do mês: o calendário lunar para cada tipo de negócio
+  if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
+  if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
+  if (wd === 3) return { kind: 'escolhe', theme: '' };   // quarta: pergunta interativa…
+  if (wd === 4 && dom !== 8) return { kind: 'revela', theme: '' };    // …quinta: a resposta (se ontem houve pergunta)
+  if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
+  const { posts, stats, avg } = await igStats();
+  try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
   console.log('🧠 Resultados por formato (pontos por 100 pessoas alcançadas):'); CANDIDATOS.forEach(f => console.log(`   ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length} ${stats[f].length === 1 ? "publicação" : "publicações"})`}`));
   const lastTarde = posts.find(x => CANDIDATOS.includes(x.f[0])), last = lastTarde ? lastTarde.f[0] : '';
   const pool = CANDIDATOS.filter(f => f !== last), fresh = pool.filter(f => !stats[f] || stats[f].length < 2);
