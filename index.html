@@ -128,6 +128,7 @@ dialog.sheet{width:100%;max-width:560px;height:100%;max-height:100%;margin:0 aut
 #cap{position:fixed;left:-9999px;top:0;width:10px;height:10px;opacity:0}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%) translateY(20px);background:var(--btn2);border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20;text-align:center;max-width:90%}
 #toast.on{opacity:1;transform:translateX(-50%)}
+#toast[popover]{inset:auto;left:50%;bottom:calc(90px + var(--sab));margin:0;width:max-content;max-width:90vw;overflow:visible}
 
 #who{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}#who button{background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:800 12.5px Manrope;cursor:pointer}#who button.on{border-color:var(--gold);color:var(--gold2);background:var(--btn2)}
 .inst{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#2a2370,var(--btn));border:1px solid #f2c76e55;border-radius:16px;padding:10px 12px;margin:8px 0}.inst>span{font-size:26px}.inst div{flex:1}.inst b{display:block;font-size:14px}.inst small{color:var(--mute);font-size:12px}.inst .btn{padding:9px 12px;font-size:13px}
@@ -987,7 +988,9 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const firstSentence = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
 const MEDAL = ['🥇', '🥈', '🥉'];
 const plainEmoji = t => t.replace(/^[^\p{L}\d]+/u, '');
-function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), ms || 2600); }
+function toast(msg, ms) { // por cima de tudo, também das janelas abertas (camada de topo, «popover»)
+  const t = $('#toast'); t.textContent = msg; try { if (t.showPopover) { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } } catch (e) { }
+  t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => { t.classList.remove('on'); setTimeout(() => { try { if (!t.classList.contains('on') && t.hidePopover) t.hidePopover(); } catch (e) { } }, 300); }, ms || 2600); }
 const rxList = s => (ST.modern ? ALLP : CLASSIC).filter(p => s[p].rx);
 const rxText = s => { const l = rxList(s); return l.length ? `${l.map(p => PL[p].n).join(', ')} retrógrad${l.length > 1 ? 'os' : PL[l[0]].f ? 'a' : 'o'}` : ''; };
 function skyShort() {
@@ -6217,7 +6220,7 @@ function soulShape(o) { // constelação partilhada por um par de almas compleme
 }
 const soulCode = o => o.s.toString(36) + o.m.toString(36) + o.n + o.ar.toString(36) + (o.asc == null ? 'x' : o.asc.toString(36)) + o.serial + '~' + encodeURIComponent(o.first) + (o.pet ? '~' + o.pet : '');
 function soulParse(code) {
-  const m = String(code || '').match(/^([0-9ab])([0-9ab])([1-9])([0-9a-l])([0-9abx])([0-9A-Z]{8})~(.{1,80})$/); if (!m) return null;
+  const m = String(code || '').match(/^([0-9ab])([0-9ab])([1-9])([0-9a-l])([0-9abx])([0-9A-Z]{8})~(.{1,240})$/); if (!m) return null;
   let first; try { first = decodeURIComponent(m[7]); } catch (e) { first = 'Alma'; }
   let pet = null; const pk = first.match(/^(.*)~([a-z]{2,10})$/); if (pk && SPECIES.find(x => x[0] === pk[2])) { first = pk[1]; pet = pk[2]; }
   const s = parseInt(m[1], 36), n = +m[3];
@@ -7114,7 +7117,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '30.11.2026 23:20';
+const APP_VERSION = '30.11.2026 23:50';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

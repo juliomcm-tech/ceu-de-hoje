@@ -32,7 +32,9 @@ const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 const firstSentence = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
 const MEDAL = ['🥇', '🥈', '🥉'];
 const plainEmoji = t => t.replace(/^[^\p{L}\d]+/u, '');
-function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), ms || 2600); }
+function toast(msg, ms) { // por cima de tudo, também das janelas abertas (camada de topo, «popover»)
+  const t = $('#toast'); t.textContent = msg; try { if (t.showPopover) { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } } catch (e) { }
+  t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => { t.classList.remove('on'); setTimeout(() => { try { if (!t.classList.contains('on') && t.hidePopover) t.hidePopover(); } catch (e) { } }, 300); }, ms || 2600); }
 const rxList = s => (ST.modern ? ALLP : CLASSIC).filter(p => s[p].rx);
 const rxText = s => { const l = rxList(s); return l.length ? `${l.map(p => PL[p].n).join(', ')} retrógrad${l.length > 1 ? 'os' : PL[l[0]].f ? 'a' : 'o'}` : ''; };
 function skyShort() {

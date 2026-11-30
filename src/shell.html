@@ -128,6 +128,7 @@ dialog.sheet{width:100%;max-width:560px;height:100%;max-height:100%;margin:0 aut
 #cap{position:fixed;left:-9999px;top:0;width:10px;height:10px;opacity:0}
 #toast{position:fixed;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%) translateY(20px);background:var(--btn2);border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20;text-align:center;max-width:90%}
 #toast.on{opacity:1;transform:translateX(-50%)}
+#toast[popover]{inset:auto;left:50%;bottom:calc(90px + var(--sab));margin:0;width:max-content;max-width:90vw;overflow:visible}
 
 #who{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}#who button{background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:800 12.5px Manrope;cursor:pointer}#who button.on{border-color:var(--gold);color:var(--gold2);background:var(--btn2)}
 .inst{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#2a2370,var(--btn));border:1px solid #f2c76e55;border-radius:16px;padding:10px 12px;margin:8px 0}.inst>span{font-size:26px}.inst div{flex:1}.inst b{display:block;font-size:14px}.inst small{color:var(--mute);font-size:12px}.inst .btn{padding:9px 12px;font-size:13px}

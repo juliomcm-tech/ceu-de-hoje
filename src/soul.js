@@ -38,7 +38,7 @@ function soulShape(o) { // constelação partilhada por um par de almas compleme
 }
 const soulCode = o => o.s.toString(36) + o.m.toString(36) + o.n + o.ar.toString(36) + (o.asc == null ? 'x' : o.asc.toString(36)) + o.serial + '~' + encodeURIComponent(o.first) + (o.pet ? '~' + o.pet : '');
 function soulParse(code) {
-  const m = String(code || '').match(/^([0-9ab])([0-9ab])([1-9])([0-9a-l])([0-9abx])([0-9A-Z]{8})~(.{1,80})$/); if (!m) return null;
+  const m = String(code || '').match(/^([0-9ab])([0-9ab])([1-9])([0-9a-l])([0-9abx])([0-9A-Z]{8})~(.{1,240})$/); if (!m) return null;
   let first; try { first = decodeURIComponent(m[7]); } catch (e) { first = 'Alma'; }
   let pet = null; const pk = first.match(/^(.*)~([a-z]{2,10})$/); if (pk && SPECIES.find(x => x[0] === pk[2])) { first = pk[1]; pet = pk[2]; }
   const s = parseInt(m[1], 36), n = +m[3];
