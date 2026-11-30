@@ -4849,13 +4849,14 @@ function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '
 // kind: 'top' (Top do dia), 'patudos' (Top dos patudos), 'plano' (plano da semana) ou um tipo do estúdio (sorte, quando, pquando, ordem, par, ceu, escolhe, revela); opt.theme escolhe o tema
 async function botMake(kind, opt = {}) {
   await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
-  if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); ST.pets = false; }
+  let imgs = [];
+  if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
     const r = (type === 'quando' || type === 'pquando' || type === 'ordem') && post.c ? await buildQuandoReel(post.c, null, post.rows) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
-    o = r ? { r, cap: post.cap } : null; }
+    o = r ? { r, cap: post.cap } : null; imgs = (post.cs || [post.c]).filter(Boolean).slice(0, 4); }
   if (!o) throw new Error('não consegui gravar o vídeo');
   const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name, fmt, theme };
+  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name, fmt, theme, imgs: imgs.map(c => c.toDataURL('image/jpeg', .9).split(',')[1]) };
 }
 const BOT_THEMES = () => ({ quando: Object.keys(QUANDO), pquando: Object.keys(PQUANDO), ordem: Object.keys(ORDEM) });
 

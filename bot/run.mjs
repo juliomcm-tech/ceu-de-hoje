@@ -93,7 +93,7 @@ async function rupload(url, buf, extra = {}) {
   return j;
 }
 
-async function publishFacebook(buf, cap) {
+async function publishFacebook(buf, cap, imgs) {
   try {
     const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' });
     await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf);
@@ -103,8 +103,15 @@ async function publishFacebook(buf, cap) {
     console.log('ℹ️ O Facebook recusou o Reel (' + safe(e.message).slice(0, 200) + '). A publicar como vídeo normal…');
     const fd = new FormData(); fd.append('access_token', TOKEN); fd.append('description', cap); fd.append('source', new Blob([buf], { type: 'video/mp4' }), 'reel.mp4');
     const r = await fetch(`https://graph-video.facebook.com/v25.0/${PAGE_ID}/videos`, { method: 'POST', body: fd }); const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.error) throw new Error(safe('vídeo: ' + JSON.stringify(j.error || j)));
-    return 'vídeo ' + j.id;
+    if (r.ok && !j.error) return 'vídeo ' + j.id;
+    console.log('ℹ️ O Facebook recusou o vídeo (' + safe(JSON.stringify(j.error || j)).slice(0, 160) + '). A publicar os cartões como fotos…');
+    if (!imgs || !imgs.length) throw new Error('sem cartões para publicar como fotos');
+    const ids = [];
+    for (const [i, b64] of imgs.entries()) { const f = new FormData(); f.append('access_token', TOKEN); f.append('published', 'false'); f.append('source', new Blob([Buffer.from(b64, 'base64')], { type: 'image/jpeg' }), `cartao-${i + 1}.jpg`);
+      const rr = await fetch(`${API}/${PAGE_ID}/photos`, { method: 'POST', body: f }); const jj = await rr.json().catch(() => ({})); if (!rr.ok || jj.error) throw new Error(safe('fotos: ' + JSON.stringify(jj.error || jj))); ids.push(jj.id); }
+    const params = { message: cap }; ids.forEach((id, i) => params[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id }));
+    const p = await graph(`/${PAGE_ID}/feed`, params);
+    return 'fotos ' + p.id;
   }
 }
 async function publishInstagram(buf, cap) {
@@ -123,7 +130,7 @@ async function publishInstagram(buf, cap) {
 const v = await make();
 await mkdir(out, { recursive: true });
 const raw = path.join(out, `${v.name}-sem-som.${v.ext}`), file = path.join(out, `${v.name}.${v.ext}`);
-await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap);
+await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap); for (const [i, b] of (v.imgs || []).entries()) await writeFile(path.join(out, `${v.name}-cartao-${i + 1}.jpg`), Buffer.from(b, 'base64'));
 try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }
@@ -133,6 +140,6 @@ if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }
 if (DRY) { console.log('Modo de ensaio: não publiquei nada.'); process.exit(0); }
 let fail = 0; const ONDE = process.env.ONDE || 'ambos';
-if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap)); } catch (e) { fail++; console.error('❌ Facebook:', safe(e.message)); } }
+if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap, v.imgs)); } catch (e) { fail++; console.error('❌ Facebook:', safe(e.message)); } }
 if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', safe(e.message)); } }
 process.exit(fail ? 1 : 0);
