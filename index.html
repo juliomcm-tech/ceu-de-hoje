@@ -1685,7 +1685,7 @@ function drawHook(ctx, t, text, yy = 250) {
   ctx.fillStyle = 'rgba(20,10,40,.86)'; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.fill(); ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 4; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.stroke();
   ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 30 + lh * (i + .75))); ctx.restore();
 }
-const HOOKS = { top: 'Em que lugar ficou\no teu signo hoje? 👀', topdet: 'Procura o teu signo 👀', sorte: 'És um dos sortudos\nde hoje? 🍀', par: 'Com quem combinas hoje? 💞', ceu: 'O que o céu te traz\nesta semana ✨', escolhe: 'Escolhe 1, 2 ou 3 👇', revela: 'O que escolheste ontem? 👀', quando: 'Qual é o teu? 😂', ordem: 'Em que lugar está\no teu signo? 👀', pquando: 'O teu patudo é assim? 🐾', lua: 'Guarda os melhores dias 📌', evento: 'O que muda para\no teu signo? 👀', como: 'Qual destes és tu? 😂' };
+const HOOKS = { top: 'Em que lugar ficou\no teu signo hoje? 👀', topdet: 'Procura o teu signo 👀', sorte: 'És um dos sortudos\nde hoje? 🍀', par: 'Com quem combinas hoje? 💞', ceu: 'O que o céu te traz\nesta semana ✨', escolhe: 'Escolhe 1, 2 ou 3 👇', revela: 'O que escolheste ontem? 👀', quando: 'Qual é o teu? 😂', ordem: 'Em que lugar está\no teu signo? 👀', pquando: 'O teu patudo é assim? 🐾', lua: 'Guarda os melhores dias 📌', evento: 'O que muda para\no teu signo? 👀', como: 'Qual destes és tu? 😂', pergunta: 'Pergunta rápida:\no que escolhias? 🤔', resposta: 'O que diz de ti\na tua resposta? 👀', enigma: 'Adivinhas antes\ndo fim? 🧩', encontra: 'Consegues\nencontrar? 🔎', intruso: 'Descobres o\nintruso? 🕵️' };
 function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
 // cores do dia: o fundo dos reels muda de dia para dia (o Instagram desvaloriza vídeos quase iguais)
 const DAY_PALS = [['#7a5cff', '#2a1d6a'], ['#c2457a', '#2a0a20'], ['#2f8f9a', '#0a2430'], ['#d08a2a', '#2a1606'], ['#5c7aff', '#0e1a4a'], ['#9a4fd0', '#1e0a30'], ['#3f9a6a', '#0a2a1c'], ['#d05a5a', '#2a0c0c']];
@@ -4804,14 +4804,15 @@ const PQUANDO = {"ouvem o saco dos biscoitos": ["Já está à porta da cozinha",
 const COMO = {"como cafés": ["Bica escaldada, bebida de pé", "Galão com pastel de nata ao lado", "Meia de leite… e depois um chá", "Cevada da avó", "Cappuccino com coração desenhado", "Abatanado, sem açúcar, a horas", "Ainda está a escolher o café", "Café duplo, bem forte", "Café num aeroporto qualquer", "Bica rápida entre reuniões", "Café de aveia com canela", "Chocolate quente com natas"], "como doces portugueses": ["Bola de Berlim, sem esperar", "Pastel de nata, sempre dois", "Queijadas (uma de cada)", "Arroz-doce da avó", "Pão de ló bem dourado", "Ovos moles, perfeitos", "Travesseiro, elegante", "Bolo de chocolate negro", "Pastel comido na rua", "Bolo-rei: tradição é tradição", "Pastel de nata vegan", "Baba de camelo"], "como praias portuguesas": ["Nazaré, ondas gigantes", "Comporta, rede e petiscos", "Caparica, sempre a mexer", "A praia da aldeia, com a família", "Vilamoura, para ser visto", "Praia com bandeira azul", "A praia mais bonita do Algarve", "Praia escondida na falésia", "Ericeira, prancha no carro", "Cascais, tudo organizado", "Praia secreta na Costa Vicentina", "Porto Covo ao pôr do sol"], "como avós portuguesas": ["«Come, que estás magrinho!»", "Panela de sopa para 20", "Sabe as novidades da aldeia toda", "Guarda os desenhos dos netos", "Avó vaidosa, sempre de brincos", "Naperons engomados", "Faz as pazes na família", "Sabe tudo e não diz nada", "Avó que faz excursões", "Dinheiro guardado no colchão", "Usa o WhatsApp melhor que tu", "Chora a ver a novela"], "no grupo de WhatsApp da família": ["Responde «OK» em maiúsculas", "Só aparece para combinar almoços", "14 áudios seguidos", "«Bom dia» com flores e brilhos", "Manda selfies todos os dias", "Corrige os erros dos outros", "Põe 👍 em tudo", "Lê tudo e não responde", "Manda fotos de viagens", "Só fala de contas e datas", "Silenciou o grupo em 2019", "Partilha correntes da sorte"], "como pratos portugueses": ["Francesinha picante", "Cozido à portuguesa", "Petiscos: um pouco de tudo", "A sopa da mãe", "Leitão da Bairrada", "Bacalhau com natas no ponto", "Polvo à lagareiro, elegante", "Alheira com mistério", "Sardinhas no São João", "Bacalhau à Brás de sempre", "Francesinha vegetariana", "Arroz de marisco"], "num jantar a dividir a conta": ["Paga tudo para despachar", "Só paga o que comeu", "Esqueceu-se da carteira", "Leva o que sobrou para casa", "Pede o vinho mais caro", "Faz as contas na calculadora", "«Divide-se por todos, é justo»", "Lembra-se de quem ficou a dever", "Já está noutro bar", "Pede fatura com contribuinte", "Paga a todos por MB Way", "Paga a parte de quem não pode"], "na reunião de condomínio": ["Quer resolver tudo já", "Só vota se não pagar mais", "Faz conversa paralela", "Leva bolo para todos", "Quer ser administrador", "Leu a ata toda", "Tenta pôr todos de acordo", "Sabe quem deixa o lixo fora de horas", "Não aparece: está de viagem", "Traz o orçamento em Excel", "Propõe painéis solares", "Fica com pena da vizinha"], "a estacionar": ["Em 2 segundos, torto", "Só à sombra", "Ao telefone, a estacionar", "Volta 3 vezes para ver se trancou", "Só mesmo à porta", "Perfeito no meio das linhas", "Não decide entre dois lugares", "Espera o lugar de alguém, imóvel", "Deixa o carro em qualquer lado", "Parque pago, mais seguro", "Foi de trotinete", "Pede desculpa ao carro do lado"], "no jantar de Natal": ["Abre os presentes às 21h", "Terceira dose de bacalhau", "Fala com os primos todos", "Chora no brinde", "Camisola de Natal mais brilhante", "Pôs a mesa com régua", "Evita a discussão política", "Sabe os segredos da família", "Conta histórias de viagens", "Já fez as contas do ano", "Trouxe um prato «diferente»", "Adormece no sofá a ver filmes"], "a embrulhar presentes": ["Fita-cola por todo o lado", "Papel caro, laço perfeito", "Embrulha enquanto conversa", "Um cartão para cada um", "Embrulhos dourados enormes", "Cantos perfeitos, à régua", "Tudo a combinar com a árvore", "Ninguém adivinha o que é", "Saco de papel e pronto", "Comprou tudo em novembro", "Embrulha em jornal, ecológico", "Esquece-se de tirar o preço"], "no amigo secreto": ["Diz logo quem lhe saiu", "Passa sempre do orçamento", "Troca o papel com alguém", "Prenda feita à mão", "Quer a prenda maior", "Fez uma lista de desejos", "Pede opinião a toda a gente", "Já sabe quem saiu a todos", "Prenda de última hora", "Cumpre o valor ao cêntimo", "Oferece uma experiência", "Chora ao abrir a prenda"], "na passagem de ano": ["Primeiro a saltar da cadeira", "Come as 12 passas… e mais", "Deseja bom ano a 200 contactos", "Em casa, com a família", "Roupa nova, toda a brilhar", "Objetivos já escritos", "Beijo à meia-noite garantido", "Faz um pedido secreto", "Passa o ano noutro país", "Deita-se à meia-noite e meia", "Festa num sítio alternativo", "Chora com o fogo de artifício"], "com as resoluções de Ano Novo": ["Começa tudo no dia 1", "«A dieta começa segunda»", "15 resoluções, 0 cumpridas", "Ligar mais à família", "Ser ainda mais incrível", "Uma folha de Excel para tudo", "Ainda está a escolher", "Resoluções secretas", "Viajar mais, claro", "Cumpre todas até dezembro", "Mudar o mundo", "Sonhar mais alto"]};
 const SEASON_TH = {"no jantar de Natal": [12], "a embrulhar presentes": [12], "no amigo secreto": [12], "na passagem de ano": [12], "com as resoluções de Ano Novo": [1]};
 const SKY_TIPS = { rx: ['Confirma voos, reservas e mensagens', 'Lê bem antes de assinar', 'Faz cópias de segurança', 'Bom para rever e terminar coisas antigas'], cheia: ['Liberta o que já não te serve', 'Emoções à flor da pele: respira', 'Noite ótima para fotografar a Lua', 'Agradece o que já conseguiste'], nova: ['Escreve 3 desejos para este mês', 'Começa um projeto novo', 'Organiza a casa e a cabeça', 'Planta uma ideia e cuida dela'], ecl: ['Mudanças inesperadas abrem portas', 'Evita decisões precipitadas', 'Observa o que termina e o que começa', 'Nunca olhes para o Sol sem proteção'], dir: ['Mensagens e planos voltam a fluir', 'Bom para assinar o que adiaste', 'Retoma projetos parados', 'Ainda vai devagar uns dias: paciência'], sol: ['Nova energia no ar', 'Bom momento para recomeçar', 'Celebra os aniversariantes do signo', 'Ajusta os teus planos ao novo ritmo'] };
-const POST_TYPES = [['sorte', '🍀 3 signos com mais sorte'], ['quando', '😂 Os signos quando…'], ['ordem', '🏆 Do mais ao menos…'], ['pquando', '🐾 Os patudos quando…'], ['como', '🇵🇹 Os signos como… (PT e Natal)'], ['escolhe', '🃏 Escolhe 1, 2 ou 3'], ['revela', '✨ Resposta do 1, 2 ou 3'], ['par', '💞 Identifica o teu par'], ['ceu', '🌕 Alerta do céu'], ['alma', '💫 Carta da Alma (4 cartões)']];
-const POST_PLAN = [['ceu', 'Domingo: o céu da semana'], ['sorte', 'Segunda: começa a semana com sorte'], ['quando', 'Terça: humor para comentar'], ['escolhe', 'Quarta: pergunta interativa'], ['revela', 'Quinta: a resposta de ontem'], ['par', 'Sexta: identifica o teu par'], ['quando', 'Sábado: humor de fim de semana']];
+const POST_TYPES = [['sorte', '🍀 3 signos com mais sorte'], ['quando', '😂 Os signos quando…'], ['ordem', '🏆 Do mais ao menos…'], ['pquando', '🐾 Os patudos quando…'], ['como', '🇵🇹 Os signos como… (PT e Natal)'], ['pergunta', '🤔 Pergunta do signo'], ['resposta', '✨ A revelação da pergunta'], ['enigma', '🧩 Que signo sou eu?'], ['encontra', '🔎 Encontra o símbolo'], ['intruso', '🕵️ Qual é o intruso?'], ['escolhe', '🃏 Escolhe 1, 2 ou 3'], ['revela', '✨ Resposta do 1, 2 ou 3'], ['par', '💞 Identifica o teu par'], ['ceu', '🌕 Alerta do céu'], ['alma', '💫 Carta da Alma (4 cartões)']];
+const POST_PLAN = [['ceu', 'Domingo: o céu da semana'], ['sorte', 'Segunda: começa a semana com sorte'], ['quando', 'Terça: humor para comentar'], ['pergunta', 'Quarta: pergunta do signo'], ['resposta', 'Quinta: a revelação (com o que responderam)'], ['par', 'Sexta: identifica o teu par'], ['quando', 'Sábado: humor de fim de semana']];
 // ---------- desenho dos posts ----------
 function postHead(ctx, W, kicker, title, y = 120) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 34px Cinzel'; ctx.fillText(kicker.toUpperCase(), W / 2, y);
   ctx.fillStyle = '#fff'; const fs = fitFont(ctx, title, W - 140, 74, 44, s => `700 ${s}px "Cormorant Garamond"`); ctx.font = `700 ${fs}px "Cormorant Garamond"`; const L = linesOf(ctx, title, W - 140).slice(0, 2); L.forEach((l, i) => ctx.fillText(l, W / 2, y + 80 + i * fs * 1.05)); return y + 80 + (L.length - 1) * fs * 1.05 + 40;
 }
 async function drawPost(type, opt = {}) {
+  if (DES_T.includes(type)) return desafioPost(type, opt);
   if (type === 'alma') { const cs = await soulPromoCanvases(); return { c: cs[0], cs, cap: `💫 Sabias que tens uma carta só tua no universo? Feita do teu nome e do momento em que nasceste, com um nº de série que mais ninguém tem.\n\n🛡️ No verso está o teu amuleto da alma: a tua fragilidade, a tua pedra, o teu metal, a tua planta e um selo feito com as letras do teu nome.\n\n👀 Algures existe a pessoa com a outra metade da tua constelação… 1 em cada 1300.\n\nCria a tua grátis em ceudehoje.com e partilha: «procuro a minha metade» 💞\n\n#CartaDaAlma #CéuDeHoje ${TAGS}` }; }
   await fontsReady(); const [c, ctx, W, H] = newCanvas(), t = todayStr(), seed = 'post' + type + t;
   const glyph = (i, x, y, s) => { ctx.font = `${s}px ${SYMF}`; ctx.fillStyle = elc(SIGNS[i]); ctx.fillText(SG(i), x, y); };
@@ -4889,7 +4890,7 @@ function openStudio(type) {
   drawPost(type, { theme: ST.postTheme }).then(r => { ST._post = r; $('#stPrev').innerHTML = r.cs ? `<div class="stmulti">${r.cs.map(x => `<img src="${stampOnce(x).toDataURL('image/jpeg', .8)}" alt="">`).join('')}</div><p class="note">4 cartões: publica-os juntos, em carrossel.</p>` : `<img src="${stampOnce(r.c).toDataURL('image/jpeg', .85)}" alt="">`; $('#stCap').value = r.cap; });
   $('#stSh').onclick = () => ST._post && shareCanvases(ST._post.cs ? ST._post.cs.map((c, i) => ({ name: `carta-da-alma-${i + 1}`, c })) : [{ name: 'post-' + type, c: ST._post.c }], $('#stCap').value);
   $('#stCp').onclick = () => copyAny($('#stCap').value);
-  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if ((type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && r.c) return quandoReel(r.c, cap, r.rows, HOOKS[type]); reelFromCards(r.cs || [r.c], cap, 'reel-' + type, null, null, HOOKS[type]); };
+  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (DES_T.includes(type)) return desafioReel(type, cap); if ((type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && r.c) return quandoReel(r.c, cap, r.rows, HOOKS[type]); reelFromCards(r.cs || [r.c], cap, 'reel-' + type, null, null, HOOKS[type]); };
 }
 // «Os signos quando…» e «Do mais ao menos…» em vídeo: os cartões viram-se um a um (no ranking, do 12º ao 1º)
 function buildQuandoReel(post, btn, rows, hook) {
@@ -4924,9 +4925,10 @@ function evInfo(ev) {
 }
 // respostas automáticas a comentários: só quando a pessoa diz o signo (ou faz uma pergunta); texto variado, sem links
 const SIGN_RX = [/\b(carneiro|aries)\b/, /\btouro\b/, /\bgemeos\b/, /\b(caranguejo|cancer)\b/, /\bleao\b/, /\bvirgem\b/, /\b(balanca|libra)\b/, /\bescorpiao\b/, /\bsagitario\b/, /\bcapricornio\b/, /\baquario\b/, /\bpeixes\b/];
-function botReplyFor(text, id = '') {
+function botReplyFor(text, id = '', ctx = {}) {
   const t = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), r = seeded('rp' + id + todayStr()), pickR = a => a[Math.floor(r() * a.length)];
   let si = -1, at = 1e9; SIGN_RX.forEach((rx, i) => { const m = t.match(rx); if (m && m.index < at) { at = m.index; si = i; } }); // o primeiro signo que a pessoa escreveu
+  const dz = dzReply(String(text || ''), si, String(ctx.cap || '').trim(), ctx.d || todayStr(), pickR); if (dz) return dz.slice(0, 300);
   if (si >= 0) { const d = readDay(si, todayStr()), S = SIGNS[si].n, area = pickR([['💞', d.love], ['💼', d.work], ['💰', d.money], ['⚡', d.energy]]), extra = area[1] ? ` ${area[0]} ${firstSentence(String(area[1]))}` : '';
     return pickR([`${S}, hoje: ${d.headline}${extra} 🌙`, `Para ${S} hoje: ${d.headline}${extra} ✨`, `${S}? ${d.headline}${extra} 💫`]).slice(0, 300); }
   if (/\?/.test(t) && t.length > 6) return pickR(['Boa pergunta! 🌙 Diz-nos o teu signo e contamos-te como está o teu dia.', 'Obrigado pela pergunta ✨ Se nos disseres o teu signo, respondemos com o teu dia de hoje.', 'Diz-nos o teu signo e vemos juntos o que o céu te traz hoje 💫']);
@@ -4942,6 +4944,7 @@ async function botMake(kind, opt = {}) {
   if (kind === 'topcurto') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = false; o = await buildTopShortReel(null); name = 'topcurto-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; }
   else if (kind === 'topdet' || kind === 'patudosdet') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudosdet'; o = await buildTopDetReel(null); name = kind + '-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else if (/^lua:/.test(kind)) { const cat = kind.slice(4); ST.type = 'lua'; ST.mode = 'mes'; ST.luaCat = cat; const c = drawLuaCat(cat), bgc = reelBg('lua' + cat); const r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, [c], t, 7); drawHook(ctx, t, HOOKS.lua); }, 8.6, 1080, 1920, null, ''); o = r ? { r, cap: capLuaCat(cat) } : null; imgs = [c]; name = 'lua-' + cat + '-' + todayStr(); fmt = 'lua'; theme = cat; }
+  else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }
   else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
     const r = (type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && post.c ? await buildQuandoReel(post.c, null, post.rows, HOOKS[type]) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg); drawHook(ctx, t, HOOKS[type]); }, cards.length * seg + 1.6, 1080, 1920, null, ''); })();
@@ -5223,6 +5226,231 @@ function coupleStart() {
     $('#cpBurst').innerHTML = Array.from({ length: 22 }, (_, k) => `<b style="--a:${k * 360 / 22}deg;--d:${120 + (k % 5) * 30}px"></b>`).join('');
     setTimeout(() => { dlg.querySelector('.thint').innerHTML = `<b>${TAROT[i][0]}</b>`; $('#cpI').innerHTML = `<div class="tdet"><p>A tua carta para o casal hoje é <b>${TAROT[i][0]}</b>: ${TDAY[i][1]}</p><div class="tfy"><h4>Agora é a vez de ${esc(pn)}</h4><p>Envia-lhe a tua carta. Quando ${esc(pn)} virar a carta, aparece a vossa leitura a dois 💞</p></div><button class="btn main" id="cpSend" style="width:100%">💌 Enviar a ${esc(pn)}</button></div>`; $('#cpSend').onclick = coupleSend; }, 900);
   };
+}
+
+// ---------- Desafios para o robô e o estúdio: pergunta do signo (quarta), revelação com estatísticas (quinta), enigmas e puzzles ----------
+// Cada pergunta tem 4 respostas, uma por elemento (f = Fogo, t = Terra, a = Ar, w = Água). As letras A–D são baralhadas por pergunta.
+const PERGUNTAS = [
+  { q: 'É sábado e não tens planos. O que fazes?', f: 'Pego no carro e vou à aventura', t: 'Sofá, manta e comida boa', a: 'Ligo aos amigos e combino algo', w: 'Um filme que me faça chorar' },
+  { q: 'Ganhaste 1000 € de surpresa. O que fazes?', f: 'Marco uma viagem hoje mesmo', t: 'Vai tudo para a poupança', a: 'Um curso ou um gadget novo', w: 'Um presente para quem amo' },
+  { q: 'Alguém te dá uma notícia surpresa. Como reages?', f: 'Reajo logo, sem pensar', t: 'Peço detalhes antes de reagir', a: 'Conto logo a três pessoas', w: 'Fico a sentir tudo por dentro' },
+  { q: 'Escolhe a tua casa de sonho.', f: 'Loft na cidade, sempre a mexer', t: 'Quinta com horta e lareira', a: 'Apartamento com vista e muita luz', w: 'Casa à beira-mar' },
+  { q: 'Num jantar de grupo, tu és…', f: 'Quem anima a mesa', t: 'Quem escolheu o restaurante', a: 'Quem fala com toda a gente', w: 'Quem ouve os desabafos' },
+  { q: 'Férias perfeitas?', f: 'Desporto radical e adrenalina', t: 'Hotel bom e boa comida', a: 'Uma cidade nova para explorar', w: 'Praia deserta e pôr do sol' },
+  { q: 'Discutiste com alguém. E agora?', f: 'Digo tudo na hora', t: 'Espero e resolvo com calma', a: 'Falamos até chegar a acordo', w: 'Fico magoado em silêncio' },
+  { q: 'Escolhe um superpoder.', f: 'Força sobre-humana', t: 'Nunca ficar doente', a: 'Teletransporte', w: 'Ler pensamentos' },
+  { q: 'O despertador toca. O que fazes?', f: 'Salto da cama a correr', t: 'Rotina certinha, sem pressas', a: 'Vejo as mensagens logo', w: 'Mais cinco minutos… ou dez' },
+  { q: 'Num livro, preferes…', f: 'Ação do princípio ao fim', t: 'Histórias reais e úteis', a: 'Mistério e enigmas', w: 'Um romance que aperta o coração' },
+  { q: 'Primeiro encontro ideal?', f: 'Karting ou escalada', t: 'Jantar num sítio bom', a: 'Museu e conversa sem fim', w: 'Passeio ao luar' },
+  { q: 'Ficaste sem bateria o dia todo. Como te sentes?', f: 'Ótimo, mais tempo para viver', t: 'Tinha uma bateria extra', a: 'Pânico: e as conversas?', w: 'Aproveito para estar comigo' },
+  { q: 'Que animal levavas para casa?', f: 'Um cavalo', t: 'Um gato tranquilo', a: 'Um papagaio que fala', w: 'Um aquário com peixes' },
+  { q: 'Num trabalho de grupo, tu…', f: 'Lidero sem me pedirem', t: 'Faço a parte difícil, bem feita', a: 'Dou as ideias', w: 'Mantenho o grupo unido' },
+  { q: 'Escolhe uma bebida.', f: 'Algo picante, com gengibre', t: 'Um bom vinho tinto', a: 'Algo que nunca provei', w: 'Um chá quentinho' },
+  { q: 'Recebes «Precisamos de falar». O que fazes?', f: 'Ligo já: o que se passa?', t: 'Respiro e espero pela conversa', a: 'Respondo com 5 perguntas', w: 'Imagino logo o pior' },
+  { q: 'Domingo de chuva. Qual é o plano?', f: 'Vou correr à chuva', t: 'Cozinho algo demorado', a: 'Séries com o chat aberto', w: 'Janela, chuva e pensamentos' },
+  { q: 'Que presente adoras receber?', f: 'Uma experiência emocionante', t: 'Algo útil e de qualidade', a: 'Um livro ou um jogo', w: 'Uma carta escrita à mão' },
+  { q: 'Numa festa, onde estás?', f: 'Na pista de dança', t: 'Perto da comida', a: 'A circular entre grupos', w: 'Numa conversa profunda, num canto' },
+  { q: 'Perdeste-te numa cidade nova. E agora?', f: 'Ótimo: aventura!', t: 'Abro o mapa e volto ao plano', a: 'Pergunto e faço um amigo', w: 'Sigo a intuição' },
+  { q: 'O que te tira do sério?', f: 'Lentidão', t: 'Desperdício', a: 'Tédio', w: 'Indiferença' },
+  { q: 'Escolhe uma estação do ano.', f: 'Verão', t: 'Outono', a: 'Primavera', w: 'Inverno' },
+  { q: 'Se a tua vida fosse um filme, era…', f: 'De ação', t: 'Um drama histórico', a: 'Uma comédia inteligente', w: 'Um romance' },
+  { q: 'Na cozinha, tu és…', f: 'Tudo em lume forte', t: 'A receita da avó, ao grama', a: 'Invento combinações novas', w: 'Cozinho para mimar os outros' },
+  { q: 'Tens um dia livre a meio da semana. O que fazes?', f: 'Um passeio radical', t: 'Arrumo a casa e fico em paz', a: 'Almoço com amigos', w: 'Spa e descanso' },
+  { q: 'Como escolhes um restaurante?', f: 'O primeiro que aparecer', t: 'O de sempre, que nunca falha', a: 'O que tem melhores críticas', w: 'O que tem melhor ambiente' },
+  { q: 'Alguém está triste ao teu lado. O que fazes?', f: 'Levo-o a sair para espairecer', t: 'Resolvo-lhe um problema prático', a: 'Converso e dou conselhos', w: 'Abraço e fico em silêncio' },
+  { q: 'Que música pões a tocar?', f: 'Rock bem alto', t: 'Fado ou os clássicos', a: 'Pop e novidades', w: 'Baladas' },
+  { q: 'Uma viagem longa de carro. Tu…', f: 'Conduzo eu, e depressa', t: 'Paragens planeadas e lanche', a: 'Playlist e conversa sem parar', w: 'Janela e paisagem' },
+  { q: 'O teu estilo de roupa?', f: 'Arrojado, cores fortes', t: 'Clássico e confortável', a: 'Depende do dia', w: 'Romântico e suave' },
+  { q: 'Tens um problema. O que fazes?', f: 'Ataco-o de frente', t: 'Faço um plano passo a passo', a: 'Peço opiniões a toda a gente', w: 'Deixo amadurecer e sigo o coração' },
+  { q: 'Escolhe uma cor.', f: 'Vermelho', t: 'Verde', a: 'Amarelo', w: 'Azul' },
+  { q: 'Que desporto escolhes?', f: 'Futebol, com garra', t: 'Caminhada', a: 'Ténis ou padel', w: 'Natação' },
+  { q: 'Como está a tua secretária?', f: 'Um caos criativo', t: 'Impecável', a: 'Cheia de notas coladas', w: 'Com fotos e velas' },
+  { q: 'Num parque de diversões, vais primeiro…', f: 'À montanha-russa', t: 'Às farturas', a: 'Aos jogos de prémios', w: 'À roda gigante' },
+  { q: 'O que te faz mais feliz?', f: 'Ganhar', t: 'Sentir-me seguro', a: 'Novidade', w: 'Amor' },
+  { q: 'No grupo de WhatsApp, tu…', f: 'Respondo logo, em maiúsculas', t: 'Leio tudo e respondo pouco', a: 'Mando memes e áudios', w: 'Mando corações a todos' },
+  { q: 'Como aprendes uma coisa nova?', f: 'Atiro-me e aprendo a fazer', t: 'Com um manual, passo a passo', a: 'Vídeos, podcasts e perguntas', w: 'Com alguém que me inspire' },
+  { q: 'Escolhe uma sobremesa.', f: 'Chocolate picante', t: 'Arroz-doce', a: 'Uma que nunca provei', w: 'Mousse de chocolate' },
+  { q: 'Onde vivias durante um ano?', f: 'Nova Iorque', t: 'Uma aldeia em Trás-os-Montes', a: 'Tóquio', w: 'Uma ilha nos Açores' },
+  { q: 'Num jogo de tabuleiro, tu…', f: 'Jogo para ganhar', t: 'Sei as regras todas', a: 'Faço alianças', w: 'Deixo os outros ganhar' },
+  { q: 'Depois de um dia difícil…', f: 'Treino até esquecer', t: 'Jantar bom e cama cedo', a: 'Desabafo com os amigos', w: 'Banho quente e música' },
+  { q: 'Se fosses chefe, eras…', f: 'Exigente e motivador', t: 'Organizado e justo', a: 'Aberto a ideias novas', w: 'Protetor da equipa' },
+  { q: 'Escolhe uma hora do dia.', f: 'Meio-dia', t: 'Manhã cedo', a: 'Fim de tarde', w: 'Meia-noite' },
+  { q: 'Um amigo pede-te um conselho. Dizes…', f: '«Vai em frente!»', t: '«Vamos ver prós e contras»', a: '«Olha por outro ângulo»', w: '«O que sente o teu coração?»' },
+  { q: 'O dinheiro serve para…', f: 'Gastar e aproveitar', t: 'Poupar', a: 'Aprender coisas novas', w: 'Partilhar' },
+  { q: 'Que foto publicas mais?', f: 'Eu em ação', t: 'O prato do almoço', a: 'Uma frase que me fez pensar', w: 'Um pôr do sol' },
+  { q: 'Está frio lá fora. Tu…', f: 'Saio na mesma', t: 'Sopa e lareira', a: 'Café com amigos', w: 'Manta e chocolate quente' },
+  // época: dezembro e janeiro
+  { m: [12], q: 'Na noite de Natal, tu…', f: 'Abro as prendas antes da hora', t: 'Garanto o bacalhau perfeito', a: 'Animo a conversa à mesa', w: 'Emociono-me com a família junta' },
+  { m: [12], q: 'Escolhe uma prenda para ti.', f: 'Um salto de paraquedas', t: 'Um casaco de qualidade', a: 'Um livro surpresa', w: 'Um álbum de fotos da família' },
+  { m: [12], q: 'A árvore de Natal ideal?', f: 'Luzes a piscar por todo o lado', t: 'Clássica, verde e dourada', a: 'Diferente todos os anos', w: 'Enfeites cheios de memórias' },
+  { m: [12], q: 'O teu doce de Natal favorito?', f: 'Rabanadas acabadas de fazer', t: 'Bolo-rei, tradição é tradição', a: 'Um doce de outro país', w: 'A aletria da avó' },
+  { m: [12], q: 'No amigo secreto, tu…', f: 'Compro na véspera, à pressa', t: 'Cumpro o valor ao cêntimo', a: 'Invento uma prenda original', w: 'Faço algo à mão' },
+  { m: [12], q: 'Onde passas a passagem de ano?', f: 'Na festa, com fogo de artifício', t: 'Em casa, com os de sempre', a: 'Numa cidade nova', w: 'Na praia, a olhar o mar' },
+  { m: [1], q: 'Uma resolução para este ano?', f: 'Fazer o que nunca tive coragem', t: 'Poupar e organizar a vida', a: 'Aprender uma língua nova', w: 'Estar mais com quem amo' },
+  { m: [1], q: 'Janeiro chegou. A primeira coisa que fazes?', f: 'Ginásio logo no dia 1', t: 'O orçamento do ano', a: 'Marco uma viagem', w: 'Escrevo as minhas intenções' }
+];
+// «Que signo sou eu?»: [signo, pista 1, pista 2, pista 3] — a última pista é a mais fácil
+const ENIGMAS = [
+  [0, 'Chego sempre primeiro, até à fila do café.', 'Paciência? Já ouvi falar.', 'Abro o ano astrológico, na primavera.'],
+  [0, 'Se me dizes que não consigo, já estou a fazer.', 'Sou de Fogo e regido por Marte.', 'O meu símbolo tem chifres.'],
+  [1, 'Uma boa refeição resolve quase tudo.', 'Mudar de ideias? Só com muito tempo.', 'Sou de Terra e regido por Vénus.'],
+  [1, 'O meu sofá conhece-me melhor que ninguém.', 'Teimoso? Prefiro «determinado».', 'Faço anos entre abril e maio.'],
+  [2, 'Tenho 14 conversas abertas ao mesmo tempo.', 'Mudo de opinião… e às vezes volto à primeira.', 'Sou de Ar e o meu símbolo são dois.'],
+  [2, 'Sei um bocadinho de tudo.', 'Nunca me aborreço: arranjo sempre assunto.', 'Faço anos entre maio e junho.'],
+  [3, 'Guardo fotos de tudo e de todos.', 'Casa e família estão em primeiro lugar.', 'Sou regido pela Lua.'],
+  [3, 'Por fora pareço duro, por dentro sou um doce.', 'Choro com anúncios na televisão.', 'Começo no solstício de verão.'],
+  [4, 'Entro numa sala e toda a gente repara.', 'Sou generoso, mas gosto de aplausos.', 'Sou regido pelo Sol.'],
+  [4, 'Tenho sempre o melhor ângulo para a foto.', 'Sou leal até ao fim aos meus.', 'Faço anos em pleno verão, entre julho e agosto.'],
+  [5, 'Reparo naquela vírgula fora do sítio.', 'Tenho uma lista… para organizar as listas.', 'Sou de Terra e regido por Mercúrio.'],
+  [5, 'Ajudo toda a gente, mas à minha maneira.', 'O pó não sobrevive perto de mim.', 'Faço anos entre agosto e setembro.'],
+  [6, 'Demoro 20 minutos a escolher o restaurante.', 'Detesto discussões: quero toda a gente bem.', 'Começo no equinócio de outono.'],
+  [6, 'Tenho bom gosto e não o escondo.', 'Sou de Ar e regido por Vénus.', 'O meu símbolo é o único que não é um ser vivo.'],
+  [7, 'Sei os teus segredos, mas não conto os meus.', 'Perdoo… mas não esqueço.', 'Sou de Água e regido por Plutão.'],
+  [7, 'Um olhar meu diz tudo.', 'Ou é tudo, ou é nada.', 'Faço anos entre outubro e novembro.'],
+  [8, 'Tenho sempre a mala meio feita.', 'Digo o que penso, às vezes sem filtro.', 'Sou de Fogo e regido por Júpiter.'],
+  [8, 'Otimismo é o meu segundo nome.', 'Adoro aprender e conhecer lugares novos.', 'O meu símbolo é um arqueiro.'],
+  [9, 'Tenho um plano a 5 anos (e um plano B).', 'Pareço sério, mas o meu humor seco é ótimo.', 'Começo no solstício de inverno.'],
+  [9, 'Subo devagar, mas chego sempre ao topo.', 'Sou de Terra e regido por Saturno.', 'O meu símbolo é uma cabra com cauda de peixe.'],
+  [10, 'Sou amigo de toda a gente, mas preciso do meu espaço.', 'As minhas ideias só fazem sentido daqui a 10 anos.', 'Sou de Ar, apesar de o meu símbolo levar água.'],
+  [10, 'Ser diferente é o meu normal.', 'Gosto de causas e de mudar o mundo.', 'Faço anos entre janeiro e fevereiro.'],
+  [11, 'Passo metade do dia a sonhar acordado.', 'Sinto o que os outros sentem, sem me dizerem.', 'Sou o último signo do zodíaco.'],
+  [11, 'A música certa faz-me chorar.', 'Sou de Água e regido por Neptuno.', 'O meu símbolo nada em duas direções.']
+];
+// «Encontra o…»: símbolos parecidos (procurar, no meio de, nomes)
+const ENC_PAIRS = [['♏', '♍', 'Escorpião', 'Virgem'], ['♍', '♏', 'Virgem', 'Escorpião'], ['☿', '♀', 'Mercúrio', 'Vénus'], ['♀', '☿', 'Vénus', 'Mercúrio'], ['♄', '♃', 'Saturno', 'Júpiter'], ['♃', '♄', 'Júpiter', 'Saturno']];
+const DES_T = ['pergunta', 'resposta', 'enigma', 'encontra', 'intruso'];
+const EL_ICO = { fogo: '🔥', terra: '🌱', ar: '🌬️', agua: '💧' }, EL_DO = { fogo: 'do Fogo', terra: 'da Terra', ar: 'do Ar', agua: 'da Água' }, EL_COLR = { fogo: '#ff8a55', terra: '#8fd47f', ar: '#8fd0ff', agua: '#7a9dff' };
+const EL_MEAN = { fogo: 'Energia, impulso e vontade de viver já.', terra: 'Conforto, segurança e coisas bem feitas.', ar: 'Curiosidade, ideias e boa conversa.', agua: 'Emoção, ligação e intuição.' };
+const DZ_MOD = ['cardinais: abrem as estações do ano', 'fixos: estão no meio das estações', 'mutáveis: fecham as estações'];
+const dzEase = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+function dzStride(n) { for (const s of [7, 11, 13, 17, 19, 23, 29]) { let a = s, b = n; while (b) [a, b] = [b, a % b]; if (a === 1) return s; } return 1; }
+function dzShuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const dzWeek = d => Math.floor(noonJd(mondayOf(d)) / 7), dzDay = d => Math.round(noonJd(d));
+// a pergunta da semana (a mesma de segunda a domingo: a revelação de quinta usa a pergunta de quarta)
+function perguntaFor(d = todayStr()) {
+  const wk = dzWeek(d), mo = +dayStr(noonJd(mondayOf(d)) + 2).slice(5, 7), S = PERGUNTAS.filter(p => p.m && p.m.includes(mo)), G = PERGUNTAS.filter(p => !p.m);
+  const p = S.length ? S[wk % S.length] : G[(wk * dzStride(G.length)) % G.length], K = { fogo: 'f', terra: 't', ar: 'a', agua: 'w' };
+  return { q: p.q, opts: dzShuffle(['fogo', 'terra', 'ar', 'agua'], seeded('pg' + p.q)).map((el, k) => ({ L: 'ABCD'[k], el, t: p[K[el]] })) };
+}
+function enigmaFor(d = todayStr()) { const n = ENIGMAS.length; return ENIGMAS[(dzDay(d) * dzStride(n)) % n]; }
+function encontraFor(d = todayStr()) { const r = seeded('enc' + d), p = ENC_PAIRS[Math.floor(r() * ENC_PAIRS.length)], cols = 7, rows = 9; return { find: p[0], among: p[1], nf: p[2], na: p[3], cols, rows, k: Math.floor(r() * cols * rows) }; }
+function intrusoFor(d = todayStr()) {
+  const r = seeded('int' + d), all = SIGNS.map((_, i) => i);
+  if (r() < .6) { const e = ['fogo', 'terra', 'ar', 'agua'][Math.floor(r() * 4)], grp = all.filter(i => SIGNS[i].el === e), out = all.filter(i => SIGNS[i].el !== e), odd = out[Math.floor(r() * out.length)];
+    return { set: dzShuffle([...grp, odd], r), odd, why: `os outros três são de ${EL_N[e]} ${EL_ICO[e]} e ${SIGNS[odd].n} é de ${EL_N[SIGNS[odd].el]} ${EL_ICO[SIGNS[odd].el]}` }; }
+  const m = Math.floor(r() * 3), grp = dzShuffle([m, m + 3, m + 6, m + 9], r).slice(0, 3), out = all.filter(i => i % 3 !== m), odd = out[Math.floor(r() * out.length)];
+  return { set: dzShuffle([...grp, odd], r), odd, why: `os outros três são signos ${DZ_MOD[m]}` };
+}
+// lê a resposta de um comentário: a letra (A–D) e o signo, se a pessoa o disser
+const DZ_SG = 'carneiro|aries|touro|gemeos|caranguejo|cancer|leao|virgem|balanca|libra|escorpiao|sagitario|capricornio|aquario|peixes';
+function dzLetter(raw) {
+  const s = String(raw || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let m = s.match(/(?:^|[^A-Za-z])([BCD])(?![A-Za-z])/); if (m) return m[1];
+  if (new RegExp(`(?:^|[^a-z])a(?=\\s*$|\\s*[,.!;:)\\-–—/]|\\s+(?:e\\s+)?sou\\b|\\s+(?:${DZ_SG})\\b|\\s*\\p{Extended_Pictographic})`, 'iu').test(s)) return 'A';
+  m = s.match(/(?:^|[^A-Za-z])([bcd])(?![A-Za-z])/); return m ? m[1].toUpperCase() : '';
+}
+function dzSign(raw) { const t = String(raw || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); let si = -1, at = 1e9; SIGN_RX.forEach((rx, i) => { const m = t.match(rx); if (m && m.index < at) { at = m.index; si = i; } }); return si; }
+// conta as respostas dos comentários de quarta: por letra e, quando dizem o signo, por signo
+function dzTally(answers) {
+  const S = { n: 0, by: {}, signs: {} };
+  (answers || []).forEach(a => { const L = dzLetter(a); if (!L) return; S.n++; S.by[L] = (S.by[L] || 0) + 1; const si = dzSign(a); if (si >= 0) { const o = S.signs[si] = S.signs[si] || {}; o[L] = (o[L] || 0) + 1; } });
+  S.top = Object.entries(S.signs).map(([si, o]) => { const L = Object.keys(o).sort((x, y) => o[y] - o[x])[0]; return { si: +si, L, n: Object.values(o).reduce((a, b) => a + b, 0) }; }).sort((a, b) => b.n - a.n).slice(0, 4);
+  return S;
+}
+// ---------- desenho (1080×1920; os mesmos quadros servem para o vídeo e para as imagens) ----------
+function dzHead(ctx, kicker, title, y, fs) {
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 40px Cinzel'; ctx.fillText(kicker.toUpperCase(), 540, y); if (!title) return y;
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${fs}px "Cormorant Garamond"`; const L = linesOf(ctx, title, 920).slice(0, 4); L.forEach((l, i) => ctx.fillText(l, 540, y + 90 + i * fs * 1.1)); return y + 90 + (L.length - 1) * fs * 1.1;
+}
+function dzCount(ctx, t, t0, dur, x, y, R) {
+  const p = (t - t0) / dur; if (p < 0 || p > 1) return; ctx.save(); ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#f2c76e'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p)); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '800 76px Manrope'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(Math.max(1, Math.ceil(dur * (1 - p)))), x, y + 4); ctx.restore();
+}
+function dzFit(ctx, text, maxW, start, min, tpl) { const s = fitFont(ctx, text, maxW, start, min, tpl); ctx.font = tpl(s); let t = text; while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trim() + '…'; }
+function dzFoot(ctx, txt, y, e) { if (e <= 0) return; ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 50px Manrope'; ctx.fillText(txt, 540, y); ctx.restore(); }
+// cada desafio: duração, onde fica o gancho, o quadro no tempo t (still = imagem sem resposta; ans = imagem com a resposta) e a legenda
+function desafioSpec(kind, d = todayStr(), opt = {}) {
+  const T = (still, ans, t, a, b) => (ans ? 1 : still ? 0 : dzEase((t - a) / (b || .5)));
+  if (kind === 'pergunta') {
+    const P = perguntaFor(d);
+    return { dur: 12, hookY: 1480, cap: `🤔 Pergunta do signo: ${P.q}\n\n${P.opts.map(o => `${o.L}) ${o.t}`).join('\n')}\n\nQual escolhias tu? E achas que bate certo com o teu signo? Amanhã revelo o que cada escolha diz de ti ✨\n\n#signos #astrologia #horoscopo #zodiaco #desafio`,
+      frame(ctx, t, still) { let y = dzHead(ctx, 'Pergunta do signo', P.q, 270, 68) + 120; const bh = 190, gap = 40;
+        P.opts.forEach((o, k) => { const a = still ? 1 : dzEase((t - 1.2 - k * .8) / .45); if (a <= 0) return; const yy = y + k * (bh + gap) + (1 - a) * 60; ctx.save(); ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, 90, yy, 900, bh, 36); ctx.fill(); ctx.strokeStyle = 'rgba(242,199,110,.55)'; ctx.lineWidth = 3; rr(ctx, 90, yy, 900, bh, 36); ctx.stroke();
+          ctx.fillStyle = '#f2c76e'; ctx.beginPath(); ctx.arc(178, yy + bh / 2, 52, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1b1030'; ctx.font = '800 56px Manrope'; ctx.textAlign = 'center'; ctx.fillText(o.L, 178, yy + bh / 2 + 20);
+          ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '600 44px Manrope'; const L = linesOf(ctx, o.t, 700).slice(0, 2); L.forEach((l, i) => ctx.fillText(l, 262, yy + bh / 2 + 16 + (i - (L.length - 1) / 2) * 54)); ctx.restore(); });
+        const e = still ? 1 : dzEase((t - 5) / .6); dzFoot(ctx, 'Qual escolhias tu? 👇', 1650, e); if (e > 0) { ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 600 46px "Cormorant Garamond"'; ctx.fillText('E bate certo com o teu signo?', 540, 1722); ctx.restore(); } } };
+  }
+  if (kind === 'resposta') {
+    const P = perguntaFor(d), S = dzTally(opt.answers), tot = S.n >= 3 ? S.n : 0, hl = tot ? S.top.filter(x => x.n >= 1) : [];
+    const pct = L => Math.round(100 * (S.by[L] || 0) / (tot || 1));
+    return { dur: 13, hookY: 1500, cap: `✨ A revelação: ${P.q}\n\n${P.opts.map(o => `${o.L}) ${o.t} → alma ${EL_DO[o.el].replace(/^d[oa] /, 'de ')} ${EL_ICO[o.el]}${tot ? ` (${pct(o.L)}%)` : ''}`).join('\n')}\n\n${EL_ICO.fogo} Fogo: ${EL_MEAN.fogo}\n${EL_ICO.terra} Terra: ${EL_MEAN.terra}\n${EL_ICO.ar} Ar: ${EL_MEAN.ar}\n${EL_ICO.agua} Água: ${EL_MEAN.agua}\n${hl.length ? `\nNos comentários: ${hl.map(x => `${SIGNS[x.si].n} → ${x.L}`).join(' · ')}\n` : ''}\nBateu certo contigo? 👀\n\n#signos #astrologia #horoscopo #zodiaco #desafio`,
+      frame(ctx, t, still) { const y = dzHead(ctx, 'A revelação', P.q, 230, 52) + 80, bh = 250, gap = 26;
+        P.opts.forEach((o, k) => { const a = still ? 1 : dzEase((t - 1 - k * 1.4) / .5); if (a <= 0) return; const yy = y + k * (bh + gap) + (1 - a) * 50; ctx.save(); ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(255,255,255,.09)'; rr(ctx, 70, yy, 940, bh, 34); ctx.fill(); ctx.fillStyle = EL_COLR[o.el]; rr(ctx, 70, yy, 14, bh, 7); ctx.fill();
+          ctx.textAlign = 'left'; ctx.fillStyle = '#f2c76e'; ctx.font = '800 46px Manrope'; ctx.fillText(o.L, 112, yy + 64); ctx.fillStyle = '#fff'; ctx.fillText(dzFit(ctx, o.t, tot ? 650 : 790, 36, 26, s => `600 ${s}px Manrope`), 170, yy + 62);
+          ctx.font = `46px ${EMOJI_F}`; ctx.fillText(EL_ICO[o.el], 110, yy + 136); ctx.fillStyle = EL_COLR[o.el]; ctx.font = '700 46px "Cormorant Garamond"'; ctx.fillText('Alma ' + EL_DO[o.el].replace(/^d[oa] /, 'de '), 178, yy + 134);
+          ctx.fillStyle = '#eef'; ctx.font = '500 31px Manrope'; ctx.fillText(EL_MEAN[o.el], 112, yy + 186);
+          ctx.fillStyle = 'rgba(255,255,255,.62)'; ctx.font = `500 28px Manrope,${SYMF}`; ctx.fillText(SIGNS.map((s, i) => [s, i]).filter(([s]) => s.el === o.el).map(([s, i]) => SG(i) + ' ' + s.n).join('   '), 112, yy + 228);
+          if (tot) { const pc = pct(o.L), bw = 170 * pc / 100; ctx.textAlign = 'right'; ctx.fillStyle = '#ffe9a8'; ctx.font = '800 50px Manrope'; ctx.fillText(pc + '%', 975, yy + 70); ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(ctx, 805, yy + 96, 170, 12, 6); ctx.fill(); if (bw > 1) { ctx.fillStyle = '#f2c76e'; rr(ctx, 805, yy + 96, bw, 12, 6); ctx.fill(); } }
+          ctx.restore(); });
+        const e = still ? 1 : dzEase((t - 7.4) / .6); if (hl.length && e > 0) { ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '600 34px Manrope'; ctx.fillText('Nos vossos comentários:', 540, 1612); ctx.font = `700 36px Manrope,${SYMF}`; ctx.fillStyle = '#ffe9a8'; const line = hl.map(x => `${SG(x.si)} ${SIGNS[x.si].n} → ${x.L}`).join('   '); ctx.fillText(dzFit(ctx, line, 960, 36, 26, s => `700 ${s}px Manrope,${SYMF}`), 540, 1664); ctx.restore(); }
+        dzFoot(ctx, 'Bateu certo contigo? 👀', hl.length ? 1770 : 1690, still ? 1 : dzEase((t - 8.2) / .6)); } };
+  }
+  if (kind === 'enigma') {
+    const E = enigmaFor(d), si = E[0];
+    return { dur: 15, hookY: 1200, cap: `🧩 Que signo sou eu?\n\n1️⃣ ${E[1]}\n2️⃣ ${E[2]}\n3️⃣ ${E[3]}\n\nAdivinhaste antes do fim? A resposta aparece no vídeo 👀\n\n#signos #astrologia #adivinha #zodiaco #desafio`,
+      frame(ctx, t, still, ans) { dzHead(ctx, 'Que signo sou eu?', '', 300); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = 'italic 600 44px "Cormorant Garamond"'; ctx.fillText('Três pistas. Adivinhas à primeira?', 540, 370);
+        for (let k = 0; k < 3; k++) { const a = still || ans ? 1 : dzEase((t - 1 - k * 2) / .5); if (a <= 0) continue; const yy = 450 + k * 230 + (1 - a) * 50; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, 90, yy, 900, 200, 36); ctx.fill();
+          ctx.fillStyle = '#f2c76e'; ctx.font = '800 54px Manrope'; ctx.textAlign = 'left'; ctx.fillText(String(k + 1), 130, yy + 118); ctx.fillStyle = '#fff'; ctx.font = '600 42px Manrope'; const L = linesOf(ctx, E[k + 1], 740).slice(0, 2); L.forEach((l, i) => ctx.fillText(l, 210, yy + 116 + (i - (L.length - 1) / 2) * 52)); ctx.restore(); }
+        const rv = ans ? 1 : still ? 0 : dzEase((t - 11.8) / .5);
+        if (rv <= 0) { if (still) { ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 220px "Cormorant Garamond"'; ctx.fillText('?', 540, 1520); } else dzCount(ctx, t, 6.6, 5, 540, 1400, 100); if (!still && t > 6.6 && t < 11.6) { ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '600 40px Manrope'; ctx.fillText('Pensa… e diz nos comentários 👇', 540, 1580); } }
+        else { ctx.save(); ctx.globalAlpha = rv; ctx.textAlign = 'center'; const s = .7 + .3 * rv; ctx.translate(540, 1420); ctx.scale(s, s); ctx.font = `230px ${SYMF}`; ctx.fillStyle = elc(SIGNS[si]); ctx.fillText(SG(si), 0, 0); ctx.restore(); ctx.save(); ctx.globalAlpha = rv; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '700 84px "Cormorant Garamond"'; ctx.fillText(SIGNS[si].n, 540, 1590); ctx.restore(); dzFoot(ctx, 'Acertaste? 🎯', 1700, rv); } } };
+  }
+  if (kind === 'encontra') {
+    const G = encontraFor(d), cs = 128, x0 = (1080 - G.cols * cs) / 2, y0 = 560;
+    return { dur: 13, hookY: 980, cap: `🔎 Encontra o ${G.find}${VS} (${G.nf}) no meio dos ${G.among}${VS} (${G.na})!\n\nQuanto tempo demoraste? ⏱️ A resposta aparece no fim do vídeo 👀\n\n#desafio #signos #astrologia #zodiaco #puzzle`,
+      frame(ctx, t, still, ans) { ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 40px Cinzel'; ctx.fillText('ENCONTRA O', 540, 230); ctx.fillStyle = '#fff'; ctx.font = `150px ${SYMF}`; ctx.fillText(G.find + VS, 540, 400);
+        ctx.fillStyle = '#ffe9a8'; ctx.font = `600 40px Manrope,${SYMF}`; ctx.fillText(`no meio dos ${G.among}${VS}`, 540, 470);
+        const rv = ans ? 1 : still ? 0 : dzEase((t - 10.2) / .4), tb = still || ans ? -1 : (t - 1) / 9;
+        if (tb >= 0 && tb <= 1) { ctx.fillStyle = 'rgba(255,255,255,.15)'; rr(ctx, 140, 505, 800, 14, 7); ctx.fill(); ctx.fillStyle = '#f2c76e'; rr(ctx, 140, 505, 800 * (1 - tb), 14, 7); ctx.fill(); }
+        ctx.font = `86px ${SYMF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let i = 0; i < G.cols * G.rows; i++) { const x = x0 + (i % G.cols) * cs + cs / 2, y = y0 + Math.floor(i / G.cols) * cs + cs / 2, hit = i === G.k; ctx.globalAlpha = rv > 0 && !hit ? 1 - .75 * rv : 1; ctx.fillStyle = '#f5eedd'; ctx.fillText((hit ? G.find : G.among) + VS, x, y); }
+        ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+        if (rv > 0) { const x = x0 + (G.k % G.cols) * cs + cs / 2, y = y0 + Math.floor(G.k / G.cols) * cs + cs / 2, pul = still || ans ? 0 : Math.sin(t * 8) * 6; ctx.save(); ctx.globalAlpha = rv; ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(x, y, 62 + pul, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+        dzFoot(ctx, rv > 0 ? 'Quanto tempo demoraste? ⏱️' : '', 1790, rv); } };
+  }
+  // intruso
+  const I = intrusoFor(d);
+  return { dur: 13, hookY: 900, cap: `🕵️ Qual é o intruso? ${I.set.map(i => SIGNS[i].n).join(', ')}\n\nUm destes signos não pertence ao grupo. Descobres qual e porquê? A resposta está no fim do vídeo 👀\n\n#signos #astrologia #zodiaco #desafio #puzzle`,
+    frame(ctx, t, still, ans) { dzHead(ctx, 'Qual é o intruso?', 'Um destes signos não pertence ao grupo', 250, 60); const rv = ans ? 1 : still ? 0 : dzEase((t - 9.8) / .5), cw = 420, ch = 400;
+      I.set.forEach((si, k) => { const a = still || ans ? 1 : dzEase((t - 1 - k * .5) / .4); if (a <= 0) return; const x = k % 2 ? 560 : 100, y = 520 + Math.floor(k / 2) * (ch + 40) + (1 - a) * 40, odd = si === I.odd; ctx.save(); ctx.globalAlpha = a * (rv > 0 && !odd ? 1 - .55 * rv : 1);
+        ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, x, y, cw, ch, 40); ctx.fill(); if (odd && rv > 0) { ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 10 * rv; rr(ctx, x, y, cw, ch, 40); ctx.stroke(); }
+        ctx.textAlign = 'center'; ctx.fillStyle = '#f5eedd'; ctx.font = `190px ${SYMF}`; ctx.fillText(SG(si), x + cw / 2, y + 230); ctx.fillStyle = '#fff'; ctx.font = '700 56px "Cormorant Garamond"'; ctx.fillText(SIGNS[si].n, x + cw / 2, y + 330);
+        if (odd && rv > 0) { ctx.globalAlpha = rv; ctx.fillStyle = '#f2c76e'; rr(ctx, x + cw / 2 - 120, y - 28, 240, 58, 29); ctx.fill(); ctx.fillStyle = '#1b1030'; ctx.font = '800 32px Manrope'; ctx.fillText('INTRUSO', x + cw / 2, y + 12); } ctx.restore(); });
+      if (rv <= 0) { if (!still) dzCount(ctx, t, 4.4, 5, 540, 1530, 90); else { ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText('Descobres qual e porquê? 🕵️', 540, 1560); } }
+      else { ctx.save(); ctx.globalAlpha = rv; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '600 42px Manrope'; linesOf(ctx, I.why.charAt(0).toUpperCase() + I.why.slice(1) + '.', 900).slice(0, 3).forEach((l, i) => ctx.fillText(l, 540, 1500 + i * 54)); ctx.restore(); dzFoot(ctx, 'Acertaste? 🕵️', 1720, rv); } } };
+}
+function dzImg(S, bgc, still, ans) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(bgc, 0, 0); S.frame(x, S.dur, still, ans); brandFoot(x, 1080, 1920); return c; }
+// vídeo + legenda + imagens (pergunta e, nos enigmas, a resposta) para o robô e para o estúdio
+async function desafioMake(kind, opt = {}, btn = null) {
+  await fontsReady(); const d = opt.date || todayStr(), S = desafioSpec(kind, d, opt), bgc = reelBg(kind + d);
+  const r = await recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); S.frame(ctx, t, false, false); brandFoot(ctx, 1080, 1920); drawHook(ctx, t, HOOKS[kind], S.hookY); }, S.dur, 1080, 1920, btn, '🎬 A criar o reel…');
+  const imgs = [dzImg(S, bgc, true, false)]; if (kind === 'enigma' || kind === 'encontra' || kind === 'intruso') imgs.push(dzImg(S, bgc, false, true));
+  return r ? { r, cap: S.cap, imgs } : null;
+}
+async function desafioReel(kind, cap) { const b = reelBusy(); let o; try { o = await desafioMake(kind, {}, b); } finally { b.remove(); } if (o) showReel(o.r, cap || o.cap, 'reel-' + kind); }
+async function desafioPost(kind, opt = {}) { await fontsReady(); const d = opt.date || todayStr(), S = desafioSpec(kind, d, opt); return { c: dzImg(S, reelBg(kind + d), kind !== 'resposta', false), cap: S.cap }; }
+// respostas automáticas próprias dos desafios (chamada por botReplyFor; devolve '' quando não se aplica)
+function dzReply(text, si, cap, d, pickR) {
+  if (/^🤔 Pergunta do signo/.test(cap)) { const L = dzLetter(text); if (!L) return ''; const o = perguntaFor(d).opts.find(x => x.L === L), el = o.el;
+    if (si >= 0) { const S = SIGNS[si].n; return SIGNS[si].el === el ? pickR([`${L} é a escolha ${EL_DO[el]} ${EL_ICO[el]} e bate mesmo certo com ${S}! Amanhã revelamos tudo ✨`, `${L}, a resposta ${EL_DO[el]} ${EL_ICO[el]}: típico de ${S} 😄 Amanhã há revelação ✨`]) : pickR([`${L} é a escolha ${EL_DO[el]} ${EL_ICO[el]}… e és ${S}? Tens um lado surpreendente 😄 Amanhã revelamos tudo ✨`, `${S} a escolher ${L}? É a resposta ${EL_DO[el]} ${EL_ICO[el]}: o teu mapa deve ter muito desse elemento 👀`]); }
+    return pickR([`${L}? Boa escolha ${EL_ICO[el]} Amanhã revelamos o que diz de ti ✨`, `${L}, anotado ${EL_ICO[el]} Amanhã vês se bate certo com o teu signo ✨`]); }
+  if (/^🧩 Que signo sou eu/.test(cap) && si >= 0) { const E = enigmaFor(d); return si === E[0] ? pickR([`Acertaste! 🎯 Era mesmo ${SIGNS[si].n}.`, `Em cheio! 🎯 ${SIGNS[si].n}, claro.`]) : pickR(['Boa tentativa! 👀 A resposta aparece no fim do vídeo.', 'Quase! Vê o vídeo até ao fim 😉']); }
+  if (/^🕵️ Qual é o intruso/.test(cap) && si >= 0) { const I = intrusoFor(d); return si === I.odd ? `Acertaste! 🕵️ Era ${SIGNS[si].n}: ${I.why}.` : pickR(['Boa tentativa! 👀 A resposta está no fim do vídeo.', 'Hmm, não é esse 😉 Vê o vídeo até ao fim.']); }
+  if (/^🔎 Encontra o/.test(cap) && /\d/.test(text)) return pickR(['Rápido! ⚡ Estás mesmo atento 👀', 'Olho de lince! 🔎', 'Boa! Em breve há outro desafio 😉']);
+  return '';
 }
 
 // ===== Mensagens de parabéns e prendas, ritual da noite, mapa do casal, «O meu ano» (Wrapped) =====
@@ -6391,7 +6619,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '30.11.2026 12:00';
+const APP_VERSION = '30.11.2026 13:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

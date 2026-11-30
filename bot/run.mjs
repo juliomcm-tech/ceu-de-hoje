@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const KIND = process.argv[2] || 'manha'; // manha / plano (tarde): o cérebro escolhe; ou um formato fixo (top, topdet, quando, ordem, pquando, patudos, sorte, par, lua:cabelo…) // top = manhã; plano/tarde = o cérebro escolhe; ou um formato (quando, ordem, pquando, patudos, sorte, par…)
+const KIND = process.argv[2] || 'manha'; // manha / plano (tarde): o cérebro escolhe; ou um formato fixo (top, topdet, quando, ordem, pquando, patudos, sorte, par, pergunta, resposta, enigma, encontra, intruso, lua:cabelo…)
 const API = 'https://graph.facebook.com/v25.0';
 const { META_PAGE_ID: PAGE_ID, META_PAGE_TOKEN: TOKEN, IG_USER_ID: IG_ID } = process.env;
 let PTOKEN = TOKEN; // token da página (o robô vai buscá-lo se o segredo tiver o token pessoal)
@@ -33,7 +33,7 @@ async function make() {
     if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
     else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES()), await page.evaluate(() => { const e = botEventToday(); return e ? { big: !!(e.eclipse || (e.type === 'estacao' && e.p === 'mercury') || (e.type === 'ingresso' && e.p === 'sun' && e.sign % 3 === 0)), title: evInfo(e).title } : null; })).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
     console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
-    return await page.evaluate(j => botMake(j.kind, { theme: j.theme }), job);
+    return await page.evaluate(j => botMake(j.kind, { theme: j.theme, answers: j.answers || [], date: j.date || '' }), job);
   } finally { await browser.close(); }
 }
 
@@ -41,6 +41,11 @@ async function make() {
 // Lê as últimas publicações do Instagram e as estatísticas de cada uma (alcance, gostos, comentários, guardados, partilhas),
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
+  if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
+  if (/^✨ A revelação/.test(c)) return ['resposta', ''];
+  if (/^🧩 Que signo sou eu/.test(c)) return ['enigma', ''];
+  if (/^🔎 Encontra o/.test(c)) return ['encontra', ''];
+  if (/^🕵️ Qual é o intruso/.test(c)) return ['intruso', ''];
   if (/^🔮 O horóscopo de hoje/.test(c)) return ['topdet', ''];
   if (/^🐾 O horóscopo dos patudos/.test(c)) return ['patudosdet', ''];
   if (/^\S+ [A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{4,} · /.test(c) && /calendariolunar/.test(c)) return ['lua', ''];
@@ -57,7 +62,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🃏 Escolhe|^🃏 Tarot: qual destas/.test(c)) return ['escolhe', ''];
   return ['outro', ''];
 };
-const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par'];
+const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par', 'enigma', 'encontra', 'intruso'];
 async function igStats() {
   const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
   const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now(), stats = {};
@@ -68,6 +73,21 @@ async function igStats() {
   }
   const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
   return { posts, stats, avg };
+}
+const lisDate = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(ts));
+// a pergunta do signo publicada nas últimas 40 horas e os comentários (uma resposta por pessoa, Instagram e Facebook)
+async function perguntaRecente() {
+  if (!PAGE_ID || !TOKEN) return null;
+  const since = Date.now() - 40 * 3600e3, seen = new Map(); let date = '', found = false;
+  const add = (who, txt) => { if (txt && !seen.has(who)) seen.set(who, String(txt).slice(0, 300)); };
+  if (IG_ID) { const M = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '10' }, 'GET');
+    for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > since && FMT_OF(x.caption)[0] === 'pergunta')) { found = true; date = date || lisDate(m.timestamp);
+      const C = await graph(`/${m.id}/comments`, { fields: 'text,username', limit: '100' }, 'GET'); (C.data || []).forEach(c => add('ig:' + c.username, c.text)); } }
+  try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+  try { const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '10' }, 'GET', PTOKEN);
+    for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > since && FMT_OF(x.message)[0] === 'pergunta')) { found = true; date = date || lisDate(p.created_time);
+      const C = await graph(`/${p.id}/comments`, { fields: 'message,from', limit: '100' }, 'GET', PTOKEN); (C.data || []).forEach(c => { if ((c.from && c.from.id) !== PAGE_ID) add('fb:' + ((c.from && c.from.id) || c.id), c.message); }); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários da pergunta (' + safe(e.message).slice(0, 120) + ')'); }
+  return { found, date, answers: [...seen.values()] };
 }
 const lisbon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
 // manhã: Top rápido (ranking animado) ou Top detalhado (todos os signos) — o que resultar melhor, alternando de vez em quando
@@ -86,8 +106,10 @@ async function decide(themes, ev) {
   if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
   if (ev) return { kind: 'evento', theme: '' };               // Lua Cheia/Nova, entrada do Sol num signo, outro retrógrado
   if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
-  if (wd === 3) return { kind: 'escolhe', theme: '' };   // quarta: pergunta interativa…
-  if (wd === 4 && dom !== 8) return { kind: 'revela', theme: '' };    // …quinta: a resposta (se ontem houve pergunta)
+  if (wd === 3) return { kind: 'pergunta', theme: '' };  // quarta: pergunta do signo…
+  if (wd === 4) { const q = await perguntaRecente().catch(e => { console.log('ℹ️ Não consegui ler a pergunta de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; });   // …quinta: a revelação, com o que as pessoas responderam
+    if (q ? q.found : dom !== 8) { if (q) console.log(`🤔 Respostas à pergunta de ontem: ${q.answers.length} comentários`); return { kind: 'resposta', theme: '', answers: q ? q.answers : [], date: q ? q.date : '' }; }
+    console.log('🤔 Ontem não houve pergunta do signo: o cérebro escolhe outro formato.'); }
   if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
   const { posts, stats, avg } = await igStats();
   try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
@@ -170,28 +192,28 @@ async function respostas() {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT' }), page = await ctx.newPage();
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1'); await page.waitForFunction(() => typeof botReplyFor === 'function', null, { timeout: 60000 });
-  const reply = (t, id) => page.evaluate(([t, id]) => botReplyFor(t, id), [t, id]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
+  const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
   const pause = () => sleep(DRY ? 0 : 8000 + Math.random() * 17000);
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
   if (IG_ID) try {
-    const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp', limit: '8' }, 'GET');
+    const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp,caption', limit: '8' }, 'GET');
     for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > old)) {
       const C = await graph(`/${m.id}/comments`, { fields: 'id,text,username,timestamp,replies{username}', limit: '50' }, 'GET');
       for (const c of C.data || []) {
         if (n >= MAX) break; if (done.has(c.id)) continue; done.add(c.id); if (c.username === me.username || ((c.replies && c.replies.data) || []).some(r => r.username === me.username)) continue;
-        const txt = await reply(c.text, c.id); if (!txt) continue;
+        const txt = await reply(c.text, c.id, { cap: m.caption || '', d: lisDate(m.timestamp) }); if (!txt) continue;
         console.log(`💬 Instagram · @${c.username}: «${safe(c.text).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
         if (!DRY) await graph(`/${c.id}/replies`, { message: txt }); n++; await pause();
       }
     }
   } catch (e) { console.log('ℹ️ Instagram: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão instagram_manage_comments?'); }
   try {
-    const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,created_time', limit: '8' }, 'GET', PTOKEN);
+    const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,created_time,message', limit: '8' }, 'GET', PTOKEN);
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > old)) {
       const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', limit: '50' }, 'GET', PTOKEN);
       for (const c of C.data || []) {
         if (n >= MAX) break; if (done.has(c.id)) continue; done.add(c.id); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
-        const txt = await reply(c.message, c.id); if (!txt) continue;
+        const txt = await reply(c.message, c.id, { cap: p.message || '', d: lisDate(p.created_time) }); if (!txt) continue;
         console.log(`💬 Facebook: «${safe(c.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
         if (!DRY) await graph(`/${c.id}/comments`, { message: txt }, 'POST', PTOKEN); n++; await pause();
       }
