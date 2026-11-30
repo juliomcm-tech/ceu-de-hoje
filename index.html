@@ -1648,7 +1648,7 @@ async function buildTopReel(btn) {
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', dayPal()); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
-  const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
+  const T0 = 13.6, seg = 4.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
   const r = await recordAnim((ctx, t) => { if (t < T0) { reelFrame(ctx, base, t); return drawHook(ctx, t, ST.pets ? 'Em que lugar ficou\no signo do teu patudo? 🐾' : HOOKS.top); } cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
   return r ? { r, cap } : null;
@@ -1656,7 +1656,7 @@ async function buildTopReel(btn) {
 // reel detalhado: capa e as páginas com os 12 signos (formato story), uma a uma
 async function buildTopDetReel(btn) {
   const keep = [ST.fmt, ST.cover]; ST.fmt = 'story'; ST.cover = true; computeTop(); let cs; try { cs = buildPost('top').cs.filter(x => !/ceu$/.test(x.name)).map(x => x.c); } finally { [ST.fmt, ST.cover] = keep; }
-  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
+  const seg = 4.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
   return r ? { r, cap: topDetCap() } : null;
 }
 function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 Bateu certo contigo?\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
@@ -1705,7 +1705,7 @@ function cardsFrame(ctx, base, cards, t, seg, labels) {
 // reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
 async function reelFromCards(cards, cap, name, btn, labels, hook) {
   cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
-  const seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  const seg = cards.length === 1 ? 7 : cards.length > 4 ? 4 : 5.5, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let r; try { r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg, labels); drawHook(ctx, t, hook); }, cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
   showReel(r, cap, name);
 }
@@ -4814,7 +4814,7 @@ function postHead(ctx, W, kicker, title, y = 120) {
 async function drawPost(type, opt = {}) {
   if (DES_T.includes(type)) return desafioPost(type, opt);
   if (type === 'dilema') { await fontsReady(); const S = dilemaSpec(todayStr()), c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(reelBg('dilema' + todayStr()), 0, 0); S.frame(x, 99, true); brandFoot(x, 1080, 1920); return { c, cap: S.cap }; }
-  if (type === 'alma') { const cs = await soulPromoCanvases(); return { c: cs[0], cs, cap: `💫 Sabias que tens uma carta só tua no universo? Feita do teu nome e do momento em que nasceste, com um nº de série que mais ninguém tem.\n\n🛡️ No verso está o teu amuleto da alma: a tua fragilidade, a tua pedra, o teu metal, a tua planta e um selo feito com as letras do teu nome.\n\n👀 Algures existe a pessoa com a outra metade da tua constelação… 1 em cada 1300.\n\nCria a tua grátis em ceudehoje.com e partilha-a no nosso grupo «Procuro a minha metade» 👥 facebook.com/groups/1868663767641653 💞\n\n#CartaDaAlma #ProcuroAMinhaMetade #almagemea #signos #astrologia` }; }
+  if (type === 'alma') { const cs = await soulPromoCanvases(); return { c: cs[0], cs, cap: `💫 Sabias que tens uma carta só tua no universo? Feita do teu nome e do momento em que nasceste, com um nº de série que mais ninguém tem.\n\n🛡️ No verso está o teu amuleto da alma: a tua fragilidade, a tua pedra, o teu metal, a tua planta e um selo feito com as letras do teu nome.\n\n👀 Algures existe a pessoa com a outra metade da tua constelação… 1 em cada 1300. Pode ser um amor, uma amizade para a vida ou alguém que te entende sem palavras.\n\nCria a tua grátis em ceudehoje.com e partilha-a no nosso grupo «Procuro a minha metade» 👥 facebook.com/groups/1868663767641653 💞\n\n#CartaDaAlma #ProcuroAMinhaMetade #almagemea #signos #astrologia` }; }
   await fontsReady(); const [c, ctx, W, H] = newCanvas(), t = todayStr(), seed = 'post' + type + t;
   const glyph = (i, x, y, s) => { ctx.font = `${s}px ${SYMF}`; ctx.fillStyle = elc(SIGNS[i]); ctx.fillText(SG(i), x, y); };
   if (type === 'sorte') {
@@ -4952,7 +4952,7 @@ async function botMake(kind, opt = {}) {
   else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }
   else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
-    const r = (type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && post.c ? await buildQuandoReel(post.c, null, post.rows, HOOKS[type]) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg); drawHook(ctx, t, HOOKS[type]); }, cards.length * seg + 1.6, 1080, 1920, null, ''); })();
+    const r = (type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && post.c ? await buildQuandoReel(post.c, null, post.rows, HOOKS[type]) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 7 : cards.length > 4 ? 4 : 5.5, bgc = reelBg(name); return recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg); drawHook(ctx, t, HOOKS[type]); }, cards.length * seg + 1.6, 1080, 1920, null, ''); })();
     o = r ? { r, cap: post.cap } : null; imgs = (post.cs || [post.c]).filter(Boolean).slice(0, 4); }
   if (!o) throw new Error('não consegui gravar o vídeo');
   const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
@@ -6475,7 +6475,7 @@ function openSoul() {
     <div class="soulbtns"><button class="btn" id="soulFlip">↻ Ver o verso</button><button class="btn main" id="soulSh">📤 Partilhar</button><button class="btn" id="soulLk">🔗 Enviar o link</button><button class="btn" id="soulGrp">👥 Grupo «Procuro a minha metade»</button>${'NDEFReader' in window ? '<button class="btn" id="soulNfc">📶 Gravar num chip NFC</button>' : ''}${SOUL_SHOP ? '<button class="btn soon" data-soon="porta-chaves">🔑 Encomendar porta-chaves <small>brevemente</small></button><button class="btn soon" data-soon="carta">🃏 Encomendar a carta <small>brevemente</small></button>' : ''}</div>
     <div class="soulinfo" id="soulInfo"${first ? ' hidden' : ''}>
       ${soulTodayHtml(o)}${soulSealBox(o) || soulMoonDoubt()}
-      <div class="soulwant"><b>💞 A tua metade perfeita</b><p>${soulWantTxt(o)}</p><p class="note">Só cerca de 1 em cada 1300 pessoas tem estas três ligações contigo. Partilha a tua carta: quem a ler descobre se é a tua metade.</p></div>
+      <div class="soulwant"><b>💞 A tua metade perfeita</b><p>${soulWantTxt(o)}</p><p class="note">Só cerca de 1 em cada 1300 pessoas tem estas três ligações contigo. Não tem de ser amor: pode ser um amigo, uma irmã de alma ou alguém que te entende sem explicar. Partilha a tua carta: quem a ler descobre se é a tua metade.</p></div>
       ${soulCapToday()}<div class="soulbtns"><button class="btn" id="soulVault">🔐 Cofre da alma (${SMEM.all().length})</button><button class="btn" id="soulRead">🔭 Ler a carta de alguém</button><button class="btn" id="soulLinks">💫 As minhas ligações (${soulLinks().length})</button><button class="btn" id="soulFam">👨‍👩‍👧 Alma da família</button></div>
       <h3 class="soulh">A leitura da tua alma</h3>${soulReading(o)}
       <p class="note">Nº ${o.serial.slice(0, 4)}·${o.serial.slice(4)} · a tua carta é calculada a partir do teu nome e nascimento e é só tua. Inspirada na tradição astrológica, para te divertires e refletires.</p>
@@ -6502,7 +6502,7 @@ const SOUL_GROUP = 'https://www.facebook.com/groups/1868663767641653';
 function soulGroup(o) {
   const cap = `💫 Procuro a minha metade: ${soulWantTxt(o)}. Lê o QR da minha carta ou abre ${soulLink(o)} e descobre se és tu! 💞`;
   $('#infoTitle').textContent = '👥 Procuro a minha metade';
-  $('#infoBody').innerHTML = `<div class="box"><p>No nosso grupo do Facebook, cada pessoa partilha a sua Carta da Alma e procura quem tem as três ligações com ela: ${esc(soulWantTxt(o))}.</p>
+  $('#infoBody').innerHTML = `<div class="box"><p>No nosso grupo do Facebook, cada pessoa partilha a sua Carta da Alma e procura quem tem as três ligações com ela: ${esc(soulWantTxt(o))}. Pode ser um amor, uma amizade ou alguém que te entende sem palavras.</p>
     <p><b>1.</b> Guarda a imagem da tua carta.</p><div class="drow"><button class="btn" id="sgImg">🖼️ Guardar a imagem da carta</button></div>
     <p><b>2.</b> Copia o texto pronto.</p><div class="drow"><button class="btn" id="sgCap">📋 Copiar o texto</button></div>
     <p><b>3.</b> Entra no grupo e publica a imagem com o texto.</p><div class="drow"><a class="btn main" href="${SOUL_GROUP}" target="_blank" rel="noopener">👥 Abrir o grupo</a></div>
@@ -6699,7 +6699,7 @@ async function soulWriteNfc(o) {
 async function soulPromoCanvases() {
   await fontsReady();
   const me = (!/[?&]bot=1/.test(location.search) && soulMe()) || soulOf({ name: 'Sofia Lopes', d: '1990-03-20', t: '14:30', c: '0' }), w = soulWant(me);
-  const twin = Object.assign({}, me, { s: w.s, m: w.m, n: w.n, serial: '7QK2M9XA', first: 'Alma gémea', ar: 3, asc: null, el: SIGNS[w.s].el, stone: SIGN_EXTRA[w.s].pedra, col: SOUL_COL[w.n] });
+  const twin = Object.assign({}, me, { s: w.s, m: w.m, n: w.n, serial: '7QK2M9XA', first: 'A tua metade', ar: 3, asc: null, el: SIGNS[w.s].el, stone: SIGN_EXTRA[w.s].pedra, col: SOUL_COL[w.n] });
   const other = soulOf({ name: 'Marta Silva', d: '1987-09-22', t: '08:10', c: '1' });
   const [F, B, T, O] = await Promise.all([svgImg(soulSVG2(me)), svgImg(soulBackSVG(me)), svgImg(soulSVG2(twin)), svgImg(soulSVG2(other))]);
   const page = (k, kick, t1, t2, sub) => {
@@ -6715,7 +6715,7 @@ async function soulPromoCanvases() {
   const foot = (ctx, W, H) => { ctx.textAlign = 'center'; ctx.fillStyle = '#cfc6f2'; ctx.font = '500 22px Manrope'; ctx.fillText('Grátis · sem registo · ceudehoje.com', W / 2, H - 92); brandFoot(ctx, W, H, H - 44); };
   const out = [];
   { const [c, ctx, W, H] = page(1, 'CARTA DA ALMA', 'Tens uma carta', 'só tua no universo', ['Feita do teu nome e do momento em que nasceste.', 'Não existe outra igual.']); card(ctx, F, W / 2, 400, 400, -.05); pills(ctx, W, 1130, [['☉ Sol · ☾ Lua · ▲ Ascendente', '🃏 Arcano de nascimento'], ['🛡️ Proteções do teu signo', '✦ Nº de série único']]); foot(ctx, W, H); out.push(c); }
-  { const [c, ctx, W, H] = page(2, 'A TUA METADE', 'Algures existe', 'a tua alma gémea', ['A tua carta tem meia constelação.', 'A outra metade só existe em 1 de cada 1300 pessoas.']); card(ctx, F, 335, 420, 370, -.1); card(ctx, T, 745, 420, 370, .1); const g = ctx.createRadialGradient(540, 590, 10, 540, 590, 90); g.addColorStop(0, 'rgba(255,247,208,.9)'); g.addColorStop(1, 'rgba(242,199,110,0)'); ctx.fillStyle = g; ctx.fillRect(400, 450, 280, 280); pills(ctx, W, 1110, [['☉ Sóis opostos', '☾ Luas opostas', '✦ Números que somam 10']]); foot(ctx, W, H); out.push(c); }
+  { const [c, ctx, W, H] = page(2, 'A TUA METADE', 'Algures existe', 'a tua metade', ['Um amor, um amigo para a vida ou alguém', 'que te entende sem palavras: 1 em cada 1300.']); card(ctx, F, 335, 420, 370, -.1); card(ctx, T, 745, 420, 370, .1); const g = ctx.createRadialGradient(540, 590, 10, 540, 590, 90); g.addColorStop(0, 'rgba(255,247,208,.9)'); g.addColorStop(1, 'rgba(242,199,110,0)'); ctx.fillStyle = g; ctx.fillRect(400, 450, 280, 280); pills(ctx, W, 1110, [['☉ Sóis opostos', '☾ Luas opostas', '✦ Números que somam 10']]); foot(ctx, W, H); out.push(c); }
   { const [c, ctx, W, H] = page(3, 'AMULETO DA ALMA', 'Cada signo tem', 'as suas fragilidades', ['No verso da tua carta está o teu amuleto:', 'as proteções certas para o teu signo e coração.']); card(ctx, B, 300, 430, 380, -.07);
     ctx.textAlign = 'left'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 22px Manrope'; ctx.fillText('O TEU AMULETO', 545, 500); ctx.font = '600 30px Manrope'; ctx.fillStyle = '#fff3cf';
     [['🛡️ A tua fragilidade', 'e a do teu coração'], ['💎 A tua pedra'], ['⚙️ O teu metal'], ['🌿 A tua planta'], ['📅 O teu dia'], ['✒️ Um selo feito', 'com as letras do teu nome']].reduce((y, l) => { ctx.fillStyle = '#fff3cf'; ctx.font = '600 30px Manrope'; ctx.fillText(l[0], 545, y); if (l[1]) { ctx.fillStyle = '#cfc6f2'; ctx.font = '500 26px Manrope'; ctx.fillText(l[1], 590, y + 36); return y + 86; } return y + 50; }, 556);
@@ -7114,7 +7114,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '30.11.2026 23:05';
+const APP_VERSION = '30.11.2026 23:20';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

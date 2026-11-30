@@ -296,7 +296,7 @@ function openSoul() {
     <div class="soulbtns"><button class="btn" id="soulFlip">↻ Ver o verso</button><button class="btn main" id="soulSh">📤 Partilhar</button><button class="btn" id="soulLk">🔗 Enviar o link</button><button class="btn" id="soulGrp">👥 Grupo «Procuro a minha metade»</button>${'NDEFReader' in window ? '<button class="btn" id="soulNfc">📶 Gravar num chip NFC</button>' : ''}${SOUL_SHOP ? '<button class="btn soon" data-soon="porta-chaves">🔑 Encomendar porta-chaves <small>brevemente</small></button><button class="btn soon" data-soon="carta">🃏 Encomendar a carta <small>brevemente</small></button>' : ''}</div>
     <div class="soulinfo" id="soulInfo"${first ? ' hidden' : ''}>
       ${soulTodayHtml(o)}${soulSealBox(o) || soulMoonDoubt()}
-      <div class="soulwant"><b>💞 A tua metade perfeita</b><p>${soulWantTxt(o)}</p><p class="note">Só cerca de 1 em cada 1300 pessoas tem estas três ligações contigo. Partilha a tua carta: quem a ler descobre se é a tua metade.</p></div>
+      <div class="soulwant"><b>💞 A tua metade perfeita</b><p>${soulWantTxt(o)}</p><p class="note">Só cerca de 1 em cada 1300 pessoas tem estas três ligações contigo. Não tem de ser amor: pode ser um amigo, uma irmã de alma ou alguém que te entende sem explicar. Partilha a tua carta: quem a ler descobre se é a tua metade.</p></div>
       ${soulCapToday()}<div class="soulbtns"><button class="btn" id="soulVault">🔐 Cofre da alma (${SMEM.all().length})</button><button class="btn" id="soulRead">🔭 Ler a carta de alguém</button><button class="btn" id="soulLinks">💫 As minhas ligações (${soulLinks().length})</button><button class="btn" id="soulFam">👨‍👩‍👧 Alma da família</button></div>
       <h3 class="soulh">A leitura da tua alma</h3>${soulReading(o)}
       <p class="note">Nº ${o.serial.slice(0, 4)}·${o.serial.slice(4)} · a tua carta é calculada a partir do teu nome e nascimento e é só tua. Inspirada na tradição astrológica, para te divertires e refletires.</p>
@@ -323,7 +323,7 @@ const SOUL_GROUP = 'https://www.facebook.com/groups/1868663767641653';
 function soulGroup(o) {
   const cap = `💫 Procuro a minha metade: ${soulWantTxt(o)}. Lê o QR da minha carta ou abre ${soulLink(o)} e descobre se és tu! 💞`;
   $('#infoTitle').textContent = '👥 Procuro a minha metade';
-  $('#infoBody').innerHTML = `<div class="box"><p>No nosso grupo do Facebook, cada pessoa partilha a sua Carta da Alma e procura quem tem as três ligações com ela: ${esc(soulWantTxt(o))}.</p>
+  $('#infoBody').innerHTML = `<div class="box"><p>No nosso grupo do Facebook, cada pessoa partilha a sua Carta da Alma e procura quem tem as três ligações com ela: ${esc(soulWantTxt(o))}. Pode ser um amor, uma amizade ou alguém que te entende sem palavras.</p>
     <p><b>1.</b> Guarda a imagem da tua carta.</p><div class="drow"><button class="btn" id="sgImg">🖼️ Guardar a imagem da carta</button></div>
     <p><b>2.</b> Copia o texto pronto.</p><div class="drow"><button class="btn" id="sgCap">📋 Copiar o texto</button></div>
     <p><b>3.</b> Entra no grupo e publica a imagem com o texto.</p><div class="drow"><a class="btn main" href="${SOUL_GROUP}" target="_blank" rel="noopener">👥 Abrir o grupo</a></div>
@@ -520,7 +520,7 @@ async function soulWriteNfc(o) {
 async function soulPromoCanvases() {
   await fontsReady();
   const me = (!/[?&]bot=1/.test(location.search) && soulMe()) || soulOf({ name: 'Sofia Lopes', d: '1990-03-20', t: '14:30', c: '0' }), w = soulWant(me);
-  const twin = Object.assign({}, me, { s: w.s, m: w.m, n: w.n, serial: '7QK2M9XA', first: 'Alma gémea', ar: 3, asc: null, el: SIGNS[w.s].el, stone: SIGN_EXTRA[w.s].pedra, col: SOUL_COL[w.n] });
+  const twin = Object.assign({}, me, { s: w.s, m: w.m, n: w.n, serial: '7QK2M9XA', first: 'A tua metade', ar: 3, asc: null, el: SIGNS[w.s].el, stone: SIGN_EXTRA[w.s].pedra, col: SOUL_COL[w.n] });
   const other = soulOf({ name: 'Marta Silva', d: '1987-09-22', t: '08:10', c: '1' });
   const [F, B, T, O] = await Promise.all([svgImg(soulSVG2(me)), svgImg(soulBackSVG(me)), svgImg(soulSVG2(twin)), svgImg(soulSVG2(other))]);
   const page = (k, kick, t1, t2, sub) => {
@@ -536,7 +536,7 @@ async function soulPromoCanvases() {
   const foot = (ctx, W, H) => { ctx.textAlign = 'center'; ctx.fillStyle = '#cfc6f2'; ctx.font = '500 22px Manrope'; ctx.fillText('Grátis · sem registo · ceudehoje.com', W / 2, H - 92); brandFoot(ctx, W, H, H - 44); };
   const out = [];
   { const [c, ctx, W, H] = page(1, 'CARTA DA ALMA', 'Tens uma carta', 'só tua no universo', ['Feita do teu nome e do momento em que nasceste.', 'Não existe outra igual.']); card(ctx, F, W / 2, 400, 400, -.05); pills(ctx, W, 1130, [['☉ Sol · ☾ Lua · ▲ Ascendente', '🃏 Arcano de nascimento'], ['🛡️ Proteções do teu signo', '✦ Nº de série único']]); foot(ctx, W, H); out.push(c); }
-  { const [c, ctx, W, H] = page(2, 'A TUA METADE', 'Algures existe', 'a tua alma gémea', ['A tua carta tem meia constelação.', 'A outra metade só existe em 1 de cada 1300 pessoas.']); card(ctx, F, 335, 420, 370, -.1); card(ctx, T, 745, 420, 370, .1); const g = ctx.createRadialGradient(540, 590, 10, 540, 590, 90); g.addColorStop(0, 'rgba(255,247,208,.9)'); g.addColorStop(1, 'rgba(242,199,110,0)'); ctx.fillStyle = g; ctx.fillRect(400, 450, 280, 280); pills(ctx, W, 1110, [['☉ Sóis opostos', '☾ Luas opostas', '✦ Números que somam 10']]); foot(ctx, W, H); out.push(c); }
+  { const [c, ctx, W, H] = page(2, 'A TUA METADE', 'Algures existe', 'a tua metade', ['Um amor, um amigo para a vida ou alguém', 'que te entende sem palavras: 1 em cada 1300.']); card(ctx, F, 335, 420, 370, -.1); card(ctx, T, 745, 420, 370, .1); const g = ctx.createRadialGradient(540, 590, 10, 540, 590, 90); g.addColorStop(0, 'rgba(255,247,208,.9)'); g.addColorStop(1, 'rgba(242,199,110,0)'); ctx.fillStyle = g; ctx.fillRect(400, 450, 280, 280); pills(ctx, W, 1110, [['☉ Sóis opostos', '☾ Luas opostas', '✦ Números que somam 10']]); foot(ctx, W, H); out.push(c); }
   { const [c, ctx, W, H] = page(3, 'AMULETO DA ALMA', 'Cada signo tem', 'as suas fragilidades', ['No verso da tua carta está o teu amuleto:', 'as proteções certas para o teu signo e coração.']); card(ctx, B, 300, 430, 380, -.07);
     ctx.textAlign = 'left'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 22px Manrope'; ctx.fillText('O TEU AMULETO', 545, 500); ctx.font = '600 30px Manrope'; ctx.fillStyle = '#fff3cf';
     [['🛡️ A tua fragilidade', 'e a do teu coração'], ['💎 A tua pedra'], ['⚙️ O teu metal'], ['🌿 A tua planta'], ['📅 O teu dia'], ['✒️ Um selo feito', 'com as letras do teu nome']].reduce((y, l) => { ctx.fillStyle = '#fff3cf'; ctx.font = '600 30px Manrope'; ctx.fillText(l[0], 545, y); if (l[1]) { ctx.fillStyle = '#cfc6f2'; ctx.font = '500 26px Manrope'; ctx.fillText(l[1], 590, y + 36); return y + 86; } return y + 50; }, 556);

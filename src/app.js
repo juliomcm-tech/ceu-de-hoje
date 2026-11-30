@@ -693,7 +693,7 @@ async function buildTopReel(btn) {
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', dayPal()); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
-  const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
+  const T0 = 13.6, seg = 4.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
   const r = await recordAnim((ctx, t) => { if (t < T0) { reelFrame(ctx, base, t); return drawHook(ctx, t, ST.pets ? 'Em que lugar ficou\no signo do teu patudo? 🐾' : HOOKS.top); } cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
   return r ? { r, cap } : null;
@@ -701,7 +701,7 @@ async function buildTopReel(btn) {
 // reel detalhado: capa e as páginas com os 12 signos (formato story), uma a uma
 async function buildTopDetReel(btn) {
   const keep = [ST.fmt, ST.cover]; ST.fmt = 'story'; ST.cover = true; computeTop(); let cs; try { cs = buildPost('top').cs.filter(x => !/ceu$/.test(x.name)).map(x => x.c); } finally { [ST.fmt, ST.cover] = keep; }
-  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
+  const seg = 4.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
   return r ? { r, cap: topDetCap() } : null;
 }
 function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 Bateu certo contigo?\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
@@ -750,7 +750,7 @@ function cardsFrame(ctx, base, cards, t, seg, labels) {
 // reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
 async function reelFromCards(cards, cap, name, btn, labels, hook) {
   cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
-  const seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
+  const seg = cards.length === 1 ? 7 : cards.length > 4 ? 4 : 5.5, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let r; try { r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg, labels); drawHook(ctx, t, hook); }, cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
   showReel(r, cap, name);
 }
