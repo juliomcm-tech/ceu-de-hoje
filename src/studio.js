@@ -45,6 +45,7 @@ function postHead(ctx, W, kicker, title, y = 120) {
 }
 async function drawPost(type, opt = {}) {
   if (DES_T.includes(type)) return desafioPost(type, opt);
+  if (type === 'dilema') { await fontsReady(); const S = dilemaSpec(todayStr()), c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(reelBg('dilema' + todayStr()), 0, 0); S.frame(x, 99, true); brandFoot(x, 1080, 1920); return { c, cap: S.cap }; }
   if (type === 'alma') { const cs = await soulPromoCanvases(); return { c: cs[0], cs, cap: `💫 Sabias que tens uma carta só tua no universo? Feita do teu nome e do momento em que nasceste, com um nº de série que mais ninguém tem.\n\n🛡️ No verso está o teu amuleto da alma: a tua fragilidade, a tua pedra, o teu metal, a tua planta e um selo feito com as letras do teu nome.\n\n👀 Algures existe a pessoa com a outra metade da tua constelação… 1 em cada 1300.\n\nCria a tua grátis em ceudehoje.com e partilha: «procuro a minha metade» 💞\n\n#CartaDaAlma #CéuDeHoje ${TAGS}` }; }
   await fontsReady(); const [c, ctx, W, H] = newCanvas(), t = todayStr(), seed = 'post' + type + t;
   const glyph = (i, x, y, s) => { ctx.font = `${s}px ${SYMF}`; ctx.fillStyle = elc(SIGNS[i]); ctx.fillText(SG(i), x, y); };
@@ -122,7 +123,7 @@ function openStudio(type) {
   drawPost(type, { theme: ST.postTheme }).then(r => { ST._post = r; $('#stPrev').innerHTML = r.cs ? `<div class="stmulti">${r.cs.map(x => `<img src="${stampOnce(x).toDataURL('image/jpeg', .8)}" alt="">`).join('')}</div><p class="note">4 cartões: publica-os juntos, em carrossel.</p>` : `<img src="${stampOnce(r.c).toDataURL('image/jpeg', .85)}" alt="">`; $('#stCap').value = r.cap; });
   $('#stSh').onclick = () => ST._post && shareCanvases(ST._post.cs ? ST._post.cs.map((c, i) => ({ name: `carta-da-alma-${i + 1}`, c })) : [{ name: 'post-' + type, c: ST._post.c }], $('#stCap').value);
   $('#stCp').onclick = () => copyAny($('#stCap').value);
-  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (DES_T.includes(type)) return desafioReel(type, cap); if ((type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && r.c) return quandoReel(r.c, cap, r.rows, HOOKS[type]); reelFromCards(r.cs || [r.c], cap, 'reel-' + type, null, null, HOOKS[type]); };
+  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if (DES_T.includes(type)) return desafioReel(type, cap); if (type === 'dilema') return (async () => { const b = reelBusy(); try { const S = dilemaSpec(todayStr()), bgc = reelBg('dilema' + todayStr()); const rr2 = await recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); S.frame(ctx, t, false); brandFoot(ctx, 1080, 1920); drawHook(ctx, t, HOOKS.dilema, S.hookY); }, S.dur, 1080, 1920, b, '🎬 A criar o reel…'); if (rr2) showReel(rr2, cap, 'reel-dilema'); } finally { b.remove(); } })(); if ((type === 'quando' || type === 'pquando' || type === 'ordem' || type === 'evento' || type === 'como') && r.c) return quandoReel(r.c, cap, r.rows, HOOKS[type]); reelFromCards(r.cs || [r.c], cap, 'reel-' + type, null, null, HOOKS[type]); };
 }
 // «Os signos quando…» e «Do mais ao menos…» em vídeo: os cartões viram-se um a um (no ranking, do 12º ao 1º)
 function buildQuandoReel(post, btn, rows, hook) {
@@ -172,10 +173,14 @@ function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '
 // kind: 'top' (Top do dia), 'patudos' (Top dos patudos), 'plano' (plano da semana) ou um tipo do estúdio (sorte, quando, pquando, ordem, par, ceu, escolhe, revela); opt.theme escolhe o tema
 async function botMake(kind, opt = {}) {
   await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
-  let imgs = [];
+  let imgs = [], story = '';
   if (kind === 'topcurto') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = false; o = await buildTopShortReel(null); name = 'topcurto-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; }
   else if (kind === 'topdet' || kind === 'patudosdet') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudosdet'; o = await buildTopDetReel(null); name = kind + '-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else if (/^lua:/.test(kind)) { const cat = kind.slice(4); ST.type = 'lua'; ST.mode = 'mes'; ST.luaCat = cat; const c = drawLuaCat(cat), bgc = reelBg('lua' + cat); const r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, [c], t, 7); drawHook(ctx, t, HOOKS.lua); }, 8.6, 1080, 1920, null, ''); o = r ? { r, cap: capLuaCat(cat) } : null; imgs = [c]; name = 'lua-' + cat + '-' + todayStr(); fmt = 'lua'; theme = cat; }
+  else if (kind === 'dilema') { const top = opt.comments ? dzPickTop(opt.comments) : (opt.top || []), S = dilemaSpec(todayStr(), { top, prev: opt.prev }), bgc = reelBg('dilema' + todayStr());
+    const r = await recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); S.frame(ctx, t, false); brandFoot(ctx, 1080, 1920); drawHook(ctx, t, HOOKS.dilema, S.hookY); }, S.dur, 1080, 1920, null, '');
+    o = r ? { r, cap: S.cap } : null; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(bgc, 0, 0); S.frame(x, 99, true); brandFoot(x, 1080, 1920); imgs = [c]; name = 'dilema-' + todayStr();
+    if (top.length && opt.prev) { const st = await dilemaStory(opt.prev, top); if (st) { const b = new Uint8Array(await st.blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < b.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); story = btoa(s2); } } }
   else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }
   else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
@@ -183,7 +188,7 @@ async function botMake(kind, opt = {}) {
     o = r ? { r, cap: post.cap } : null; imgs = (post.cs || [post.c]).filter(Boolean).slice(0, 4); }
   if (!o) throw new Error('não consegui gravar o vídeo');
   const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-  return { b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name, fmt, theme, imgs: imgs.map(c => c.toDataURL('image/jpeg', .9).split(',')[1]) };
+  return { story, b64: btoa(bin), ext: o.r.ext, cap: String(o.cap || '').slice(0, 2150), name, fmt, theme, imgs: imgs.map(c => c.toDataURL('image/jpeg', .9).split(',')[1]) };
 }
 const BOT_THEMES = () => ({ quando: Object.keys(QUANDO), pquando: Object.keys(PQUANDO), ordem: Object.keys(ORDEM), como: Object.keys(COMO), _season: SEASON_TH });
 

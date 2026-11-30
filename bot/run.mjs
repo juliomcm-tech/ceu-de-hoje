@@ -30,10 +30,11 @@ async function make() {
     await page.waitForFunction(() => typeof botMake === 'function', null, { timeout: 60000 });
     await page.waitForTimeout(2500);
     let job = { kind: KIND === 'tarde' ? 'plano' : KIND === 'manha' ? 'top' : KIND, theme: '' };
+    if (KIND === 'dilema') { const q = await dilemaOntem().catch(e => { console.log('ℹ️ Não consegui ler o dilema de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; }); if (q && q.found) { console.log(`🎬 Comentários ao dilema de ontem: ${q.items.length}`); job = { kind: 'dilema', theme: '', comments: q.items, prev: q.date }; } }
     if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
     else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES()), await page.evaluate(() => { const e = botEventToday(); return e ? { big: !!(e.eclipse || (e.type === 'estacao' && e.p === 'mercury') || (e.type === 'ingresso' && e.p === 'sun' && e.sign % 3 === 0)), title: evInfo(e).title } : null; })).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
     console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
-    return await page.evaluate(j => botMake(j.kind, { theme: j.theme, answers: j.answers || [], date: j.date || '' }), job);
+    return await page.evaluate(j => botMake(j.kind, { theme: j.theme, answers: j.answers || [], date: j.date || '', comments: j.comments, prev: j.prev || '' }), job);
   } finally { await browser.close(); }
 }
 
@@ -41,6 +42,7 @@ async function make() {
 // Lê as últimas publicações do Instagram e as estatísticas de cada uma (alcance, gostos, comentários, guardados, partilhas),
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
+  if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
   if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
   if (/^✨ A revelação/.test(c)) return ['resposta', ''];
   if (/^🧩 Que signo sou eu/.test(c)) return ['enigma', ''];
@@ -88,6 +90,33 @@ async function perguntaRecente() {
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > since && FMT_OF(x.message)[0] === 'pergunta')) { found = true; date = date || lisDate(p.created_time);
       const C = await graph(`/${p.id}/comments`, { fields: 'message,from', limit: '100' }, 'GET', PTOKEN); (C.data || []).forEach(c => { if ((c.from && c.from.id) !== PAGE_ID) add('fb:' + ((c.from && c.from.id) || c.id), c.message); }); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários da pergunta (' + safe(e.message).slice(0, 120) + ')'); }
   return { found, date, answers: [...seen.values()] };
+}
+// o dilema publicado entre 12 e 36 horas atrás e os comentários com gostos e respostas (para o top 3)
+async function dilemaOntem() {
+  if (!PAGE_ID || !TOKEN) return null;
+  const now = Date.now(), ok = ts => now - Date.parse(ts) > 12 * 3600e3 && now - Date.parse(ts) < 36 * 3600e3, items = []; let date = '', found = false;
+  if (IG_ID) { const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET').catch(() => ({})), M = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '10' }, 'GET');
+    for (const m of (M.data || []).filter(x => ok(x.timestamp) && FMT_OF(x.caption)[0] === 'dilema')) { found = true; date = date || lisDate(m.timestamp);
+      const C = await graph(`/${m.id}/comments`, { fields: 'text,username,like_count,replies{username}', limit: '100' }, 'GET');
+      (C.data || []).filter(c => c.username !== me.username).forEach(c => items.push({ t: c.text, likes: c.like_count || 0, replies: ((c.replies && c.replies.data) || []).filter(r => r.username !== me.username).length, user: 'ig:' + c.username })); } }
+  try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+  try { const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '10' }, 'GET', PTOKEN);
+    for (const p of (P.data || []).filter(x => ok(x.created_time) && FMT_OF(x.message)[0] === 'dilema')) { found = true; date = date || lisDate(p.created_time);
+      const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,like_count,comment_count', limit: '100' }, 'GET', PTOKEN);
+      (C.data || []).filter(c => (c.from && c.from.id) !== PAGE_ID).forEach(c => items.push({ t: c.message, likes: c.like_count || 0, replies: c.comment_count || 0, user: 'fb:' + ((c.from && c.from.id) || c.id) })); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários do dilema (' + safe(e.message).slice(0, 120) + ')'); }
+  return { found, date, items };
+}
+// stories (top 3 de ontem): Instagram e Facebook; se falhar, não estraga a publicação principal
+async function storyInstagram(buf) {
+  const c = await graph(`/${IG_ID}/media`, { media_type: 'STORIES', upload_type: 'resumable' });
+  await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
+  for (let i = 0; i < 40; i++) { await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') break; if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED' || i === 39) throw new Error('story não processada: ' + st.status_code); }
+  return (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id;
+}
+async function storyFacebook(buf) {
+  const s = await graph(`/${PAGE_ID}/video_stories`, { upload_phase: 'start' }, 'POST', PTOKEN);
+  await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf, {}, PTOKEN);
+  const f = await graph(`/${PAGE_ID}/video_stories`, { upload_phase: 'finish', video_id: s.video_id }, 'POST', PTOKEN); return f.post_id || s.video_id;
 }
 const lisbon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
 // manhã: Top rápido (ranking animado) ou Top detalhado (todos os signos) — o que resultar melhor, alternando de vez em quando
@@ -231,6 +260,9 @@ try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }
 const buf = await readFile(file); await unlink(raw).catch(() => {});
+let storyBuf = null; if (v.story) { const sr = path.join(out, `${v.name}-story-sem-som.mp4`), sf = path.join(out, `${v.name}-story.mp4`); await writeFile(sr, Buffer.from(v.story, 'base64'));
+  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', sr, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,afade=t=in:d=1,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', sf]); } catch (e) { await writeFile(sf, await readFile(sr)); }
+  storyBuf = await readFile(sf); await unlink(sr).catch(() => {}); console.log(`📱 Story do top 3: ${path.basename(sf)} (${(storyBuf.length / 1e6).toFixed(1)} MB)`); }
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }
@@ -239,4 +271,8 @@ try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); 
 let fail = 0; const ONDE = process.env.ONDE || 'ambos';
 if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap, v.imgs)); } catch (e) { fail++; console.error('❌ Facebook:', safe(e.message)); } }
 if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', safe(e.message)); } }
+if (storyBuf && !fail) {
+  if (ONDE !== 'instagram') { try { console.log('📱 Story no Facebook:', await storyFacebook(storyBuf)); } catch (e) { console.log('ℹ️ Story no Facebook falhou (' + safe(e.message).slice(0, 160) + ')'); } }
+  if (IG_ID && ONDE !== 'facebook') { try { console.log('📱 Story no Instagram:', await storyInstagram(storyBuf)); } catch (e) { console.log('ℹ️ Story no Instagram falhou (' + safe(e.message).slice(0, 160) + ')'); } }
+}
 process.exit(fail ? 1 : 0);

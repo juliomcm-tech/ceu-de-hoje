@@ -219,6 +219,189 @@ function dzReply(text, si, cap, d, pickR) {
     return pickR([`${L}? Boa escolha ${EL_ICO[el]} Amanhã revelamos o que diz de ti ✨`, `${L}, anotado ${EL_ICO[el]} Amanhã vês se bate certo com o teu signo ✨`]); }
   if (/^🧩 Que signo sou eu/.test(cap) && si >= 0) { const E = enigmaFor(d); return si === E[0] ? pickR([`Acertaste! 🎯 Era mesmo ${SIGNS[si].n}.`, `Em cheio! 🎯 ${SIGNS[si].n}, claro.`]) : pickR(['Boa tentativa! 👀 A resposta aparece no fim do vídeo.', 'Quase! Vê o vídeo até ao fim 😉']); }
   if (/^🕵️ Qual é o intruso/.test(cap) && si >= 0) { const I = intrusoFor(d); return si === I.odd ? `Acertaste! 🕵️ Era ${SIGNS[si].n}: ${I.why}.` : pickR(['Boa tentativa! 👀 A resposta está no fim do vídeo.', 'Hmm, não é esse 😉 Vê o vídeo até ao fim.']); }
+  if (/^🎬 Dilema do dia/.test(cap)) { if (si >= 0) { const S = SIGNS[si].n; return pickR([`Resposta típica de ${S}: ${DZ_VIBE[si]} As melhores saem amanhã ✨`, `${S} a decidir ${DZ_VIBE[si]} Adorei! Amanhã mostramos as mais votadas ✨`, `Isto é muito ${S} 😄 Amanhã saem as respostas mais votadas ✨`]); }
+    return dzClean(text) ? pickR(['Adorei a resposta 😄 Amanhã mostramos as mais votadas ✨', 'Boa! 😄 E qual é o teu signo? As melhores respostas saem amanhã ✨']) : ''; }
   if (/^🔎 Encontra o/.test(cap) && /\d/.test(text)) return pickR(['Rápido! ⚡ Estás mesmo atento 👀', 'Olho de lince! 🔎', 'Boa! Em breve há outro desafio 😉']);
   return '';
+}
+// ---------- Dilema do dia (todos os dias ao almoço): filmes, livros, trabalho, relações, «e se…» e épocas do ano ----------
+// [categoria, pergunta, opção A, opção B] — sem opções, a pergunta é aberta. As de época repetem-se todos os anos nas mesmas datas.
+const DIL_CAT = { f: ['🎬', 'Filmes', '#filmes'], l: ['📚', 'Livros', '#livros'], t: ['💼', 'Trabalho', '#trabalho'], r: ['💞', 'Relações', '#amor'], e: ['🤔', 'E se…', '#perguntas'], n: ['🎄', 'Natal', '#natal'], s: ['📅', 'Esta época', '#perguntas'] };
+const DILEMAS = [
+  ['f', 'Se fosses a Rose, no Titanic, partilhavas a porta com o Jack?', 'Claro, cabíamos os dois', 'Ficava com ela e chorava 80 anos'],
+  ['f', 'Se fosses a Hermione, ficavas com o Ron ou apaixonavas-te pelo Harry?', 'Ron, sempre', 'Harry, claro'],
+  ['f', 'Recebias a carta de Hogwarts aos 11 anos. Ias, ou ficavas com a família?', 'Ia a correr', 'Ficava em casa'],
+  ['f', 'Se fosses a Rose, deixavas o noivo rico pelo rapaz que acabaste de conhecer no barco?', 'Seguia o coração', 'Pensava duas vezes'],
+  ['f', 'No fim do Titanic, atiravas o colar ao mar?', 'Sim, era uma memória', 'Vendia e ajudava a família'],
+  ['f', 'Em Matrix, tomavas o comprimido azul ou o vermelho?', 'Azul: vida tranquila', 'Vermelho: a verdade'],
+  ['f', 'Como em Sozinho em Casa, esqueciam-se de ti em casa no Natal. O que fazias primeiro?', 'Festa e gelado', 'Ligava logo aos pais'],
+  ['f', 'No Rei Leão, voltavas para enfrentar o Scar ou ficavas no Hakuna Matata?', 'Voltava e lutava', 'Hakuna Matata'],
+  ['f', 'Em Mamma Mia, convidavas os três possíveis pais para o teu casamento?', 'Sim, drama é comigo', 'Nem pensar'],
+  ['f', 'Se fosses a Bela, aceitavas ficar no castelo do Monstro?', 'Ficava, a biblioteca valia a pena', 'Fugia na primeira noite'],
+  ['f', 'Com a máquina do Regresso ao Futuro, ias ao passado ou ao futuro?', 'Ao passado', 'Ao futuro'],
+  ['f', 'No Diabo Veste Prada, aguentavas a Miranda como chefe durante um ano?', 'Aguentava, pela carreira', 'Saía na primeira semana'],
+  ['f', 'Se tivesses o poder da Elsa, de Frozen, escondias ou mostravas ao mundo?', 'Mostrava tudo', 'Escondia'],
+  ['f', 'No Senhor dos Anéis, levavas o anel até Mordor?', 'Levava, com os amigos', 'Passava-o a outro'],
+  ['f', 'Como em Up, enchias a casa de balões e partias à aventura?', 'Partia hoje', 'Prefiro os pés no chão'],
+  ['f', 'Em Notting Hill, namoravas uma estrela de cinema?', 'Sim, que romance!', 'Muita confusão para mim'],
+  ['f', 'Como em Ghost, se pudesses falar uma última vez com alguém que partiu, o que lhe dizias?'],
+  ['f', 'Que casa de Hogwarts te calhava, se o Chapéu Seletor te escolhesse hoje?'],
+  ['f', 'Se tivesses o Vira-Tempo da Hermione, que momento da tua vida voltavas a viver?'],
+  ['f', 'Num filme de terror, és quem vai ver o barulho na cave ou quem foge logo?', 'Ia ver', 'Fugia logo'],
+  ['f', 'Como o Shrek: castelo sem amor ou pântano com quem amas?', 'Castelo', 'Pântano, feliz'],
+  ['f', 'Se vivesses o mesmo dia para sempre, como no Feitiço do Tempo, o que fazias?'],
+  ['f', 'Como o Forrest Gump, corrias pelo país sem destino?', 'Corria', 'Ficava no banco a contar histórias'],
+  ['f', 'Se os teus brinquedos de infância falassem, como em Toy Story, o que diriam de ti?'],
+  ['f', 'Em Pretty Woman, voltavas à loja que te desprezou, cheia de sacos, só para mostrar?', 'Voltava, claro', 'Deixava para lá'],
+  ['f', 'No Titanic, se fosses o Jack, apostavas tudo naquele jogo de cartas?', 'Tudo ou nada', 'Ficava em terra'],
+  ['l', 'Se fosses a Elizabeth, de Orgulho e Preconceito, aceitavas o primeiro pedido do Mr. Darcy?', 'Nunca, que arrogante', 'Aceitava, via o potencial'],
+  ['l', 'Como em O Principezinho, cuidavas da tua rosa mesmo sendo difícil?', 'Sempre', 'Ia ver outras rosas'],
+  ['l', 'Seguias o Coelho Branco pela toca abaixo, como a Alice?', 'Seguia', 'Ficava a ler à sombra'],
+  ['l', 'Em Peter Pan, ficavas na Terra do Nunca para nunca crescer?', 'Ficava', 'Voltava para crescer'],
+  ['l', 'Nos Jogos da Fome, oferecias-te no lugar da tua irmã, como a Katniss?', 'Sem pensar', 'Não teria coragem'],
+  ['l', 'N’Os Lusíadas, partias com Vasco da Gama para a Índia?', 'Partia já', 'Ficava a ver o mar'],
+  ['l', 'Se tivesses o dom da Blimunda, do Memorial do Convento, de ver as pessoas por dentro, usavas?', 'Usava', 'Prefiro não saber'],
+  ['l', 'No Ensaio sobre a Cegueira, se fosses a única pessoa a ver, contavas a alguém?', 'Contava', 'Guardava segredo'],
+  ['l', 'Se o teu nariz crescesse como o do Pinóquio, quantas vezes crescia hoje?'],
+  ['l', 'Se fosses a Cinderela, deixavas o sapato de propósito?', 'De propósito, claro', 'Foi azar'],
+  ['l', 'No Feiticeiro de Oz, pedias coragem, coração ou cérebro? Porquê?'],
+  ['l', 'Em Mulherzinhas, ficavas com o Laurie ou seguias o teu sonho, como a Jo?', 'Ficava com o Laurie', 'Seguia o meu sonho'],
+  ['l', 'Se fosses o Conde de Monte Cristo, vingavas-te ou perdoavas?', 'Vingança, a frio', 'Perdoava e seguia'],
+  ['l', 'Sozinho numa ilha, como o Robinson Crusoé: que três coisas levavas?'],
+  ['l', 'Que livro gostavas de poder ler outra vez pela primeira vez?'],
+  ['t', 'O chefe responde «ok.» com ponto final. O que pensas?', 'Vou ser despedido', 'Está só ocupado'],
+  ['t', 'Ganhavas a lotaria. Ias trabalhar no dia seguinte?', 'Ia, para me despedir em grande', 'Nunca mais lá punha os pés'],
+  ['t', 'Um colega fica com o mérito do teu trabalho numa reunião. O que fazes?', 'Corrijo ali mesmo', 'Falo com ele depois'],
+  ['t', 'Reunião que podia ser um e-mail. Tu…', 'Digo-o em voz alta', 'Sorrio e faço a lista das compras'],
+  ['t', 'Teletrabalho ou escritório?', 'Pijama e portátil', 'Café com os colegas'],
+  ['t', 'Sexta, 17h55, o chefe pede «só uma coisinha». O que fazes?', 'Faço, que remédio', 'Já saí… em espírito'],
+  ['t', 'Se pudesses ter qualquer profissão sem estudar, qual escolhias?'],
+  ['t', 'Descobres que o colega novo ganha mais do que tu. O que fazes?', 'Peço aumento já', 'Começo a procurar outro emprego'],
+  ['t', 'Na festa da empresa, és…', 'O rei da pista', 'Quem sai cedo'],
+  ['t', 'O que aprendeste no teu primeiro emprego que nunca esqueceste?'],
+  ['t', 'Mandaste uma mensagem sobre o chefe… ao próprio chefe. O que fazes?', 'Culpo o corretor', 'Assumo e rio-me'],
+  ['t', 'Qual foi o trabalho mais estranho que já fizeste?'],
+  ['r', 'O teu par esquece-se do teu aniversário. O que fazes?', 'Faço de conta que não reparei', 'Ele vai ouvir'],
+  ['r', 'Espreitar o telemóvel do par: sim ou não?', 'Nunca', 'Só uma espreitadela'],
+  ['r', 'Primeiro encontro: quem paga?', 'Divide-se', 'Quem convidou'],
+  ['r', 'O ex manda «Olá, desaparecido» às 2 da manhã. Respondes?', 'Visto e não respondo', 'Respondo… por curiosidade'],
+  ['r', 'Apaixonavas-te pelo teu melhor amigo?', 'Já aconteceu', 'Nunca, estragava tudo'],
+  ['r', 'Qual foi o gesto mais bonito que alguém fez por ti?'],
+  ['r', 'O teu par detesta o teu prato favorito. E agora?', 'Mudo a receita', 'Cada um come o seu'],
+  ['r', 'Mensagem de bom dia todos os dias: amor ou exagero?', 'Amor', 'Exagero'],
+  ['r', 'Pedido de casamento surpresa, em público?', 'Sim, com plateia', 'Nunca, só a dois'],
+  ['r', 'A sogra aparece sem avisar ao domingo. Tu…', 'Ponho mais um prato', 'Finjo que não estou'],
+  ['r', 'Para ti, o que é um amor para a vida?'],
+  ['r', 'Depois de uma discussão, quem pede desculpa primeiro?', 'Eu, sempre', 'Nunca sou eu'],
+  ['r', 'Voltavas para um ex se ele mudasse mesmo?', 'Segundas oportunidades existem', 'Ex é ex'],
+  ['r', 'Que conselho davas a ti próprio no primeiro amor?'],
+  ['r', 'Uma amiga pede-te para mentires ao namorado por ela. Tu…', 'Amigas primeiro', 'Não minto'],
+  ['e', 'Se pudesses jantar com qualquer pessoa, de qualquer época, quem escolhias?'],
+  ['e', 'Acordavas amanhã com 10 anos outra vez. O que fazias diferente?'],
+  ['e', 'Se os animais falassem, qual seria o mais antipático?'],
+  ['e', 'Ficas invisível durante um dia. O que fazes?'],
+  ['e', 'Se pudesses dizer uma coisa a ti mesmo há 10 anos, o que dizias?'],
+  ['e', 'Ganhas uma viagem, mas só podes ir sozinho. Vais?', 'Vou já', 'Sem companhia não'],
+  ['e', 'Uma bola de cristal mostra o teu futuro. Olhavas?', 'Olhava', 'Prefiro a surpresa'],
+  ['e', 'Se a tua vida fosse uma canção, qual era o título?'],
+  ['e', 'Qual é a coisa pequena que te faz o dia melhor?'],
+  ['e', 'Um mês sem telemóvel por 5000\u00a0€. Aceitas?', 'Aceito já', 'Nem pensar'],
+  ['e', 'Nunca mais comer chocolate ou nunca mais beber café?', 'Adeus chocolate', 'Adeus café'],
+  ['e', 'Encontras uma lâmpada mágica com um só desejo. O que pedes?'],
+  ['e', 'Quem é a pessoa que mais te fez rir na vida?'],
+  ['e', 'Se pudesses voltar a viver um dia da tua vida, qual era?'],
+  ['e', 'Se escrevessem um livro sobre a tua vida, qual era o título?'],
+  ['e', 'Uma noite sozinho num castelo assombrado por 1000\u00a0€?', 'Fico', 'Nem por um milhão'],
+  ['e', 'Recebias uma carta de alguém do teu passado. De quem gostavas que fosse?'],
+  ['e', 'Se tivesses mais uma hora por dia, o que fazias com ela?'],
+  ['e', 'Qual foi o melhor conselho que alguém te deu?'],
+  ['e', 'Se pudesses mudar de signo por um dia, qual escolhias?'],
+  ['e', 'Vizinho com a música alta às 2 da manhã. Tu…', 'Bato à porta', 'Ponho a minha mais alta'],
+  ['e', 'Qual é o cheiro que te leva logo à infância?'],
+  ['e', 'Ganhavas um talento novo amanhã. Qual querias?']
+];
+// época: [início mmdd, fim mmdd, categoria, pergunta, A, B] — nestes dias alterna com as perguntas gerais
+const DIL_SEASON = [
+  ['1201', '1224', 'n', 'Vais ao jantar de Natal e ninguém fala contigo. O que fazes?', 'Vou para a cozinha ajudar', 'Lanço o tema mais polémico'],
+  ['1201', '1224', 'n', 'O tio pergunta pela 10.ª vez «então, e namorados?». Respondes…', 'Com uma piada', 'Com outra pergunta'],
+  ['1201', '1224', 'n', 'Recebes uma prenda horrível de quem gostas. O que fazes?', 'Adoro! (mentira)', 'Digo a verdade, com jeito'],
+  ['1201', '1224', 'n', 'Na noite de Natal: bacalhau ou peru?', 'Bacalhau, sempre', 'Peru'],
+  ['1201', '1224', 'n', 'Qual é a tua memória de Natal mais bonita?'],
+  ['1201', '1224', 'n', 'Se o Pai Natal lesse as tuas mensagens deste ano, recebias prenda?', 'Claro, portei-me bem', 'Carvão, de certeza'],
+  ['1201', '1224', 'n', 'Prendas: abrir na noite de 24 ou na manhã de 25?', 'Na noite de 24', 'Na manhã de 25'],
+  ['1201', '1224', 'n', 'No amigo secreto calha-te o chefe. O que lhe ofereces?'],
+  ['1201', '1224', 'n', 'Quem gostavas de ter este ano à mesa de Natal?'],
+  ['1201', '1224', 'n', 'Árvore de Natal: verdadeira ou artificial?', 'Verdadeira, pelo cheiro', 'Artificial, dura anos'],
+  ['1201', '1224', 'n', 'Como o Grinch: se tivesses de devolver o Natal a uma vila inteira, por onde começavas?'],
+  ['1224', '1225', 'n', 'Noite de Natal: o que estás mesmo a pensar neste momento? 😄'],
+  ['1224', '1225', 'n', 'Qual foi a prenda que mais te tocou este ano, dada ou recebida?'],
+  ['1224', '1225', 'n', 'Natal de pijama no sofá ou mesa cheia com a família toda?', 'Pijama e sofá', 'Mesa cheia'],
+  ['1226', '1231', 's', 'O que deixas neste ano e não levas para o próximo?'],
+  ['1226', '1231', 's', 'Que desejo pedes nas 12 passas?'],
+  ['1226', '1231', 's', 'Qual foi o melhor momento do teu ano?'],
+  ['1226', '1231', 's', 'À meia-noite: beijo, abraço ou passas?'],
+  ['0101', '0110', 's', 'Que resolução já sabes que não vais cumprir?'],
+  ['0101', '0110', 's', 'Qual é a primeira coisa que queres fazer este ano?'],
+  ['0207', '0214', 'r', 'Dia dos Namorados: jantar fora ou sofá e pizza?', 'Jantar fora', 'Sofá e pizza'],
+  ['0207', '0214', 'r', 'Qual foi a declaração mais bonita (ou mais desastrada) que já recebeste?'],
+  ['0207', '0214', 'r', 'Mandavas uma carta anónima a quem gostas?', 'Mandava', 'Nunca, digo na cara'],
+  ['0315', '0319', 's', 'O que aprendeste com o teu pai, ou com quem fez esse papel?'],
+  ['0425', '0505', 's', 'Que frase da tua mãe (ou da tua avó) ainda ouves na cabeça?'],
+  ['0610', '0629', 's', 'Santos Populares: sardinha no pão ou bifana?', 'Sardinha no pão', 'Bifana'],
+  ['0610', '0629', 's', 'O manjerico: dura o ano todo ou morre na mesma semana?', 'Dura o ano todo', 'Morre na semana'],
+  ['0701', '0831', 's', 'Praia ou piscina?', 'Praia', 'Piscina'],
+  ['0701', '0831', 's', 'Férias: tudo planeado ou ao sabor do vento?', 'Tudo planeado', 'Ao sabor do vento'],
+  ['0701', '0831', 's', 'Qual é o cheiro que te lembra o verão?'],
+  ['0901', '0915', 's', 'Que professor nunca esqueceste, e porquê?'],
+  ['0901', '0915', 's', 'Na escola eras da primeira fila ou do fundo da sala?', 'Primeira fila', 'Fundo da sala'],
+  ['1025', '1031', 's', 'Num filme de terror, eras o primeiro a desaparecer ou quem sobrevive?', 'O primeiro a desaparecer', 'Quem sobrevive'],
+  ['1025', '1031', 's', 'Halloween: doce ou travessura?', 'Doce', 'Travessura']
+];
+function dilemaFor(d = todayStr()) {
+  const n = dzDay(d), md = d.slice(5, 7) + d.slice(8, 10), S = DIL_SEASON.filter(x => md >= x[0] && md <= x[1]);
+  const D = S.filter(x => x[0] === '1224'), x = D.length ? D[n % D.length].slice(2) : S.length && n % 2 === 0 ? S[Math.floor(n / 2) % S.length].slice(2) : DILEMAS[(n * dzStride(DILEMAS.length)) % DILEMAS.length];
+  return { c: x[0], q: x[1], a: x[2] || '', b: x[3] || '' };
+}
+// os melhores comentários de ontem: mais gostos e respostas, e quem disse o signo; filtro de palavrões, links, @, telefones e e-mails
+const DZ_BAD = /caralh|\bfod[aeio]|merd[ae]|\bputa|\bcona\b|\bpi[cç]a\b|cabr[aã]o|\bfdp\b|\bcrl\b|\bpqp\b|otári|paneleir|\bcu\b|porra/i;
+function dzClean(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length < 6 || t.length > 260 || DZ_BAD.test(t) || /https?:|www\.|\.(com|pt|net)\b|@\w|\S+@\S+\.\S+|\d[\d .-]{6,}\d/i.test(t) || !/[a-zà-ÿ]{3}/i.test(t)) return ''; return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t; }
+function dzPickTop(items) {
+  const best = new Map();
+  (items || []).forEach(c => { const t = dzClean(c.t); if (!t) return; const si = dzSign(t), sc = 2 * (c.likes || 0) + 3 * (c.replies || 0) + (si >= 0 ? 1.5 : 0) + Math.min(t.length, 80) / 80; const o = { t, si, likes: c.likes || 0, sc }; const k = c.user || t; if (!best.has(k) || best.get(k).sc < sc) best.set(k, o); });
+  return [...best.values()].sort((a, b) => b.sc - a.sc).slice(0, 3);
+}
+const DZ_VIBE = ['coragem primeiro, perguntas depois 🔥', 'com calma e bom gosto 🌱', 'com duas ideias ao mesmo tempo 🌬️', 'com o coração na mão 💧', 'com estilo e muito brilho ☀️', 'com tudo bem pensado 🌱', 'sempre a procurar o equilíbrio 🌬️', 'com intensidade máxima 💧', 'à aventura, sem filtro 🔥', 'com um plano B no bolso 🌱', 'de forma única e diferente 🌬️', 'a sonhar acordado 💧'];
+function dzTopPanel(ctx, P, top, y0, still, t, t0) {
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 38px Cinzel'; ctx.fillText('ONTEM PERGUNTÁMOS', 540, y0);
+  ctx.fillStyle = '#fff'; ctx.font = '700 56px "Cormorant Garamond"'; const L = linesOf(ctx, P.q, 920).slice(0, 3); L.forEach((l, i) => ctx.fillText(l, 540, y0 + 80 + i * 62)); let y = y0 + 80 + (L.length - 1) * 62 + 90;
+  ctx.fillStyle = '#ffe9a8'; ctx.font = '700 44px Manrope'; ctx.fillText('As vossas melhores respostas 🏆', 540, y); y += 60; const md = ['🥇', '🥈', '🥉'];
+  top.forEach((c, k) => { const a = still ? 1 : dzEase((t - t0 - k * 1.1) / .5); if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.font = 'italic 600 50px "Cormorant Garamond"'; const Q = linesOf(ctx, `«${c.t}»`, 770).slice(0, 4), h = 120 + Q.length * 58, yy = y + (1 - a) * 40;
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, 70, yy, 940, h, 34); ctx.fill(); ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `60px ${EMOJI_F}`; ctx.fillText(md[k], 98, yy + 84);
+    ctx.fillStyle = c.si >= 0 ? elc(SIGNS[c.si]) : '#f2c76e'; ctx.font = `700 38px Manrope,${SYMF}`; ctx.fillText(c.si >= 0 ? `${SG(c.si)} ${SIGNS[c.si].n}` : 'Alguém respondeu', 190, yy + 62);
+    if (c.likes > 0) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffd1dc'; ctx.font = '700 32px Manrope'; ctx.fillText('❤️ ' + c.likes, 975, yy + 62); ctx.textAlign = 'left'; }
+    ctx.fillStyle = '#fff'; ctx.font = 'italic 600 50px "Cormorant Garamond"'; Q.forEach((l, i) => ctx.fillText(l, 190, yy + 128 + i * 58)); ctx.restore(); y += h + 34; });
+  return y;
+}
+function dilemaSpec(d, opt = {}) {
+  const P = dilemaFor(d), C = DIL_CAT[P.c], top = (opt.top || []).slice(0, 3), prev = opt.prev ? dilemaFor(opt.prev) : null, T1 = top.length && prev ? 10 : 0, dur = T1 ? 19.5 : 11;
+  const cap = `🎬 Dilema do dia: ${P.q}\n\n${P.a ? `A) ${P.a}\nB) ${P.b}\n\n` : ''}E tu, o que farias? Conta nos comentários, com o teu signo: as respostas mais votadas aparecem amanhã ✨\n\n#signos #astrologia #dilema #zodiaco ${C[2]}`;
+  const frame = (ctx, t, still) => {
+    const ph2 = T1 && !still ? dzEase((t - T1) / .6) : 0;
+    if (ph2 < 1) { ctx.save(); ctx.globalAlpha = 1 - ph2; let y = dzHead(ctx, `${C[1]} · Dilema do dia`, '', 260); ctx.font = `90px ${EMOJI_F}`; ctx.textAlign = 'center'; ctx.fillText(C[0], 540, 400);
+      ctx.fillStyle = '#fff'; ctx.font = '700 66px "Cormorant Garamond"'; const L = linesOf(ctx, P.q, 930).slice(0, 5); L.forEach((l, i) => ctx.fillText(l, 540, 530 + i * 74)); y = 530 + (L.length - 1) * 74 + 100;
+      const opts = P.a ? [['A', P.a], ['B', P.b]] : [['✍️', 'Escreve a tua resposta']];
+      opts.forEach(([k, txt], i) => { const a = still ? 1 : dzEase((t - 1.4 - i * .8) / .45); if (a <= 0) return; const yy = y + i * 220 + (1 - a) * 50; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, 90, yy, 900, 190, 38); ctx.fill(); ctx.strokeStyle = 'rgba(242,199,110,.55)'; ctx.lineWidth = 3; rr(ctx, 90, yy, 900, 190, 38); ctx.stroke();
+        if (k.length === 1) { ctx.fillStyle = '#f2c76e'; ctx.beginPath(); ctx.arc(180, yy + 95, 52, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1b1030'; ctx.font = '800 56px Manrope'; ctx.textAlign = 'center'; ctx.fillText(k, 180, yy + 115); } else { ctx.font = `60px ${EMOJI_F}`; ctx.textAlign = 'center'; ctx.fillText(k, 180, yy + 117); }
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '600 44px Manrope'; const Lo = linesOf(ctx, txt, 700).slice(0, 2); Lo.forEach((l, j) => ctx.fillText(l, 262, yy + 111 + (j - (Lo.length - 1) / 2) * 54)); ctx.restore(); });
+      const e = still ? 1 : dzEase((t - 4.6) / .6); dzFoot(ctx, 'E tu, o que farias? 👇', 1660, e); if (e > 0) { ctx.save(); ctx.globalAlpha *= e; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 600 44px "Cormorant Garamond"'; ctx.fillText('Diz o teu signo: as melhores respostas saem amanhã ✨', 540, 1732); ctx.restore(); }
+      ctx.restore(); }
+    if (ph2 > 0) { ctx.save(); ctx.globalAlpha = ph2; dzTopPanel(ctx, prev, top, 250, false, t, T1 + .5); dzFoot(ctx, 'Obrigado por responderem 💛', 1790, dzEase((t - T1 - 4.5) / .6)); ctx.restore(); }
+  };
+  return { dur, hookY: 1250, cap, frame, P };
+}
+// story com o top 3 de ontem (vídeo curto, 9:16)
+async function dilemaStory(prev, top) {
+  const P = dilemaFor(prev), bgc = reelBg('story' + prev);
+  const draw = (ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.save(); ctx.globalAlpha = dzEase(t / .5); dzTopPanel(ctx, P, top, 300, false, t, .4); ctx.restore(); dzFoot(ctx, 'O dilema de hoje já está no feed 👀', 1720, dzEase((t - 3.6) / .5)); brandFoot(ctx, 1080, 1920); };
+  return recordAnim(draw, 8, 1080, 1920, null, '');
 }

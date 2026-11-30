@@ -3,6 +3,7 @@ name: Robô de publicações
 on:
   schedule:
     - cron: '17 8 * * *'   # 8h17 em Portugal (inverno) — Top do dia
+    - cron: '37 12 * * *'  # 12h37 em Portugal (inverno) — dilema do dia (+ story com o top 3 de ontem)
     - cron: '43 18 * * *'  # 18h43 em Portugal (inverno) — publicação do plano da semana
     - cron: '29 10-22/3 * * *'  # de 3 em 3 horas — responder a comentários
   workflow_dispatch:
@@ -10,7 +11,7 @@ on:
       tipo:
         description: 'O que publicar (manha/plano = o robô escolhe sozinho)'
         type: choice
-        options: [manha, plano, respostas, pergunta, resposta, enigma, encontra, intruso, evento, topcurto, como, top, topdet, patudos, patudosdet, quando, ordem, pquando, sorte, par, 'lua:cabelo', 'lua:unhas', 'lua:pele', 'lua:depilacao', 'lua:fertilidade']
+        options: [manha, plano, dilema, respostas, pergunta, resposta, enigma, encontra, intruso, evento, topcurto, como, top, topdet, patudos, patudosdet, quando, ordem, pquando, sorte, par, 'lua:cabelo', 'lua:unhas', 'lua:pele', 'lua:depilacao', 'lua:fertilidade']
         default: manha
       onde:
         description: 'Onde publicar'
@@ -55,7 +56,7 @@ jobs:
           IG_COLLABORATORS: ${{ vars.IG_COLLABORATORS }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then TIPO="${{ inputs.tipo }}";
-          elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; elif [ "${{ github.event.schedule }}" = "29 10-22/3 * * *" ]; then TIPO=respostas; else TIPO=manha; fi
+          elif [ "${{ github.event.schedule }}" = "43 18 * * *" ]; then TIPO=plano; elif [ "${{ github.event.schedule }}" = "37 12 * * *" ]; then TIPO=dilema; elif [ "${{ github.event.schedule }}" = "29 10-22/3 * * *" ]; then TIPO=respostas; else TIPO=manha; fi
           node bot/run.mjs "$TIPO"
       - name: Guardar o vídeo (para veres)
         if: always()
