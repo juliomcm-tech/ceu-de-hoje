@@ -673,14 +673,14 @@ async function buildTopReel(btn) {
   bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', ['#7a5cff', '#2a1d6a']); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
   const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
-  const r = await recordAnim((ctx, t) => { if (t < T0) return reelFrame(ctx, base, t); cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
+  const r = await recordAnim((ctx, t) => { if (t < T0) { reelFrame(ctx, base, t); return drawHook(ctx, t, ST.pets ? 'Em que lugar ficou\no signo do teu patudo? 🐾' : HOOKS.top); } cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
   let cap; try { cap = buildPost('top').cap; } catch (e) { cap = `✨ O céu de hoje para os 12 signos\n\n${APP_URL}`; }
   return r ? { r, cap } : null;
 }
 // reel detalhado: capa e as páginas com os 12 signos (formato story), uma a uma
 async function buildTopDetReel(btn) {
   const keep = [ST.fmt, ST.cover]; ST.fmt = 'story'; ST.cover = true; computeTop(); let cs; try { cs = buildPost('top').cs.filter(x => !/ceu$/.test(x.name)).map(x => x.c); } finally { [ST.fmt, ST.cover] = keep; }
-  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cs, t, seg), cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
+  const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
   return r ? { r, cap: topDetCap() } : null;
 }
 function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀 e comenta o signo dele 👇\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 e comenta como está a ser o teu dia 👇\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
@@ -694,6 +694,14 @@ async function makeReel(btn) {
   let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
   showReel(o.r, typeof topReelCap === 'function' ? topReelCap() : o.cap, 'reel-top-' + ST.date);
 }
+// gancho: frase grande nos primeiros 1,8 s, para segurar quem está a passar o dedo
+function drawHook(ctx, t, text, yy = 250) {
+  if (!text || t > 1.9) return; const a = t < 1.4 ? 1 : Math.max(0, 1 - (t - 1.4) / .5), W = 1080; ctx.save(); ctx.globalAlpha = a; ctx.font = '800 68px Manrope'; ctx.textAlign = 'center';
+  const lines = String(text).split('\n'), lh = 84, w = Math.min(W - 80, Math.max(...lines.map(l => ctx.measureText(l).width)) + 90), h = lines.length * lh + 60, y = yy + (1 - Math.min(1, t / .25)) * -30;
+  ctx.fillStyle = 'rgba(20,10,40,.86)'; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.fill(); ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 4; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.stroke();
+  ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 30 + lh * (i + .75))); ctx.restore();
+}
+const HOOKS = { top: 'Em que lugar ficou\no teu signo hoje? 👀', topdet: 'Procura o teu signo 👀', sorte: 'És um dos sortudos\nde hoje? 🍀', par: 'Com quem combinas hoje? 💞', ceu: 'O que o céu te traz\nesta semana ✨', escolhe: 'Escolhe 1, 2 ou 3 👇', revela: 'O que escolheste ontem? 👀', quando: 'Qual é o teu? 😂', ordem: 'Em que lugar está\no teu signo? 👀', pquando: 'O teu patudo é assim? 🐾', lua: 'Guarda os melhores dias 📌' };
 function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
 function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, ['#7a5cff', '#2a1d6a']); wheel(x, 540, 960, 620, .05); return c; }
 // mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
@@ -708,10 +716,10 @@ function cardsFrame(ctx, base, cards, t, seg, labels) {
   } else { const e = ease(Math.min(1, (t - n * seg) / .6)); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 84px "Cormorant Garamond"'; ctx.fillText('Céu de Hoje', W / 2, H / 2 - 20); ctx.fillStyle = '#fff'; ctx.font = '600 40px Manrope'; ctx.fillText('O teu signo todos os dias', W / 2, H / 2 + 50); ctx.fillStyle = '#ffe9a8'; ctx.font = '700 36px Manrope'; ctx.fillText('ceudehoje.com', W / 2, H / 2 + 120); ctx.restore(); }
 }
 // reel genérico a partir de imagens (cartões, Lua, pares, parabéns…)
-async function reelFromCards(cards, cap, name, btn, labels) {
+async function reelFromCards(cards, cap, name, btn, labels, hook) {
   cards = cards.filter(Boolean).slice(0, 8); if (!cards.length) return;
   const seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name + ST.date), own = !(btn instanceof HTMLElement) || !btn.isConnected || !!btn.closest('dialog:not([open])') || btn.id === 'shareBtn'; if (own) btn = reelBusy();
-  let r; try { r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg, labels), cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
+  let r; try { r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg, labels); drawHook(ctx, t, hook); }, cards.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…'); } finally { if (own) btn.remove(); } if (!r) return;
   showReel(r, cap, name);
 }
 function showReel(r, cap, name) {

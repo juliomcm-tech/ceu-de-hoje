@@ -113,20 +113,20 @@ function openStudio(type) {
   drawPost(type, { theme: ST.postTheme }).then(r => { ST._post = r; $('#stPrev').innerHTML = r.cs ? `<div class="stmulti">${r.cs.map(x => `<img src="${stampOnce(x).toDataURL('image/jpeg', .8)}" alt="">`).join('')}</div><p class="note">4 cartões: publica-os juntos, em carrossel.</p>` : `<img src="${stampOnce(r.c).toDataURL('image/jpeg', .85)}" alt="">`; $('#stCap').value = r.cap; });
   $('#stSh').onclick = () => ST._post && shareCanvases(ST._post.cs ? ST._post.cs.map((c, i) => ({ name: `carta-da-alma-${i + 1}`, c })) : [{ name: 'post-' + type, c: ST._post.c }], $('#stCap').value);
   $('#stCp').onclick = () => copyAny($('#stCap').value);
-  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if ((type === 'quando' || type === 'pquando' || type === 'ordem') && r.c) return quandoReel(r.c, cap, r.rows); reelFromCards(r.cs || [r.c], cap, 'reel-' + type); };
+  $('#stRl').onclick = () => { const r = ST._post; if (!r) return; const cap = $('#stCap').value; if ((type === 'quando' || type === 'pquando' || type === 'ordem') && r.c) return quandoReel(r.c, cap, r.rows, HOOKS[type]); reelFromCards(r.cs || [r.c], cap, 'reel-' + type, null, null, HOOKS[type]); };
 }
 // «Os signos quando…» e «Do mais ao menos…» em vídeo: os cartões viram-se um a um (no ranking, do 12º ao 1º)
-function buildQuandoReel(post, btn, rows) {
+function buildQuandoReel(post, btn, rows, hook) {
   const bgc = reelBg('quando' + todayStr()), oy = 285, cw = 320, ch = 245, n = 12, t0 = 1.2, st = rows ? 1 : .9, dur = t0 + n * st + 2.4;
   const R = rows ? rows.map(r => [r[0], oy + r[1], r[2], r[3], 18]).reverse() : [...Array(12)].map((_, i) => [60 + (i % 3) * cw + 8, oy + 290 + Math.floor(i / 3) * ch, cw - 16, ch - 18, 26]);
-  return recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy);
+  return recordAnim((ctx, t) => { ctx.drawImage(bgc, 0, 0); ctx.drawImage(post, 0, oy); if (t < 1.9) { drawHook(ctx, t, rows ? HOOKS.ordem : hook || HOOKS.quando, oy + 1350 + 40); }
     R.forEach(([x, y, w, h, rad], i) => { const p = Math.max(0, Math.min(1, (t - t0 - i * st) / .35)); if (p >= 1) return;
       ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#1b1030'; rr(ctx, x, y, w, h, rad); ctx.fill(); ctx.fillStyle = '#f2c76e'; ctx.textAlign = 'center'; ctx.font = rows ? '700 44px Manrope' : '700 90px "Cormorant Garamond"'; ctx.fillText(rows ? (n - i) + 'º' : '?', x + w / 2, y + (rows ? h / 2 + 16 : 150)); ctx.restore(); });
     if (t > t0 + n * st + .3) { const e = Math.min(1, (t - t0 - n * st - .3) / .5); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 48px Manrope'; ctx.fillText(rows ? 'Concordas? Comenta 👇' : 'Qual é o teu? Comenta 👇', 540, oy + 1350 + 120); ctx.restore(); }
   }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
 }
-async function quandoReel(post, cap, rows) {
-  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b, rows); } finally { b.remove(); } if (!r) return;
+async function quandoReel(post, cap, rows, hook) {
+  const b = reelBusy(); let r; try { r = await buildQuandoReel(post, b, rows, hook); } finally { b.remove(); } if (!r) return;
   showReel(r, cap, 'reel-' + (rows ? 'do-mais-ao-menos' : 'os-signos-quando'));
 }
 // legenda curta para reels (o Instagram aceita no máximo 2200 caracteres)
@@ -137,10 +137,10 @@ async function botMake(kind, opt = {}) {
   await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
   let imgs = [];
   if (kind === 'topdet' || kind === 'patudosdet') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudosdet'; o = await buildTopDetReel(null); name = kind + '-' + todayStr(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
-  else if (/^lua:/.test(kind)) { const cat = kind.slice(4); ST.type = 'lua'; ST.mode = 'mes'; ST.luaCat = cat; const c = drawLuaCat(cat), bgc = reelBg('lua' + cat); const r = await recordAnim((ctx, t) => cardsFrame(ctx, bgc, [c], t, 7), 8.6, 1080, 1920, null, ''); o = r ? { r, cap: capLuaCat(cat) } : null; imgs = [c]; name = 'lua-' + cat + '-' + todayStr(); fmt = 'lua'; theme = cat; }
+  else if (/^lua:/.test(kind)) { const cat = kind.slice(4); ST.type = 'lua'; ST.mode = 'mes'; ST.luaCat = cat; const c = drawLuaCat(cat), bgc = reelBg('lua' + cat); const r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, [c], t, 7); drawHook(ctx, t, HOOKS.lua); }, 8.6, 1080, 1920, null, ''); o = r ? { r, cap: capLuaCat(cat) } : null; imgs = [c]; name = 'lua-' + cat + '-' + todayStr(); fmt = 'lua'; theme = cat; }
   else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();
-    const r = (type === 'quando' || type === 'pquando' || type === 'ordem') && post.c ? await buildQuandoReel(post.c, null, post.rows) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => cardsFrame(ctx, bgc, cards, t, seg), cards.length * seg + 1.6, 1080, 1920, null, ''); })();
+    const r = (type === 'quando' || type === 'pquando' || type === 'ordem') && post.c ? await buildQuandoReel(post.c, null, post.rows, HOOKS[type]) : await (async () => { const cards = post.cs || [post.c], seg = cards.length === 1 ? 6 : cards.length > 4 ? 2.8 : 3.4, bgc = reelBg(name); return recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cards, t, seg); drawHook(ctx, t, HOOKS[type]); }, cards.length * seg + 1.6, 1080, 1920, null, ''); })();
     o = r ? { r, cap: post.cap } : null; imgs = (post.cs || [post.c]).filter(Boolean).slice(0, 4); }
   if (!o) throw new Error('não consegui gravar o vídeo');
   const buf = new Uint8Array(await o.r.blob.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
