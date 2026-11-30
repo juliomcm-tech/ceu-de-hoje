@@ -76,6 +76,14 @@ async function igStats() {
   const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
   return { posts, stats, avg };
 }
+// publicações da página: o feed e também os reels (que nem sempre aparecem no feed)
+async function fbPosts(limit = 8) {
+  const out = [], seen = new Set();
+  try { const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: String(limit) }, 'GET', PTOKEN); (P.data || []).forEach(p => { out.push(p); seen.add((p.message || '').slice(0, 80) + '|' + p.created_time.slice(0, 13)); }); } catch (e) { console.log('ℹ️ Facebook (feed): ' + safe(e.message).slice(0, 120)); }
+  try { const R = await graph(`/${PAGE_ID}/video_reels`, { fields: 'id,description,created_time,updated_time', limit: String(limit) }, 'GET', PTOKEN);
+    (R.data || []).forEach(r => { const ct = r.created_time || r.updated_time || ''; const k = (r.description || '').slice(0, 80) + '|' + ct.slice(0, 13); if (ct && !seen.has(k)) out.push({ id: r.id, message: r.description || '', created_time: ct }); }); } catch (e) { }
+  return out;
+}
 const lisDate = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date(ts));
 // a pergunta do signo publicada nas últimas 40 horas e os comentários (uma resposta por pessoa, Instagram e Facebook)
 async function perguntaRecente() {
@@ -86,7 +94,7 @@ async function perguntaRecente() {
     for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > since && FMT_OF(x.caption)[0] === 'pergunta')) { found = true; date = date || lisDate(m.timestamp);
       const C = await graph(`/${m.id}/comments`, { fields: 'text,username', limit: '100' }, 'GET'); (C.data || []).forEach(c => add('ig:' + c.username, c.text)); } }
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
-  try { const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '10' }, 'GET', PTOKEN);
+  try { const P = { data: await fbPosts(10) };
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > since && FMT_OF(x.message)[0] === 'pergunta')) { found = true; date = date || lisDate(p.created_time);
       const C = await graph(`/${p.id}/comments`, { fields: 'message,from', limit: '100' }, 'GET', PTOKEN); (C.data || []).forEach(c => { if ((c.from && c.from.id) !== PAGE_ID) add('fb:' + ((c.from && c.from.id) || c.id), c.message); }); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários da pergunta (' + safe(e.message).slice(0, 120) + ')'); }
   return { found, date, answers: [...seen.values()] };
@@ -100,7 +108,7 @@ async function dilemaOntem() {
       const C = await graph(`/${m.id}/comments`, { fields: 'text,username,like_count,replies{username}', limit: '100' }, 'GET');
       (C.data || []).filter(c => c.username !== me.username).forEach(c => items.push({ t: c.text, likes: c.like_count || 0, replies: ((c.replies && c.replies.data) || []).filter(r => r.username !== me.username).length, user: 'ig:' + c.username })); } }
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
-  try { const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '10' }, 'GET', PTOKEN);
+  try { const P = { data: await fbPosts(10) };
     for (const p of (P.data || []).filter(x => ok(x.created_time) && FMT_OF(x.message)[0] === 'dilema')) { found = true; date = date || lisDate(p.created_time);
       const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,like_count,comment_count', limit: '100' }, 'GET', PTOKEN);
       (C.data || []).filter(c => (c.from && c.from.id) !== PAGE_ID).forEach(c => items.push({ t: c.message, likes: c.like_count || 0, replies: c.comment_count || 0, user: 'fb:' + ((c.from && c.from.id) || c.id) })); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários do dilema (' + safe(e.message).slice(0, 120) + ')'); }
@@ -237,11 +245,11 @@ async function respostas() {
     }
   } catch (e) { console.log('ℹ️ Instagram: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão instagram_manage_comments?'); }
   try {
-    const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,created_time,message', limit: '8' }, 'GET', PTOKEN);
+    const P = { data: await fbPosts(8) };
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > old)) {
       const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', limit: '50' }, 'GET', PTOKEN);
       for (const c of C.data || []) {
-        if (n >= MAX) break; if (done.has(c.id)) continue; done.add(c.id); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
+        const fk = 'fb:' + ((c.from && c.from.id) || '') + ':' + (c.message || ''); if (n >= MAX) break; if (done.has(c.id) || done.has(fk)) continue; done.add(c.id); done.add(fk); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
         const txt = await reply(c.message, c.id, { cap: p.message || '', d: lisDate(p.created_time) }); if (!txt) continue;
         console.log(`💬 Facebook: «${safe(c.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
         if (!DRY) await graph(`/${c.id}/comments`, { message: txt }, 'POST', PTOKEN); n++; await pause();
