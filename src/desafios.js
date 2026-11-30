@@ -226,7 +226,7 @@ function dzReply(text, si, cap, d, pickR) {
 }
 // ---------- Dilema do dia (todos os dias ao almoço): filmes, livros, trabalho, relações, «e se…» e épocas do ano ----------
 // [categoria, pergunta, opção A, opção B] — sem opções, a pergunta é aberta. As de época repetem-se todos os anos nas mesmas datas.
-const DIL_CAT = { f: ['🎬', 'Filmes', '#filmes'], l: ['📚', 'Livros', '#livros'], t: ['💼', 'Trabalho', '#trabalho'], r: ['💞', 'Relações', '#amor'], e: ['🤔', 'E se…', '#perguntas'], n: ['🎄', 'Natal', '#natal'], s: ['📅', 'Esta época', '#perguntas'], h: ['🪄', 'Magia', '#harrypotter'], v: ['📺', 'Séries', '#series'], c: ['🍳', 'Cozinha', '#culinaria'], a: ['🫶', 'Amizade', '#amizade'] };
+const DIL_CAT = { f: ['🎬', 'Filmes', '#filmes'], l: ['📚', 'Livros', '#livros'], t: ['💼', 'Trabalho', '#trabalho'], r: ['💞', 'Relações', '#amor'], e: ['🤔', 'E se…', '#perguntas'], n: ['🎄', 'Natal', '#natal'], s: ['📅', 'Esta época', '#perguntas'], h: ['🪄', 'Magia', '#harrypotter'], v: ['📺', 'Séries', '#series'], c: ['🍳', 'Cozinha', '#culinaria'], a: ['🫶', 'Amizade', '#amizade'], p: ['🐾', 'Patudos', '#animais'] };
 const DILEMAS = [
   ['f', 'Se fosses a Rose, no Titanic, partilhavas a porta com o Jack?', 'Claro, cabíamos os dois', 'Ficava com ela e chorava 80 anos'],
   ['f', 'Se fosses a Hermione, ficavas com o Ron ou apaixonavas-te pelo Harry?', 'Ron, sempre', 'Harry, claro'],
@@ -333,6 +333,25 @@ const DILEMAS = [
   ['a', 'Que amigo ligavas às 3 da manhã, sabendo que atendia?'],
   ['a', 'O que fez um amigo por ti que nunca vais esquecer?'],
   ['a', 'Descobres que o teu melhor amigo fala mal de ti. Confrontas?', 'Confronto logo', 'Afasto-me sem dizer nada'],
+  ['p', 'Abres a porta ao carteiro e o gato foge. Estás de pijama. Tu…', 'Corro atrás dele de pijama', 'Chamo com o pacote de biscoitos'],
+  ['p', 'O cão vê um gato e leva-te de arrasto. Largas a trela ou vais pelo chão?', 'Largo a trela', 'Vou de rastos, nunca largo'],
+  ['p', 'O gato deita-se em cima do portátil a meio de uma reunião. Tu…', 'Deixo-o, é o chefe lá de casa', 'Tiro-o com mil desculpas'],
+  ['p', 'O teu cão roubou a sandes de um desconhecido no parque. O que fazes?', 'Pago-lhe outra sandes', 'Finjo que o cão não é meu'],
+  ['p', 'O gato parte a jarra preferida da tua mãe. Contas a verdade?', 'Conto a verdade', 'Foi o vento 😇'],
+  ['p', 'O teu patudo dorme na tua cama?', 'Claro, a cama é dele', 'Nunca, tem a dele'],
+  ['p', 'O cão do vizinho ladra a noite toda. Tu…', 'Falo com o vizinho', 'Ponho tampões e sofro'],
+  ['p', 'O teu par não gosta do teu animal. E agora?', 'O par que se habitue', 'Tento que fiquem amigos'],
+  ['p', 'Visitas lá em casa e o cão cheira toda a gente onde não deve. Tu…', 'Rio-me muito', 'Quero desaparecer'],
+  ['p', 'Qual foi a maior asneira que o teu patudo já fez?'],
+  ['p', 'Se o teu animal falasse por um dia, o que achas que te dizia?'],
+  ['p', 'Gastas mais com o teu patudo do que contigo?', 'Muito mais', 'Ainda não… ainda'],
+  ['a', 'A tua melhor amiga sai de casa com a maquilhagem toda exagerada. Avisas?', 'Aviso logo, com jeito', 'Não digo nada e gozo o dia todo 😂'],
+  ['a', 'A tua amiga estreia um vestido que lhe fica mesmo mal, a caminho de um casamento. Dizes?', 'Digo e ajudo a trocar', 'Já não há tempo: está linda!'],
+  ['a', 'O teu amigo tem espinafres nos dentes num encontro. Avisas por mensagem?', 'Aviso logo', 'Deixo, é para aprender'],
+  ['a', 'A tua amiga canta muito mal e quer ir a um concurso de talentos. Tu…', 'Apoio, vou na primeira fila', 'Digo a verdade antes que seja tarde'],
+  ['e', 'Tocam à campainha e estás de pijama. Abres?', 'Abro assim mesmo', 'Finjo que não está ninguém'],
+  ['e', 'Cais na rua, à frente de toda a gente. Tu…', 'Levanto-me e faço uma vénia', 'Finjo que foi de propósito'],
+  ['e', 'Acenas a alguém que afinal estava a acenar para quem estava atrás de ti. Tu…', 'Finjo que estava a ajeitar o cabelo', 'Aceno na mesma, com confiança'],
   ['l', 'Se fosses a Elizabeth, de Orgulho e Preconceito, aceitavas o primeiro pedido do Mr. Darcy?', 'Nunca, que arrogante', 'Aceitava, via o potencial'],
   ['l', 'Como em O Principezinho, cuidavas da tua rosa mesmo sendo difícil?', 'Sempre', 'Ia ver outras rosas'],
   ['l', 'Seguias o Coelho Branco pela toca abaixo, como a Alice?', 'Seguia', 'Ficava a ler à sombra'],
