@@ -226,7 +226,7 @@ function dzReply(text, si, cap, d, pickR) {
 }
 // ---------- Dilema do dia (todos os dias ao almoço): filmes, livros, trabalho, relações, «e se…» e épocas do ano ----------
 // [categoria, pergunta, opção A, opção B] — sem opções, a pergunta é aberta. As de época repetem-se todos os anos nas mesmas datas.
-const DIL_CAT = { f: ['🎬', 'Filmes', '#filmes'], l: ['📚', 'Livros', '#livros'], t: ['💼', 'Trabalho', '#trabalho'], r: ['💞', 'Relações', '#amor'], e: ['🤔', 'E se…', '#perguntas'], n: ['🎄', 'Natal', '#natal'], s: ['📅', 'Esta época', '#perguntas'], h: ['🪄', 'Magia', '#harrypotter'], v: ['📺', 'Séries', '#series'], c: ['🍳', 'Cozinha', '#culinaria'], a: ['🫶', 'Amizade', '#amizade'], p: ['🐾', 'Patudos', '#animais'] };
+const DIL_CAT = { f: ['🎬', 'Filmes', '#filmes'], l: ['📚', 'Livros', '#livros'], t: ['💼', 'Trabalho', '#trabalho'], r: ['💞', 'Relações', '#amor'], e: ['🤔', 'E se…', '#perguntas'], n: ['🎄', 'Natal', '#natal'], s: ['📅', 'Esta época', '#perguntas'], h: ['🪄', 'Magia', '#harrypotter'], v: ['📺', 'Séries', '#series'], c: ['🍳', 'Cozinha', '#culinaria'], a: ['🫶', 'Amizade', '#amizade'], p: ['🐾', 'Patudos', '#animais'], k: ['👶', 'Filhos', '#familia'] };
 const DILEMAS = [
   ['f', 'Se fosses a Rose, no Titanic, partilhavas a porta com o Jack?', 'Claro, cabíamos os dois', 'Ficava com ela e chorava 80 anos'],
   ['f', 'Se fosses a Hermione, ficavas com o Ron ou apaixonavas-te pelo Harry?', 'Ron, sempre', 'Harry, claro'],
@@ -352,6 +352,22 @@ const DILEMAS = [
   ['e', 'Tocam à campainha e estás de pijama. Abres?', 'Abro assim mesmo', 'Finjo que não está ninguém'],
   ['e', 'Cais na rua, à frente de toda a gente. Tu…', 'Levanto-me e faço uma vénia', 'Finjo que foi de propósito'],
   ['e', 'Acenas a alguém que afinal estava a acenar para quem estava atrás de ti. Tu…', 'Finjo que estava a ajeitar o cabelo', 'Aceno na mesma, com confiança'],
+  ['k', 'O teu filho faz uma birra no meio do supermercado. Tu…', 'Respiro fundo e espero', 'Finjo que não é meu 😅'],
+  ['k', 'O teu filho pergunta «de onde vêm os bebés?» à mesa, com visitas. Tu…', 'Respondo com calma', 'Mudo de assunto: quem quer sobremesa?'],
+  ['k', 'O desenho do teu filho é… muito estranho. Dizes o quê?', '«É lindo!», e vai para o frigorífico', 'Pergunto o que é, a medo'],
+  ['k', 'O teu filho adolescente diz que tu «não percebes nada». Tu…', 'Rio-me: eu também dizia isso', 'Lembro-lhe quem paga a internet'],
+  ['k', 'Encontras o teu filho a comer chocolate às escondidas antes do jantar. Tu…', 'Ralho a sério', 'Peço um bocadinho'],
+  ['k', 'O teu filho quer um animal e promete tratar dele. Acreditas?', 'Acredito, vamos lá', 'Já sei quem vai tratar dele…'],
+  ['k', 'Os filhos (já crescidos) ligam só quando precisam de alguma coisa. Tu…', 'Fico feliz na mesma', 'Também passo a ligar só quando preciso 😄'],
+  ['k', 'O teu filho quer seguir uma profissão de que não gostas. Tu…', 'Apoio, a vida é dele', 'Tento convencê-lo'],
+  ['k', 'O teu filho apresenta-te o namorado (ou a namorada) pela primeira vez. Tu…', 'Simpático e descontraído', 'Interrogatório completo'],
+  ['k', 'Os teus filhos discutem pela décima vez no carro. Tu…', 'Paro o carro', 'Aumento a música'],
+  ['k', 'O teu filho apanha-te a dançar sozinho na cozinha. Tu…', 'Continuo a dançar', 'Finjo que estava a limpar'],
+  ['k', 'Mentias ao teu filho sobre o Pai Natal?', 'Claro, faz parte da magia', 'Prefiro contar a verdade'],
+  ['k', 'Qual foi a frase mais engraçada que um filho (ou sobrinho) te disse?'],
+  ['k', 'O que gostavas que os teus filhos nunca esquecessem de ti?'],
+  ['k', 'O que aprendeste com os teus filhos que nenhum livro te ensinou?'],
+  ['k', 'Deixavas o teu filho de 16 anos ir sozinho a um festival de verão?', 'Deixava, com regras', 'Só se eu for também'],
   ['l', 'Se fosses a Elizabeth, de Orgulho e Preconceito, aceitavas o primeiro pedido do Mr. Darcy?', 'Nunca, que arrogante', 'Aceitava, via o potencial'],
   ['l', 'Como em O Principezinho, cuidavas da tua rosa mesmo sendo difícil?', 'Sempre', 'Ia ver outras rosas'],
   ['l', 'Seguias o Coelho Branco pela toca abaixo, como a Alice?', 'Seguia', 'Ficava a ler à sombra'],
