@@ -31,7 +31,7 @@ async function make() {
     await page.waitForTimeout(2500);
     let job = { kind: KIND === 'tarde' ? 'plano' : KIND === 'manha' ? 'top' : KIND, theme: '' };
     if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
-    else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES())).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
+    else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES()), await page.evaluate(() => { const e = botEventToday(); return e ? { big: !!(e.eclipse || (e.type === 'estacao' && e.p === 'mercury') || (e.type === 'ingresso' && e.p === 'sun' && e.sign % 3 === 0)), title: evInfo(e).title } : null; })).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
     console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
     return await page.evaluate(j => botMake(j.kind, { theme: j.theme }), job);
   } finally { await browser.close(); }
@@ -44,23 +44,27 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🔮 O horóscopo de hoje/.test(c)) return ['topdet', ''];
   if (/^🐾 O horóscopo dos patudos/.test(c)) return ['patudosdet', ''];
   if (/^\S+ [A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{4,} · /.test(c) && /calendariolunar/.test(c)) return ['lua', ''];
-  if (/^✨ O Top dos signos/.test(c)) return ['top', ''];
-  if (/^🐾 O Top dos patudos/.test(c)) return ['patudos', ''];
+  if (/^✨ Top dos signos de hoje|^🐾 Top dos patudos de hoje/.test(c)) return ['topcurto', ''];
+  if (/^✨ O Top dos signos|^✨ Horóscopo de hoje, .*o Top dos signos/.test(c)) return ['top', ''];
+  if (/^🐾 O Top dos patudos|^🐾 Horóscopo dos animais/.test(c)) return ['patudos', ''];
+  if (/: o que muda para cada signo/.test(c.split('\n')[0])) return ['evento', ''];
   let m = c.match(/^🐾 Os patudos de cada signo quando (.+?)…/); if (m) return ['pquando', m[1]];
   m = c.match(/^😂 Os signos quando (.+?)…/); if (m) return ['quando', m[1]];
   m = c.match(/^🏆 Os signos, do mais (.+?) ao menos/); if (m) return ['ordem', m[1]];
+  m = c.match(/^(?:🇵🇹|🎄) Os signos (.+)$/m); if (m && c.indexOf(m[0]) === 0) return ['como', m[1].trim()];
   if (/^🍀 Os 3 signos/.test(c)) return ['sorte', ''];
   if (/^💞 /.test(c)) return ['par', ''];
-  if (/^🃏 Escolhe/.test(c)) return ['escolhe', ''];
+  if (/^🃏 Escolhe|^🃏 Tarot: qual destas/.test(c)) return ['escolhe', ''];
   return ['outro', ''];
 };
-const CANDIDATOS = ['quando', 'ordem', 'pquando', 'patudos', 'sorte', 'par'];
+const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par'];
 async function igStats() {
   const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
   const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now(), stats = {};
   for (const x of posts.filter(x => now - Date.parse(x.timestamp) > 20 * 3600e3).slice(0, 30)) {
     try { const ins = await graph(`/${x.id}/insights`, { metric: 'reach,likes,comments,saved,shares' }, 'GET'); const v = {}; (ins.data || []).forEach(d => v[d.name] = (d.values && d.values[0] ? d.values[0].value : d.total_value && d.total_value.value) || 0);
-      (stats[x.f[0]] = stats[x.f[0]] || []).push(((v.likes || 0) + 2 * (v.comments || 0) + 3 * (v.saved || 0) + 3 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100); } catch (e) { }
+      let wt = 0; try { const w = await graph(`/${x.id}/insights`, { metric: 'ig_reels_avg_watch_time' }, 'GET'); const d = (w.data || [])[0]; wt = ((d && (d.values ? d.values[0].value : d.total_value && d.total_value.value)) || 0) / 1000; } catch (e) { }
+      (stats[x.f[0]] = stats[x.f[0]] || []).push(((v.likes || 0) + (v.comments || 0) + 3 * (v.saved || 0) + 4 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100 + Math.min(wt, 15)); } catch (e) { }
   }
   const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
   return { posts, stats, avg };
@@ -69,16 +73,18 @@ const lisbon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Eu
 // manhã: Top rápido (ranking animado) ou Top detalhado (todos os signos) — o que resultar melhor, alternando de vez em quando
 async function decideMorning() {
   if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
-  const { posts, stats, avg } = await igStats(), M = ['top', 'topdet'];
+  const { posts, stats, avg } = await igStats(), M = ['top', 'topdet', 'topcurto'];
   M.forEach(f => console.log(`🧠 manhã · ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length})`}`));
   const last = (posts.find(x => M.includes(x.f[0])) || { f: [''] }).f[0], fresh = M.filter(f => !stats[f] || stats[f].length < 3);
-  const kind = fresh.length ? fresh.find(f => f !== last) || fresh[0] : Math.random() < 0.25 ? M.find(f => f !== last) : M.reduce((a, b) => (avg(b) > avg(a) ? b : a));
+  const pool = M.filter(f => f !== last), kind = fresh.length ? fresh.find(f => f !== last) || fresh[0] : Math.random() < 0.25 ? pool[Math.floor(Math.random() * pool.length)] : M.reduce((a, b) => (avg(b) > avg(a) ? b : a));
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
-async function decide(themes) {
+async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
   const LUA = ['cabelo', 'unhas', 'pele', 'depilacao', 'fertilidade', 'romance', 'horta']; // 1.ª semana do mês: o calendário lunar para cada tipo de negócio
+  if (ev && ev.big) return { kind: 'evento', theme: '' };   // eclipse, Mercúrio retrógrado/direto, solstício ou equinócio
   if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
+  if (ev) return { kind: 'evento', theme: '' };               // Lua Cheia/Nova, entrada do Sol num signo, outro retrógrado
   if (wd === 0) return { kind: 'ceu', theme: '' };       // domingo: o céu da semana
   if (wd === 3) return { kind: 'escolhe', theme: '' };   // quarta: pergunta interativa…
   if (wd === 4 && dom !== 8) return { kind: 'revela', theme: '' };    // …quinta: a resposta (se ontem houve pergunta)
@@ -92,6 +98,9 @@ async function decide(themes) {
   if (fresh.length) { kind = fresh[Math.floor(Math.random() * fresh.length)]; why = 'a experimentar um formato com poucos dados'; }
   else if (Math.random() < 0.25) { kind = pool[Math.floor(Math.random() * pool.length)]; why = 'exploração (25% das vezes experimenta outro)'; }
   else { kind = pool.reduce((a, b) => (avg(b) > avg(a) ? b : a)); why = 'o que está a resultar melhor'; }
+  const month = process.env.BOT_MONTH ? +process.env.BOT_MONTH : now0.getMonth() + 1, season = Object.keys(themes._season || {}).filter(t => themes._season[t].includes(month));
+  const seasonUsed = new Set(posts.filter(x => x.f[0] === 'como').slice(0, 30).map(x => x.f[1])), seasonFree = season.filter(t => !seasonUsed.has(t)), lastComo = posts.findIndex(x => x.f[0] === 'como');
+  if (seasonFree.length && (lastComo === -1 || lastComo >= 4) && last !== 'como') { const t = seasonFree[Math.floor(Math.random() * seasonFree.length)]; console.log(`🎄 Tema da época: ${t}`); return { kind: 'como', theme: t }; }
   let theme = '';
   if (themes[kind]) { const used = new Set(posts.filter(x => x.f[0] === kind).slice(0, 20).map(x => x.f[1])), free = themes[kind].filter(t => !used.has(t)); const P = free.length ? free : themes[kind]; theme = P[Math.floor(Math.random() * P.length)]; }
   console.log(`🧠 Escolha: ${kind}${theme ? ' · ' + theme : ''} (${why}; ontem: ${last || '—'})`);
@@ -134,7 +143,8 @@ async function publishFacebook(buf, cap, imgs) {
   }
 }
 async function publishInstagram(buf, cap) {
-  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true' });
+  const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
+  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
   await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
   for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
     await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
@@ -146,12 +156,57 @@ async function publishInstagram(buf, cap) {
   return p.id;
 }
 
+// música original (sem direitos de autor): acordes suaves que mudam a cada 4 s; a progressão muda conforme o dia
+function musica() {
+  const PROG = [[[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]], [[293.66, 349.23, 440], [233.08, 293.66, 349.23], [261.63, 329.63, 392], [220, 277.18, 329.63]], [[246.94, 311.13, 369.99], [207.65, 246.94, 311.13], [185, 233.08, 277.18], [220, 277.18, 329.63]]];
+  const P = PROG[new Date().getDate() % PROG.length], idx = k => `eq(mod(floor(t/4),4),${k})`;
+  const freq = n => P.map((c, k) => `${c[n]}*${idx(k)}`).join('+'), env = '(0.55-0.45*cos(2*PI*mod(t,4)/4))';
+  const voice = n => `sin(2*PI*(${freq(n)})*t)`;
+  return `aevalsrc='0.05*${env}*(${voice(0)}+0.8*${voice(1)}+0.6*${voice(2)})+0.018*sin(2*PI*(${freq(0)})/2*t)':s=48000:c=stereo:d=90`;
+}
+// ---------- Respostas a comentários (corre de 3 em 3 horas) ----------
+async function respostas() {
+  if (!PAGE_ID || !TOKEN) { console.log('Sem chaves: nada a fazer.'); return; }
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT' }), page = await ctx.newPage();
+  await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1'); await page.waitForFunction(() => typeof botReplyFor === 'function', null, { timeout: 60000 });
+  const reply = (t, id) => page.evaluate(([t, id]) => botReplyFor(t, id), [t, id]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
+  const pause = () => sleep(DRY ? 0 : 8000 + Math.random() * 17000);
+  try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+  if (IG_ID) try {
+    const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp', limit: '8' }, 'GET');
+    for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > old)) {
+      const C = await graph(`/${m.id}/comments`, { fields: 'id,text,username,timestamp,replies{username}', limit: '50' }, 'GET');
+      for (const c of C.data || []) {
+        if (n >= MAX) break; if (done.has(c.id)) continue; done.add(c.id); if (c.username === me.username || ((c.replies && c.replies.data) || []).some(r => r.username === me.username)) continue;
+        const txt = await reply(c.text, c.id); if (!txt) continue;
+        console.log(`💬 Instagram · @${c.username}: «${safe(c.text).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
+        if (!DRY) await graph(`/${c.id}/replies`, { message: txt }); n++; await pause();
+      }
+    }
+  } catch (e) { console.log('ℹ️ Instagram: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão instagram_manage_comments?'); }
+  try {
+    const P = await graph(`/${PAGE_ID}/feed`, { fields: 'id,created_time', limit: '8' }, 'GET', PTOKEN);
+    for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > old)) {
+      const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', limit: '50' }, 'GET', PTOKEN);
+      for (const c of C.data || []) {
+        if (n >= MAX) break; if (done.has(c.id)) continue; done.add(c.id); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
+        const txt = await reply(c.message, c.id); if (!txt) continue;
+        console.log(`💬 Facebook: «${safe(c.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
+        if (!DRY) await graph(`/${c.id}/comments`, { message: txt }, 'POST', PTOKEN); n++; await pause();
+      }
+    }
+  } catch (e) { console.log('ℹ️ Facebook: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão pages_manage_engagement?'); }
+  await browser.close(); console.log(`✅ Respostas ${DRY ? '(ensaio) ' : ''}feitas: ${n}`);
+}
+if (KIND === 'respostas') { await respostas(); process.exit(0); }
+
 const v = await make();
 await mkdir(out, { recursive: true });
 const raw = path.join(out, `${v.name}-sem-som.${v.ext}`), file = path.join(out, `${v.name}.${v.ext}`);
 await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap); for (const [i, b] of (v.imgs || []).entries()) await writeFile(path.join(out, `${v.name}-cartao-${i + 1}.jpg`), Buffer.from(b, 'base64'));
 try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }
 const buf = await readFile(file); await unlink(raw).catch(() => {});
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);

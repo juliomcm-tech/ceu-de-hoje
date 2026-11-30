@@ -1,5 +1,5 @@
 // ===== App de telemóvel =====
-const APP_VERSION = '30.11.2026 10:30';
+const APP_VERSION = '30.11.2026 12:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -603,7 +603,7 @@ function shareMenu(title, items) {
 }
 function topShareMenu() {
   const rb = $('#shareBtn');
-  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)], ['📜', 'Criar reel detalhado', 'Todos os signos, página a página (≈ 20 s)', () => makeDetReel(rb)]]);
+  if (ST.type === 'top') return shareMenu('Partilhar o Top', [['🖼️', 'Partilhar cartões', 'As imagens do Top, prontas para publicar', () => shareCurrent()], ['🎬', 'Criar reel do Top', 'Ranking animado e os 3 primeiros signos (≈ 25 s)', () => makeReel(rb)], ['⚡', 'Criar reel curto', 'Contagem do 12.º ao 1.º, para ver até ao fim (≈ 10 s)', async () => { const b = reelBusy(); let o; try { o = await buildTopShortReel(b); } finally { b.remove(); } if (o) showReel(o.r, o.cap, 'reel-top-curto-' + ST.date); }], ['📜', 'Criar reel detalhado', 'Todos os signos, página a página (≈ 20 s)', () => makeDetReel(rb)]]);
   if (ST.type === 'anos' && ST.bd) return shareMenu('Partilhar parabéns', [['🖼️', 'Partilhar cartão', 'A imagem dos parabéns', () => shareCurrent()], ['🎬', 'Criar reel', 'O cartão animado, em vídeo', () => reelFromCards([bdDraw(ST.bd, 'feed')], bdCap(ST.bd), 'reel-parabens', rb)]]);
   let post = null; try { post = buildPost(ST.type); } catch (e) { }
   if (!post || !post.cs || !post.cs.length) return shareCurrent();
@@ -708,7 +708,7 @@ async function init() {
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go != null) routeQS(String(e.data.go), true); }); } catch (e) { } // toque num aviso com a app aberta
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
-  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !showTodayDlg(false)) maybeTour(); }, 600);
+  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !showTodayDlg(false)) maybeTour(); }, 600);
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {

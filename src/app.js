@@ -296,7 +296,7 @@ function drawLong() {
   titleBlock(ctx, W, false, topTitle(), periodLabel(), skyShort(), 70);
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffe3a3'; ctx.font = '600 24px Manrope'; wrap(ctx, dayAlert(), W / 2, 288, W - 140, 28, 2, 'center');
   let y = head + 20; for (let i = 0; i < 12; i++) { drawBlock(ctx, ST.rank[i], i, 48, y, W - 96, false); y += BLOCK_H(false); }
-  footer(ctx, W, H, false, 'Comenta o teu signo 👇  ·  Segue ' + brand());
+  footer(ctx, W, H, false, 'Em que lugar ficou o teu signo?  ·  Segue ' + brand());
   return c;
 }
 function capTop() {
@@ -307,7 +307,7 @@ function capTop() {
   else { const hi = (ST.rank[0].highlights || []).filter(h => /Lua|Eclipse|retrógrad|frente|Júpiter entra|Saturno entra/.test(h)).map(h => h.replace(/:.*$/, '')); if (hi.length) L.push('📅 ' + hi.join(' · ')); }
   L.push(`📣 ${dayAlert()}`, '👇 Desliza até ao teu signo: aviso, amor, trabalho, dinheiro, energia, sorte e cor.', '');
   ST.rank.forEach((rd, i) => L.push(`${MEDAL[i] || (i + 1) + 'º'} ${rd.sign.g} ${rd.sign.n} ${starStr(toStars(rd.overall))} — ${rd.headline}`));
-  L.push('', '💬 Em que lugar ficou o teu signo? Comenta 👇 e marca alguém!', `👉 Segue ${brand()} para não perderes nenhum dia.`, '', '━━━━━━━━  TUDO SOBRE O TEU SIGNO  ━━━━━━━━');
+  L.push('', '💬 Em que lugar ficou o teu signo hoje? Bateu certo?', `👉 Segue ${brand()} para não perderes nenhum dia.`, '', '━━━━━━━━  TUDO SOBRE O TEU SIGNO  ━━━━━━━━');
   ST.rank.forEach((rd, i) => {
     L.push('', `${rd.sign.g} ${rd.sign.n.toUpperCase()} · ${i + 1}º lugar`, `${{ bom: '✅', misto: '⚖️', cuidado: '⚠️' }[verdict(rd).k]} ${verdict(rd).txt}`);
     { const L4 = AREA_LBL(rd); L.push(`${rd.pet ? '🥰' : '❤️'} ${L4.amor} ${starStr(rd.stars.amor)} ${rd.love}`, `${rd.pet ? '🎾' : '💼'} ${L4.trabalho} ${starStr(rd.stars.trabalho)} ${rd.work}`, `${rd.pet ? '🍖' : '💰'} ${L4.dinheiro} ${starStr(rd.stars.dinheiro)} ${rd.money}`, `${rd.pet ? '🐾' : '⚡'} ${L4.energia} ${starStr(rd.stars.energia)} ${rd.energy}`); }
@@ -453,15 +453,36 @@ function drawLuaCat(cat) { // o calendário da categoria escolhida (cabelo, unha
   // porquê + rodapé com a marca de quem partilha e sempre o Céu de Hoje
   let fy = top + rows * ch + 44; ctx.textAlign = 'center'; ctx.fillStyle = '#c9c9ee'; ctx.font = 'italic 500 26px "Cormorant Garamond"'; ctx.fillText(LUA_WHY[cat] || '', W / 2, fy);
   const own = ST.brand && !/^c[ée]u de hoje$/i.test(ST.brand.trim());
-  if (own) { ctx.fillStyle = '#fff'; ctx.font = '800 34px Manrope'; ctx.fillText('📅 Marca já: ' + ST.brand.trim(), W / 2, H - (S ? 250 : 92)); }
-  ctx.fillStyle = '#f2c76e'; ctx.font = '700 24px Cinzel'; ctx.fillText(own ? 'Calendário do Céu de Hoje · ceudehoje.com' : 'CÉU DE HOJE · calendário lunar grátis em ceudehoje.com', W / 2, H - (S ? 200 : 46));
+  const sub = (store.get('ceu_brandsub') || '').trim();
+  const yM = Math.max(fy + 56, H - (S ? 250 : 92) - (sub ? 44 : 0)), yS = yM + 42, yF = own ? Math.min(H - 14, Math.max(H - (S ? 200 : 46), (sub ? yS : yM) + 40)) : H - (S ? 200 : 46);
+  if (own) { ctx.fillStyle = '#fff'; ctx.font = '800 34px Manrope'; ctx.fillText('📅 Marca já: ' + ST.brand.trim(), W / 2, yM); if (sub) { ctx.fillStyle = '#ffe9a8'; ctx.font = '700 30px Manrope'; ctx.fillText(sub, W / 2, yS); } }
+  ctx.fillStyle = '#f2c76e'; ctx.font = '700 24px Cinzel'; ctx.fillText(own ? 'Calendário do Céu de Hoje · ceudehoje.com' : 'CÉU DE HOJE · calendário lunar grátis em ceudehoje.com', W / 2, yF);
   ctx.textAlign = 'left'; return c;
 }
 function capLuaCat(cat) {
   const [a, b] = periodRange(ST.date, 'mes'), days = daysIn(a, b), C = LUA_CATS.find(x => x[0] === cat) || LUA_CATS[0], G = days.map(d => luaGuide(d)[cat]);
   const best = days.filter((d, i) => G[i] >= 3).map(d => +d.slice(8)), good = days.filter((d, i) => G[i] === 2).map(d => +d.slice(8)), own = ST.brand && !/^c[ée]u de hoje$/i.test(ST.brand.trim());
   return [`${C[1]} ${C[2].replace(' (tradição)', '').toUpperCase()} · ${periodLabel('mes').toUpperCase()}`, '', `🌙 Os melhores dias pela Lua:`, `⭐ Ótimos: ${best.join(', ') || '—'}`, `👍 Bons: ${good.join(', ') || '—'}`, '', LUA_WHY[cat] || '', cat === 'fertilidade' ? 'ℹ️ Tradição lunar, por curiosidade: não substitui o médico.' : '', '',
-    own ? `📅 Marca já o teu dia com ${ST.brand.trim()}!` : '📌 Guarda para marcares no dia certo!', `🌙 Calendário lunar grátis: ${APP_URL}`, '', `#calendariolunar #lua #${cat}`].join('\n');
+    own ? `📅 Marca já o teu dia com ${ST.brand.trim()}!${(store.get('ceu_brandsub') || '').trim() ? ' ' + store.get('ceu_brandsub').trim() : ''}` : '📌 Guarda para marcares no dia certo!', `🌙 Calendário lunar grátis: ${APP_URL}`, own ? '' : `✂️ És profissional? Faz este calendário com o nome do teu salão: ceudehoje.com/#salao`, '', `#calendariolunar #lua #${cat}`].join('\n');
+}
+// calendário para salões: o profissional põe o nome e o contacto e partilha com as clientes
+function openSalao() {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+  const cats = LUA_CATS.filter(c => ['cabelo', 'unhas', 'pele', 'depilacao'].includes(c[0])), cur = ST.luaCat && cats.some(c => c[0] === ST.luaCat) ? ST.luaCat : 'cabelo';
+  $('#infoTitle').textContent = '✂️ Calendário lunar para o teu salão';
+  $('#infoBody').innerHTML = `<p class="note">Põe o nome e o contacto do teu salão: o calendário do mês sai com eles, pronto a partilhar com as tuas clientes.</p>
+    <label>Nome do salão<input id="slNm" maxlength="40" value="${esc(ST.brand && !/^c[ée]u de hoje$/i.test(ST.brand) ? ST.brand : '')}" placeholder="Ex.: Salão Bela Flor"></label>
+    <label>Contacto (opcional)<input id="slSub" maxlength="40" value="${esc(store.get('ceu_brandsub') || '')}" placeholder="Ex.: 912 345 678 · @belaflor"></label>
+    <label>Calendário<select id="slCat">${cats.map(c => `<option value="${c[0]}"${c[0] === cur ? ' selected' : ''}>${c[1]} ${c[2]}</option>`).join('')}</select></label>
+    <img id="slPrev" alt="" style="width:100%;border-radius:14px;margin:10px 0">
+    <div class="drow"><button class="btn main" id="slGo">📤 Partilhar</button><button class="btn" id="slSt">📱 Story</button></div>
+    <p class="note">ℹ️ Segue a tradição lunar. O nome fica guardado neste telemóvel.</p>`;
+  const save = () => { ST.brand = $('#slNm').value.trim(); store.set('ceu_brand', ST.brand); store.set('ceu_brandsub', $('#slSub').value.trim()); ST.luaCat = $('#slCat').value; };
+  const prev = () => { save(); const k = ST.mode, d = ST.date; ST.mode = 'mes'; try { $('#slPrev').src = drawLuaCat(ST.luaCat).toDataURL('image/jpeg', .8); } finally { ST.mode = k; } };
+  ['slNm', 'slSub'].forEach(id => $('#' + id).oninput = () => { clearTimeout(openSalao.t); openSalao.t = setTimeout(prev, 350); }); $('#slCat').onchange = prev;
+  const go = story => { save(); const k = ST.mode; ST.mode = 'mes'; let c, cap; try { c = drawLuaCat(ST.luaCat); cap = capLuaCat(ST.luaCat); } finally { ST.mode = k; } shareCanvases([{ name: 'calendario-' + ST.luaCat, c: story ? storyOf(c, 'salao') : c }], cap); };
+  $('#slGo').onclick = () => go(false); $('#slSt').onclick = () => go(true);
+  if (!$('#infoDlg').open) $('#infoDlg').showModal(); prev();
 }
 function capLuaDay() {
   const D = lunarDay(ST.date);
@@ -670,7 +691,7 @@ function reelFrame(ctx, base, t) {
 async function buildTopReel(btn) {
   computeTop();
   const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
-  bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', ['#7a5cff', '#2a1d6a']); wheel(bctx, 540, 300, 360, .08);
+  bg(bctx, 1080, 1920, ST.date + ST.mode + 'reel', dayPal()); wheel(bctx, 540, 300, 360, .08);
   const keep = ST.fmt; ST.fmt = 'feed'; const cards = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = keep;
   const T0 = 13.6, seg = 3.2, dur = T0 + cards.length * seg + 1.6, bg2 = reelBg(ST.date + 'cards');
   const r = await recordAnim((ctx, t) => { if (t < T0) { reelFrame(ctx, base, t); return drawHook(ctx, t, ST.pets ? 'Em que lugar ficou\no signo do teu patudo? 🐾' : HOOKS.top); } cardsFrame(ctx, bg2, cards, t - T0, seg, ['🥇 1º lugar', '🥈 2º lugar', '🥉 3º lugar']); }, dur, 1080, 1920, btn, '🎬 A criar o reel…');
@@ -683,12 +704,20 @@ async function buildTopDetReel(btn) {
   const seg = 3.6, bgc = reelBg(ST.date + 'det'), r = await recordAnim((ctx, t) => { cardsFrame(ctx, bgc, cs, t, seg); drawHook(ctx, t, ST.pets ? 'Procura o signo\ndo teu patudo 🐾' : HOOKS.topdet); }, cs.length * seg + 1.6, 1080, 1920, btn, '🎬 A criar o reel…');
   return r ? { r, cap: topDetCap() } : null;
 }
-function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀 e comenta o signo dele 👇\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 e comenta como está a ser o teu dia 👇\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+function topDetCap() { computeTop(); const R = ST.rank; return ST.pets ? `🐾 O horóscopo dos patudos de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nVê o dia do teu patudo até ao fim 👀\nGrátis em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo` : `🔮 O horóscopo de hoje, signo a signo (${periodLabel()})\n\n🥇 ${R[0].sign.n} · 🥈 ${R[1].sign.n} · 🥉 ${R[2].sign.n}\n\nProcura o teu signo no vídeo 👀 Bateu certo contigo?\nA tua leitura completa, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
 async function makeDetReel(btn) {
   const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let o; try { o = await buildTopDetReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
   showReel(o.r, o.cap, 'reel-top-detalhado-' + ST.date);
 }
+// Top curto (~10 s): contagem decrescente do 12.º ao 1.º, mais rápida, feita para ver até ao fim e repetir
+async function buildTopShortReel(btn) {
+  computeTop(); const base = document.createElement('canvas'); base.width = 1080; base.height = 1920; const bctx = base.getContext('2d');
+  bg(bctx, 1080, 1920, ST.date + 'curto', dayPal()); wheel(bctx, 540, 300, 360, .08);
+  const k = .68, r = await recordAnim((ctx, t) => { reelFrame(ctx, base, t / k); drawHook(ctx, t, ST.pets ? 'Qual é o patudo\nmais sortudo hoje? 🐾' : 'Quem fica em 1.º\nhoje? 👀'); }, 13.6 * k + .9, 1080, 1920, btn, '🎬 A criar o reel…');
+  return r ? { r, cap: topShortCap() } : null;
+}
+function topShortCap() { computeTop(); const R = ST.rank; return (ST.pets ? `🐾 Top dos patudos de hoje, ${periodLabel()}: ${R[0].sign.n} em 1.º` : `✨ Top dos signos de hoje, ${periodLabel()}: ${R[0].sign.n} em 1.º lugar`) + `\n\nEm que lugar ficou o teu? ${ST.pets ? 'O dia do teu patudo' : 'A tua leitura completa'}, grátis, em ceudehoje.com 🌙\n\n${ST.pets ? '#caes #gatos #signos' : '#horoscopo #signos #astrologia'} #horoscopododia #zodiaco`; }
 async function makeReel(btn) {
   const own = !(btn instanceof HTMLElement) || btn.id === 'shareBtn'; if (own) btn = reelBusy();
   let o; try { o = await buildTopReel(btn); } finally { if (own) btn.remove(); } if (!o) return;
@@ -701,9 +730,12 @@ function drawHook(ctx, t, text, yy = 250) {
   ctx.fillStyle = 'rgba(20,10,40,.86)'; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.fill(); ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 4; rr(ctx, (W - w) / 2, y, w, h, 40); ctx.stroke();
   ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 30 + lh * (i + .75))); ctx.restore();
 }
-const HOOKS = { top: 'Em que lugar ficou\no teu signo hoje? 👀', topdet: 'Procura o teu signo 👀', sorte: 'És um dos sortudos\nde hoje? 🍀', par: 'Com quem combinas hoje? 💞', ceu: 'O que o céu te traz\nesta semana ✨', escolhe: 'Escolhe 1, 2 ou 3 👇', revela: 'O que escolheste ontem? 👀', quando: 'Qual é o teu? 😂', ordem: 'Em que lugar está\no teu signo? 👀', pquando: 'O teu patudo é assim? 🐾', lua: 'Guarda os melhores dias 📌' };
+const HOOKS = { top: 'Em que lugar ficou\no teu signo hoje? 👀', topdet: 'Procura o teu signo 👀', sorte: 'És um dos sortudos\nde hoje? 🍀', par: 'Com quem combinas hoje? 💞', ceu: 'O que o céu te traz\nesta semana ✨', escolhe: 'Escolhe 1, 2 ou 3 👇', revela: 'O que escolheste ontem? 👀', quando: 'Qual é o teu? 😂', ordem: 'Em que lugar está\no teu signo? 👀', pquando: 'O teu patudo é assim? 🐾', lua: 'Guarda os melhores dias 📌', evento: 'O que muda para\no teu signo? 👀', como: 'Qual destes és tu? 😂' };
 function reelBusy() { const b = document.createElement('button'); b.className = 'reelbusy'; b.textContent = '🎬 A preparar…'; const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(b); return b; }
-function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, ['#7a5cff', '#2a1d6a']); wheel(x, 540, 960, 620, .05); return c; }
+// cores do dia: o fundo dos reels muda de dia para dia (o Instagram desvaloriza vídeos quase iguais)
+const DAY_PALS = [['#7a5cff', '#2a1d6a'], ['#c2457a', '#2a0a20'], ['#2f8f9a', '#0a2430'], ['#d08a2a', '#2a1606'], ['#5c7aff', '#0e1a4a'], ['#9a4fd0', '#1e0a30'], ['#3f9a6a', '#0a2a1c'], ['#d05a5a', '#2a0c0c']];
+function dayPal(d = ST.date) { const n = Math.round(noonJd(d)); return DAY_PALS[((n % DAY_PALS.length) + DAY_PALS.length) % DAY_PALS.length]; }
+function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, dayPal()); wheel(x, 540, 960, 620, .05); return c; }
 // mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
 function cardsFrame(ctx, base, cards, t, seg, labels) {
   const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];

@@ -437,7 +437,7 @@ function soulLinksView() {
     row.querySelector('[data-yes]').onclick = () => { store.set('ceu_soul_links', JSON.stringify(soulLinks().filter(z => z.serial !== x.serial))); toast(`${x.first} saiu do teu céu. Há sempre novas estrelas ✦`); soulLinksView(); };
   });
 }
-window.addEventListener('hashchange', () => { const h = location.hash; if (/^#alma=/.test(h)) checkSoulLink(); else if (/#add=/.test(h)) checkAddLink(); else if (/#casal=/.test(h)) checkCoupleLink(); }); // link aberto com a app já aberta (ex.: medalha de um patudo perdido)
+window.addEventListener('hashchange', () => { const h = location.hash; if (/^#alma=/.test(h)) checkSoulLink(); else if (/#add=/.test(h)) checkAddLink(); else if (/#casal=/.test(h)) checkCoupleLink(); else if (/^#salao/.test(h)) openSalao(); }); // link aberto com a app já aberta (ex.: medalha de um patudo perdido)
 function checkSoulLink() { const m = location.hash.match(/^#alma=(.+)$/); if (!m) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } const sos = soulSosOf(m[1]); let code = m[1].split('&')[0]; try { code = decodeURIComponent(code); } catch (e) { } const o = soulParse(code); if (o) setTimeout(() => soulMatch(o, { sos, fromLink: !isStandalone() }), 300); return true; }
 function soulBoxHtml() {
   const o = soulMe();
