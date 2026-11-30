@@ -30,6 +30,7 @@ async function make() {
     await page.waitForFunction(() => typeof botMake === 'function', null, { timeout: 60000 });
     await page.waitForTimeout(2500);
     let job = { kind: KIND === 'tarde' ? 'plano' : KIND === 'manha' ? 'top' : KIND, theme: '' };
+    if (KIND === 'dilema') await dilemaRelatorio(page).catch(e => console.log('ℹ️ Sem relatório dos dilemas (' + safe(e.message).slice(0, 100) + ')'));
     if (KIND === 'dilema') { const q = await dilemaOntem().catch(e => { console.log('ℹ️ Não consegui ler o dilema de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; }); if (q && q.found) { console.log(`🎬 Comentários ao dilema de ontem: ${q.items.length}`); job = { kind: 'dilema', theme: '', comments: q.items, prev: q.date }; } }
     if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
     else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES()), await page.evaluate(() => { const e = botEventToday(); return e ? { big: !!(e.eclipse || (e.type === 'estacao' && e.p === 'mercury') || (e.type === 'ingresso' && e.p === 'sun' && e.sign % 3 === 0)), title: evInfo(e).title } : null; })).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
@@ -98,6 +99,22 @@ async function perguntaRecente() {
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > since && FMT_OF(x.message)[0] === 'pergunta')) { found = true; date = date || lisDate(p.created_time);
       const C = await graph(`/${p.id}/comments`, { fields: 'message,from', limit: '100' }, 'GET', PTOKEN); (C.data || []).forEach(c => { if ((c.from && c.from.id) !== PAGE_ID) add('fb:' + ((c.from && c.from.id) || c.id), c.message); }); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários da pergunta (' + safe(e.message).slice(0, 120) + ')'); }
   return { found, date, answers: [...seen.values()] };
+}
+// sondagem automática: que dilemas e que temas tiveram mais interação (Instagram: gostos, comentários, guardados, partilhas, por pessoa alcançada)
+async function dilemaRelatorio(page) {
+  if (!IG_ID || !TOKEN) return;
+  const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '50' }, 'GET'), rows = [];
+  for (const x of (L.data || []).filter(x => FMT_OF(x.caption)[0] === 'dilema' && Date.now() - Date.parse(x.timestamp) > 20 * 3600e3).slice(0, 30)) {
+    try { const ins = await graph(`/${x.id}/insights`, { metric: 'reach,likes,comments,saved,shares' }, 'GET'), v = {}; (ins.data || []).forEach(d => v[d.name] = (d.values && d.values[0] ? d.values[0].value : d.total_value && d.total_value.value) || 0);
+      const q = (x.caption || '').split('\n')[0].replace(/^🎬 Dilema do dia: /, ''); rows.push({ q, c: v.comments || 0, sc: ((v.likes || 0) + 2 * (v.comments || 0) + 3 * (v.saved || 0) + 4 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100 }); } catch (e) { }
+  }
+  if (!rows.length) { console.log('📊 Dilemas: ainda sem dados.'); return; }
+  const cats = await page.evaluate(qs => qs.map(q => { const x = DILEMAS.find(d => d[1] === q) || (DIL_SEASON.find(d => d[3] === q) || []).slice(2); return x && x[0] ? DIL_CAT[x[0]][1] : '?'; }), rows.map(r => r.q));
+  rows.forEach((r, i) => r.cat = cats[i]); rows.sort((a, b) => b.sc - a.sc);
+  console.log(`📊 Dilemas com mais interação (últimos ${rows.length}):`); rows.slice(0, 5).forEach((r, i) => console.log(`   ${i + 1}. ${r.sc.toFixed(1)} pts · ${r.c} coment. · [${r.cat}] ${r.q.slice(0, 70)}`));
+  if (rows.length > 5) { console.log('   …os que resultaram menos:'); rows.slice(-3).forEach(r => console.log(`   · ${r.sc.toFixed(1)} pts · [${r.cat}] ${r.q.slice(0, 70)}`)); }
+  const by = {}; rows.forEach(r => (by[r.cat] = by[r.cat] || []).push(r.sc));
+  console.log('📊 Por tema: ' + Object.entries(by).map(([k, a]) => [k, a.reduce((x, y) => x + y, 0) / a.length, a.length]).sort((a, b) => b[1] - a[1]).map(([k, m, n]) => `${k} ${m.toFixed(1)} (${n})`).join(' · '));
 }
 // o dilema publicado entre 12 e 36 horas atrás e os comentários com gostos e respostas (para o top 3)
 async function dilemaOntem() {
