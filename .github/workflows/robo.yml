@@ -1,11 +1,7 @@
 name: Robô de publicações
 
 on:
-  schedule:
-    - cron: '17 8 * * *'   # 8h17 em Portugal (inverno) — Top do dia
-    - cron: '37 12 * * *'  # 12h37 em Portugal (inverno) — dilema do dia (+ story com o top 3 de ontem)
-    - cron: '43 18 * * *'  # 18h43 em Portugal (inverno) — publicação do plano da semana
-    - cron: '29 10-22/3 * * *'  # de 3 em 3 horas — responder a comentários
+  # os horários estão no relógio do Cloudflare (Worker «relogio-robo»): o agendamento do GitHub atrasava horas
   workflow_dispatch:
     inputs:
       tipo:
