@@ -62,13 +62,14 @@ function openAdvent(day) {
   const lit = i => !!open[ADV_DAY[i]];
   const lines = ADV_EDGES.map(([a, b]) => `<line x1="${ADV_POS[a][0]}" y1="${ADV_POS[a][1]}" x2="${ADV_POS[b][0]}" y2="${ADV_POS[b][1]}" class="${lit(a) && lit(b) ? 'on' : ''}"/>`).join('');
   const stars = ADV_POS.map(([x, y], i) => { const d = ADV_DAY[i], st = done[d] ? 'done' : open[d] ? 'open' : d <= max ? (d === advToday() ? 'today' : 'past') : 'lock', R = i === 0 ? 17 : 13;
-    return `<g class="advs ${st}" data-d="${d}" transform="translate(${x} ${y})"><circle r="${R + 9}" class="halo"/><path d="${advStarPath(R)}" class="pt"/><text y="${R + 17}" class="n">${d}</text></g>`; }).join('');
+    return `<g class="advs ${st}" data-d="${d}" transform="translate(${x} ${y})"><circle r="${R + 9}" class="halo"/><path d="${advStarPath(R)}" class="pt"/>${advCaps(R, i)}<text y="${R + 17}" class="n">${d}</text></g>`; }).join('');
   dlg.innerHTML = `<button class="tx" id="advX" aria-label="Fechar">✕</button><div class="advhd"><small>CÉU DE HOJE</small><h2>🎄 Céu do Advento</h2><p>${advToday() && advToday() <= 24 ? 'Toca na estrela de hoje: cada uma traz um gesto para deixar o dia de alguém mais bonito.' : advToday() > 24 || !advToday() ? 'A tua árvore de estrelas deste Natal.' : ''}</p></div>
     <svg class="advsvg" viewBox="0 0 360 470" role="img" aria-label="Árvore de estrelas"><g class="ln">${lines}</g>${stars}</svg>
-    <div class="advbar">⭐ ${nOpen} de 24 estrelas abertas · 💛 ${nDone} gestos feitos</div><div id="advCard"></div>`;
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $('#advX').onclick = () => dlg.close();
+    <div class="advbar">⭐ ${nOpen} de 24 estrelas abertas · 💛 ${nDone} ${nDone === 1 ? 'gesto feito' : 'gestos feitos'}${nOpen ? '<br><button class="btn" id="advReel">🎬 Partilhar a minha árvore (reel)</button>' : ''}</div><div id="advCard"></div><canvas class="advsnow" aria-hidden="true"></canvas>`;
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $('#advX').onclick = () => dlg.close(); advSnow(dlg);
+  if ($('#advReel')) $('#advReel').onclick = advReel;
   dlg.querySelectorAll('.advs').forEach(g => g.onclick = () => { const d = +g.dataset.d; if (d > max) { toast(`🎁 Esta estrela abre no dia ${d} de dezembro.`); return; } advOpenDay(d, g); });
-  if (day) advCard(day); else if (nOpen && advToday() > 24) advFinal();
+  if (day) { advCard(day); if (day === 24 || advToday() > 24) advFinal(true); } else if (nOpen && (advToday() > 24 || !advToday())) advFinal();
 }
 function advStarPath(R) { let p = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? R * .45 : R, a = -Math.PI / 2 + k * Math.PI / 5; p += (k ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); } return p + 'Z'; }
 function advOpenDay(d, g) {
@@ -83,4 +84,39 @@ function advCard(d) {
   $('#advSh').onclick = () => { const txt = `🎄 O meu gesto de Natal de hoje (estrela ${d}): ${g}\nAlinhas? Abre o teu Céu do Advento em ${APP_URL} ✨`; (async () => { try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copyAny(txt); })(); };
   setTimeout(() => { const c = $('#advCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
 }
-function advFinal() { const s = advSt(), n = Object.keys(s.done || {}).length; $('#advCard').innerHTML = `<div class="advcard"><small>🎄 Feliz Natal!</small><h3>${n ? `Fizeste ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal este ano.` : 'A tua árvore de estrelas deste ano.'}</h3><p class="advt">Cada estrela acesa foi um bocadinho de luz no dia de alguém. Obrigado ✨</p></div>`; }
+function advFinal(add) { const s = advSt(), o = Object.keys(s.open || {}).length, n = Object.keys(s.done || {}).length;
+  const h = `<div class="advcard"><small>🎄 Feliz Natal!</small><h3>Em dezembro abriste ${o} de 24 estrelas${n ? ` e fizeste ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal` : ''}.</h3><p class="advt">Cada estrela acesa foi um bocadinho de luz no dia de alguém. Obrigado ✨</p><div class="drow"><button class="btn main" id="advReel2">🎬 Partilhar a minha árvore (reel)</button></div></div>`;
+  const c = $('#advCard'); if (add) c.insertAdjacentHTML('beforeend', h); else c.innerHTML = h; $('#advReel2').onclick = advReel; }
+// neve nas pontas das estrelas: vai crescendo ao longo de dezembro
+function advCaps(R, i) { const t = advToday() || 24, k = .45 + .55 * Math.min(t, 24) / 24, dl = (i * 37 % 23) / 10, f = (x, y, rx, ry) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rx * k).toFixed(1)}" ry="${(ry * k).toFixed(1)}" class="cap" style="animation-delay:${dl}s"/>`;
+  return f(0, -R + 1.2, R * .32, R * .17) + f(-R * .9, -R * .28, R * .22, R * .12) + f(R * .9, -R * .28, R * .22, R * .12); }
+// neve a cair devagar atrás das estrelas (leve: ~70 flocos, pára quando a janela fecha)
+function advSnow(dlg) {
+  const cv = dlg.querySelector('.advsnow'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const x = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  let W = 0, H = 0; const fit = () => { W = dlg.clientWidth; H = Math.max(dlg.scrollHeight, dlg.clientHeight); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit();
+  const F = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .7 + Math.random() * 1.9, v: .18 + Math.random() * .45, a: Math.random() * 6.28, s: .3 + Math.random() * .7 }));
+  const flake = (f) => { if (f.r < 1.8) { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); return; } x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.beginPath(); for (let k = 0; k < 6; k++) { x.moveTo(0, 0); x.lineTo(0, -f.r * 1.7); x.rotate(Math.PI / 3); } x.stroke(); x.restore(); };
+  cancelAnimationFrame(dlg._snow); const tick = () => { if (!dlg.open || !dlg.contains(cv)) return; if (cv.height !== Math.round(Math.max(dlg.scrollHeight, dlg.clientHeight) * dpr)) fit();
+    x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.85)'; x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = .8;
+    F.forEach(f => { f.y += f.v; f.a += .01; f.x += Math.sin(f.a) * f.s * .3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } flake(f); }); dlg._snow = requestAnimationFrame(tick); }; tick();
+}
+// reel da árvore: as estrelas abertas acendem-se pela ordem dos dias, com neve, e o resumo no fim
+async function advReel() {
+  const s = advSt(), open = s.open || {}, done = s.done || {}, days = Object.keys(open).map(Number).sort((a, b) => a - b), o = days.length, n = Object.keys(done).length; if (!o) return;
+  const b = reelBusy(); try { await fontsReady(); const W = 1080, H = 1920, sc = 2.55, ox = 540 - 180 * sc, oy = 470, idx = d => ADV_DAY.indexOf(d), P = i => [ox + ADV_POS[i][0] * sc, oy + ADV_POS[i][1] * sc];
+    const flakes = Array.from({ length: 140 }, (_, k) => ({ x: (k * 977) % W, y: (k * 613) % H, r: 1.5 + (k % 5), v: 1.2 + (k % 7) * .35, a: k }));
+    const T1 = 1.2, step = Math.min(.42, 5.2 / o), Tend = T1 + o * step;
+    const draw = (x, t) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d2a5a'); g.addColorStop(1, '#070b1c'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,.8)'; flakes.forEach(f => { const yy = (f.y + t * 60 * f.v) % (H + 20), xx = f.x + Math.sin(f.a + t * 1.3) * 18; x.beginPath(); x.arc(xx, yy, f.r * .9, 0, 6.283); x.fill(); });
+      x.textAlign = 'center'; x.fillStyle = '#f2c76e'; x.font = '700 40px Cinzel'; x.fillText('CÉU DE HOJE', 540, 210); x.fillStyle = '#fff'; x.font = '700 92px "Cormorant Garamond"'; x.fillText('O meu Céu do Advento', 540, 320);
+      const litAt = d => T1 + days.indexOf(d) * step, isLit = d => open[d] && t >= litAt(d);
+      x.lineWidth = 4; ADV_EDGES.forEach(([a, c]) => { const A = P(a), C = P(c), on = isLit(ADV_DAY[a]) && isLit(ADV_DAY[c]); x.strokeStyle = on ? 'rgba(242,199,110,.9)' : 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(C[0], C[1]); x.stroke(); });
+      ADV_POS.forEach((_, i) => { const d = ADV_DAY[i], [px, py] = P(i), R = (i === 0 ? 17 : 13) * sc, lit = isLit(d), pop = lit ? Math.min(1, (t - litAt(d)) / .35) : 0;
+        if (lit) { const gl = x.createRadialGradient(px, py, 0, px, py, R * 2.2); gl.addColorStop(0, done[d] ? 'rgba(255,224,138,.55)' : 'rgba(242,199,110,.35)'); gl.addColorStop(1, 'rgba(242,199,110,0)'); x.fillStyle = gl; x.beginPath(); x.arc(px, py, R * 2.2, 0, 6.283); x.fill(); }
+        x.save(); x.translate(px, py); x.scale(1 + .5 * Math.sin(Math.PI * pop), 1 + .5 * Math.sin(Math.PI * pop)); x.fillStyle = lit ? (done[d] ? '#ffe08a' : '#f2c76e') : 'rgba(255,255,255,.18)'; x.fill(new Path2D(advStarPath(R))); x.restore(); });
+      const e = Math.max(0, Math.min(1, (t - Tend - .3) / .6)); if (e > 0) { x.save(); x.globalAlpha = e; x.fillStyle = '#fff'; x.font = '700 64px "Cormorant Garamond"'; x.fillText(`⭐ ${o} ${o === 1 ? 'estrela aberta' : 'estrelas abertas'}`, 540, 1690); x.fillStyle = '#ffe9a8'; x.font = '600 46px Manrope'; x.fillText(n ? `💛 ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal feitos` : 'Um gesto de Natal por dia', 540, 1770); x.restore(); }
+      brandFoot(x, W, H); };
+    const r = await recordAnim(draw, Tend + 3.2, W, H, b, '🎬 A criar o reel…');
+    if (r) showReel(r, `🎄 O meu Céu do Advento: ${o} ${o === 1 ? 'estrela aberta' : 'estrelas abertas'}${n ? ` e ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal` : ''} em dezembro ✨\nUma estrela por dia, um gesto para deixar o dia de alguém mais bonito. Abre o teu em ceudehoje.com\n\n#natal #advento #signos #astrologia #ceudehoje`, 'ceu-do-advento');
+  } finally { b.remove(); }
+}
