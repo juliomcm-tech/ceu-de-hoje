@@ -295,6 +295,11 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 @keyframes advb{0%{transform:scale(1)}40%{transform:scale(2.2);fill:#ffe08a}100%{transform:scale(1.3);fill:#f2c76e}}
 .advbar{text-align:center;font-size:13px;margin:2px 0 8px}.advbar .btn{margin-top:8px}
 .advdlg,.advdlg p,.advdlg h2,.advdlg h3,.advdlg .advbar,.advdlg .note{color:#f4f1ff!important}.advdlg .advhd p{color:#e9e6ff!important;font:500 15px/1.45 Manrope!important}.advdlg .advt{color:#f4f1ff!important;font:500 15px/1.5 Manrope!important}.advdlg .advt b{color:#ffd98a!important;font-weight:800}.advdlg .advhd small,.advdlg .advcard small{color:#ffd98a!important}.advdlg .advhd h2{color:#ffe7a6!important}.advdlg .advcard h3{color:#fff!important}
+#advBtn{position:relative;isolation:isolate}#advBtn.advring::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,#ffd98a,#f2c76e00 35%,#ffd98a00 65%,#ffd98a);animation:advspin 1.8s linear infinite;z-index:-1}#advBtn.advring::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--btn);z-index:-1}
+@keyframes advspin{to{transform:rotate(360deg)}}
+.advbtns .btn{flex:1 1 30%;min-width:0;padding-left:8px;padding-right:8px}
+.advdlg textarea,.advdlg #advDe{width:100%;margin:6px 0;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(242,199,110,.5)!important;border-radius:12px;padding:10px;font:500 16px/1.4 Manrope}
+.advprev{width:100%;border-radius:14px;margin:6px 0 10px;display:block;min-height:120px;background:#0a0f24}
 .advsnow{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}.advdlg>*:not(.advsnow){position:relative;z-index:1}.advdlg>.tx{position:fixed;z-index:9}
 .advs .cap{fill:#fff;opacity:0;animation:advcap 2.6s ease-out forwards}.advs.lock .cap{fill:rgba(255,255,255,.7)}
 @keyframes advcap{to{opacity:.95}}
@@ -5987,6 +5992,33 @@ const ADV_GESTOS = [
   'Liga a quem vai passar o Natal sozinho.',
   'Diz «gosto muito de ti» a quem precisa de o ouvir hoje.'
 ];
+// sugestão de mensagem para o cartão de cada dia (a pessoa pode apagar e escrever a sua)
+const ADV_MSG = [
+  'Lembrei-me de ti hoje e fiquei com saudades. Quando é que nos vemos? 💛',
+  'Só para te dizer: és das pessoas que tornam os meus dias melhores ✨',
+  'Obrigado por estares sempre aí. A casa é mais bonita contigo 🏡',
+  'Liguei-te só para ouvir a tua voz. Gosto muito de ti 💛',
+  'Hoje deixei alguém passar à frente na fila. Um gesto pequeno, um sorriso grande 😊 Alinhas?',
+  'Separei hoje uma coisa para doar. O Natal é mais bonito quando chega a todos 🎁 Fazes o mesmo?',
+  'Obrigado por tudo o que fazes, mesmo quando ninguém repara. Eu reparo 🙏',
+  'Hoje o café é por minha conta ☕ Só porque sim.',
+  'Este ano tive coisas boas, e tu és uma delas 💛',
+  'Hoje o meu patudo levou mimos a dobrar 🐾 Os teus também merecem!',
+  'Bom dia, vizinho! Que tenhas um dia cheio de coisas boas 😊',
+  'Desculpa por aquilo. Gosto muito de ti e não quero que nada fique entre nós 💛',
+  'Desliguei o telemóvel para estar contigo. Esta hora é nossa ✨',
+  'Hoje deixei uma avaliação de 5 estrelas a um negócio de que gosto. Os pequenos também merecem ⭐',
+  'Uma flor para ti, só porque mereces 🌷',
+  'Hoje ajudei alguém com os sacos. Pequenos gestos aquecem o inverno 🧣',
+  'Vai aqui a receita lá de casa. Agora também é tua 🍲',
+  'Um postal à moda antiga, escrito com carinho: Feliz Natal! 🎄',
+  'Tenho de te dizer: fazes um trabalho incrível, e toda a gente devia saber 👏',
+  'Estou aqui para te ouvir, sem pressa. Conta-me tudo 💛',
+  'Este Natal ninguém devia passar frio. Ajudas-me a ajudar? 🧤',
+  'Fiz um doce a pensar em ti. Passa cá para o provares 🍪',
+  'Lembrei-me de ti. Este Natal não estás sozinho: estou aqui 💛',
+  'Gosto muito de ti. Precisava de te dizer hoje ❤️'
+];
 const ADV_TOQUE = [
   ['Faz isto logo de manhã: ninguém tem a tua energia.', 'Lidera pelo exemplo e arrasta alguém contigo.'],
   ['Junta-lhe um toque de conforto: um doce, um chá, uma manta.', 'Faz com calma e carinho, como só tu sabes.'],
@@ -6034,17 +6066,44 @@ function openAdvent(day) {
 }
 function advStarPath(R) { let p = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? R * .45 : R, a = -Math.PI / 2 + k * Math.PI / 5; p += (k ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); } return p + 'Z'; }
 function advOpenDay(d, g) {
-  const s = advSt(); s.open = s.open || {}; const novo = !s.open[d]; s.open[d] = 1; advSave(s);
+  const s = advSt(); s.open = s.open || {}; const novo = !s.open[d]; s.open[d] = 1; advSave(s); advRing();
   if (novo && g) { g.classList.add('burst'); setTimeout(() => openAdvent(d), 650); } else openAdvent(d);
 }
 function advCard(d) {
   const s = advSt(), si = advSign(), feito = !!(s.done || {})[d], g = ADV_GESTOS[d - 1], toq = si >= 0 ? ADV_TOQUE[si][d % 2] : '';
   $('#advCard').innerHTML = `<div class="advcard"><small>⭐ Estrela do dia ${d}</small><h3>${esc(g)}</h3>${si >= 0 ? `<p class="advt"><b>O teu toque de ${SIGNS[si].n} ${SG(si)}:</b> ${esc(toq)}</p>` : '<p class="note">Põe a tua data no perfil e cada estrela traz também o toque do teu signo.</p>'}
-    <div class="drow"><button class="btn${feito ? '' : ' main'}" id="advDone">${feito ? '💛 Feito! (tocar para desmarcar)' : '✓ Já fiz este gesto'}</button><button class="btn" id="advSh">📤 Desafiar alguém</button></div></div>`;
+    <div class="drow advbtns"><button class="btn${feito ? '' : ' main'}" id="advDone">${feito ? '💛 Feito! (tocar para desmarcar)' : '✓ Já fiz'}</button><button class="btn" id="advMsg">💌 Enviar cartão</button><button class="btn" id="advSh">📤 Desafiar alguém</button></div></div>`;
+  $('#advMsg').onclick = () => advCompose(d);
   $('#advDone').onclick = () => { const t = advSt(); t.done = t.done || {}; if (t.done[d]) delete t.done[d]; else { t.done[d] = 1; toast('💛 Que bonito! Mais uma estrela a brilhar.'); } advSave(t); openAdvent(d); };
   $('#advSh').onclick = () => { const txt = `🎄 O meu gesto de Natal de hoje (estrela ${d}): ${g}\nAlinhas? Abre o teu Céu do Advento em ${APP_URL} ✨`; (async () => { try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copyAny(txt); })(); };
   setTimeout(() => { const c = $('#advCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
 }
+// cartão de Natal: mensagem sugerida (editável), pré-visualização e envio (WhatsApp ou outra app); enviar conta como gesto feito
+function advCompose(d) {
+  const me = (P.get() || {}).name || '', first = me.split(' ')[0] || '';
+  $('#advCard').innerHTML = `<div class="advcard"><small>💌 Cartão da estrela ${d}</small><p class="advt">Deixámos uma sugestão: muda-a à vontade ou escreve a tua.</p>
+    <textarea id="advTxt" rows="4" maxlength="220">${esc(ADV_MSG[d - 1])}</textarea><input id="advDe" maxlength="24" placeholder="Assinatura (opcional)" value="${esc(first)}">
+    <img id="advPrev" alt="Pré-visualização do cartão" class="advprev"><div class="drow"><button class="btn main" id="advSend">📲 Enviar o cartão</button><button class="btn" id="advBack">↩ Voltar</button></div></div>`;
+  let tm = 0; const upd = () => { clearTimeout(tm); tm = setTimeout(async () => { await fontsReady(); $('#advPrev').src = advCardImg(d, $('#advTxt').value, $('#advDe').value).toDataURL('image/jpeg', .85); }, 200); };
+  $('#advTxt').oninput = upd; $('#advDe').oninput = upd; upd(); $('#advBack').onclick = () => advCard(d);
+  $('#advSend').onclick = async () => { const txt = $('#advTxt').value.trim(); if (!txt) { toast('Escreve uma mensagem primeiro 💌'); return; } await fontsReady(); const c = advCardImg(d, txt, $('#advDe').value);
+    await shareCanvases([{ c, name: 'cartao-de-natal' }], `${txt}\n\n🎄 Feito no Céu do Advento: ${APP_URL}`); const t = advSt(); t.done = t.done || {}; if (!t.done[d]) { t.done[d] = 1; advSave(t); toast('💛 Cartão enviado: gesto feito!'); } openAdvent(d); };
+  setTimeout(() => { const c = $('#advCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+}
+function advCardImg(d, txt, de) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#1d2a5a'); g.addColorStop(1, '#070b1c'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  const r = seeded('cartao' + d); x.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 110; k++) { x.beginPath(); x.arc(r() * 1080, r() * 1350, .8 + r() * 2.6, 0, 6.283); x.fill(); }
+  const sc = 1.05, ox = 540 - 180 * sc, oy = 90; x.lineWidth = 2; x.strokeStyle = 'rgba(242,199,110,.55)'; ADV_EDGES.forEach(([a, b]) => { x.beginPath(); x.moveTo(ox + ADV_POS[a][0] * sc, oy + ADV_POS[a][1] * sc); x.lineTo(ox + ADV_POS[b][0] * sc, oy + ADV_POS[b][1] * sc); x.stroke(); });
+  ADV_POS.forEach(([px, py], i) => { x.save(); x.translate(ox + px * sc, oy + py * sc); x.fillStyle = ADV_DAY[i] === d ? '#fff3c4' : '#f2c76e'; const R = (i === 0 ? 17 : 11) * sc * (ADV_DAY[i] === d ? 1.5 : 1); x.fill(new Path2D(advStarPath(R))); x.restore(); });
+  x.fillStyle = 'rgba(10,14,36,.78)'; rr(x, 70, 640, 940, 560, 44); x.fill(); x.strokeStyle = 'rgba(242,199,110,.6)'; x.lineWidth = 3; rr(x, 70, 640, 940, 560, 44); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText('FELIZ NATAL', 540, 715);
+  let fs = 64, L; for (; fs >= 40; fs -= 4) { x.font = `700 ${fs}px "Cormorant Garamond"`; L = linesOf(x, String(txt || ''), 840); if (L.length * fs * 1.18 <= 340) break; } L = L.slice(0, 7);
+  x.fillStyle = '#fff'; const y0 = 930 - (L.length - 1) * fs * 1.18 / 2; L.forEach((l, i) => x.fillText(l, 540, y0 + i * fs * 1.18));
+  if ((de || '').trim()) { x.fillStyle = '#ffe9a8'; x.font = 'italic 600 44px "Cormorant Garamond"'; x.fillText('— ' + de.trim(), 540, 1150); }
+  x.fillStyle = '#f2c76e'; x.font = '700 26px Cinzel'; x.fillText('CÉU DO ADVENTO · CEUDEHOJE.COM', 540, 1290); return c;
+}
+// anel dourado à volta do botão 🎄 enquanto a estrela de hoje não for aberta
+function advRing() { try { const b = $('#advBtn'), t = advToday(); if (b) b.classList.toggle('advring', t >= 1 && t <= 24 && !(advSt().open || {})[t]); } catch (e) { } }
 function advFinal(add) { const s = advSt(), o = Object.keys(s.open || {}).length, n = Object.keys(s.done || {}).length;
   const h = `<div class="advcard"><small>🎄 Feliz Natal!</small><h3>Em dezembro abriste ${o} de 24 estrelas${n ? ` e fizeste ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal` : ''}.</h3><p class="advt">Cada estrela acesa foi um bocadinho de luz no dia de alguém. Obrigado ✨</p><div class="drow"><button class="btn main" id="advReel2">🎬 Partilhar a minha árvore (reel)</button></div></div>`;
   const c = $('#advCard'); if (add) c.insertAdjacentHTML('beforeend', h); else c.innerHTML = h; $('#advReel2').onclick = advReel; }
@@ -7295,7 +7354,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '01.12.2026 11:40';
+const APP_VERSION = '01.12.2026 12:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -8005,7 +8064,7 @@ async function init() {
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
   if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!adventAuto() && !soulWelcome() && !showTodayDlg(false)) maybeTour(); }, 600);
-  try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); } } catch (e) { }
+  try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); advRing(); } } catch (e) { }
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {
