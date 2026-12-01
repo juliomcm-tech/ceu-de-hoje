@@ -279,12 +279,28 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 .stmulti{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stmulti img{width:100%;border-radius:10px;display:block}
 .sfront .sl,.sfront .ssheen{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .btn.soon{opacity:.6;border-style:dashed}.btn.soon small{display:block;font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+.advdlg{max-width:440px;background:radial-gradient(ellipse at top,#1d2a5a,#0a0f24 70%);color:#fff}
+.advhd{text-align:center;padding:6px 8px 0}.advhd small{color:var(--gold2);letter-spacing:.2em;font:700 11px Cinzel}.advhd h2{margin:4px 0;font-family:"Cormorant Garamond";font-size:30px}.advhd p{margin:0 0 4px;opacity:.85;font-size:14px}
+.advsvg{width:100%;display:block;margin:4px auto 0;max-height:58vh}
+.advsvg .ln line{stroke:rgba(255,255,255,.12);stroke-width:1.2}.advsvg .ln line.on{stroke:rgba(242,199,110,.85);stroke-width:1.8}
+.advs{cursor:pointer}.advs .halo{fill:transparent}.advs .pt{fill:rgba(255,255,255,.35)}.advs .n{fill:rgba(255,255,255,.75);font:700 11px Manrope;text-anchor:middle}
+.advs.lock .pt{fill:rgba(255,255,255,.12)}.advs.lock .n{fill:rgba(255,255,255,.3)}
+.advs.past .pt{fill:rgba(255,255,255,.55)}
+.advs.today .pt{fill:#fff}.advs.today .halo{fill:rgba(255,255,255,.18);animation:advp 1.6s ease-in-out infinite}
+.advs.open .pt{fill:#f2c76e}.advs.open .halo{fill:rgba(242,199,110,.18)}
+.advs.done .pt{fill:#ffe08a}.advs.done .halo{fill:rgba(255,224,138,.35)}.advs.done .n{fill:#ffe08a}
+.advs.burst .pt{animation:advb .65s ease-out forwards}
+@keyframes advp{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes advb{0%{transform:scale(1)}40%{transform:scale(2.2);fill:#ffe08a}100%{transform:scale(1.3);fill:#f2c76e}}
+.advbar{text-align:center;font-size:13px;opacity:.85;margin:2px 0 8px}
+.advcard{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,110,.4);border-radius:18px;padding:14px;margin:0 4px 6px}.advcard small{color:var(--gold2);font-weight:700}.advcard h3{margin:6px 0 8px;font-family:"Cormorant Garamond";font-size:24px;line-height:1.2}.advt{margin:0 0 10px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="brandrow"><h1>CÉU DE HOJE</h1><div class="acts"><button class="icon" id="shareBtn" aria-label="Partilhar"></button><button class="icon" data-open="menu" aria-label="Menu">⚙</button></div></div>
+    <div class="brandrow"><h1>CÉU DE HOJE</h1><div class="acts"><button class="icon" id="advBtn" aria-label="Céu do Advento" hidden>🎄</button><button class="icon" id="shareBtn" aria-label="Partilhar"></button><button class="icon" data-open="menu" aria-label="Menu">⚙</button></div></div>
     <div id="datenav"><button class="arrow" id="prev" aria-label="Anterior">‹</button><button id="when" title="Voltar a hoje"></button><button class="arrow" id="next" aria-label="Seguinte">›</button></div>
     <div id="who"><button data-w="p" class="on">👤 Pessoas</button><button data-w="a">🐾 Animais</button></div>
     <div id="modes"><button data-m="dia" class="on">Dia</button><button data-m="semana">Semana</button><button data-m="mes">Mês</button><button data-m="ano">Ano</button></div>
@@ -5937,6 +5953,93 @@ async function dilemaStory(prev, top) {
   return recordAnim(draw, 8, 1080, 1920, null, '');
 }
 
+// ---------- Céu do Advento (1 a 24 de dezembro): uma estrela por dia, um gesto de Natal e o toque do teu signo ----------
+// As 24 estrelas formam uma árvore de Natal; a do dia 24 é a do topo. Fica tudo guardado só no telemóvel.
+const ADV_GESTOS = [
+  'Manda uma mensagem a alguém de quem tens saudades.',
+  'Faz um elogio sincero a um desconhecido: a quem te atende, a quem te serve o café.',
+  'Deixa um bilhete simpático a alguém lá de casa.',
+  'Liga aos teus avós, ou a alguém mais velho, só para conversar.',
+  'Deixa alguém passar à tua frente na fila, ou oferece o teu lugar.',
+  'Separa uma peça de roupa ou um brinquedo para doar.',
+  'Agradece a alguém que te ajuda todos os dias e quase nunca ouve «obrigado».',
+  'Prepara um chá ou um café para alguém, sem que to peçam.',
+  'Escreve três coisas boas que te aconteceram este ano.',
+  'Dá um mimo extra ao teu patudo, ou a um animal da rua.',
+  'Cumprimenta pelo nome, com um sorriso, o primeiro vizinho que vires.',
+  'Faz as pazes com alguém, ou manda aquele «desculpa» que estava guardado.',
+  'Desliga o telemóvel uma hora e passa esse tempo com quem gostas.',
+  'Deixa uma avaliação boa a um pequeno negócio de que gostes.',
+  'Oferece uma flor à tua metade, a um amigo… ou a ti.',
+  'Ajuda alguém com os sacos, com uma porta ou com uma escada.',
+  'Partilha uma receita de família com alguém.',
+  'Escreve um postal de Natal à mão e envia-o pelo correio.',
+  'Elogia em voz alta o trabalho de um colega.',
+  'Ouve alguém até ao fim, sem interromper nem olhar para o telemóvel.',
+  'Ajuda quem está na rua: um gorro, luvas, comida quente, ou contribui para quem o faz.',
+  'Surpreende alguém com um doce feito por ti.',
+  'Liga a quem vai passar o Natal sozinho.',
+  'Diz «gosto muito de ti» a quem precisa de o ouvir hoje.'
+];
+const ADV_TOQUE = [
+  ['Faz isto logo de manhã: ninguém tem a tua energia.', 'Lidera pelo exemplo e arrasta alguém contigo.'],
+  ['Junta-lhe um toque de conforto: um doce, um chá, uma manta.', 'Faz com calma e carinho, como só tu sabes.'],
+  ['Usa as palavras: uma mensagem tua muda o dia de alguém.', 'Conta a ideia a alguém e espalha-a.'],
+  ['Começa por casa: quem te está perto merece primeiro.', 'Deixa o coração falar: é o teu superpoder.'],
+  ['Faz com brilho: um gesto teu aquece a sala inteira.', 'Hoje dá o palco a outra pessoa.'],
+  ['Repara no pormenor que mais ninguém vê.', 'Ajudar de forma prática é a tua magia.'],
+  ['Faz alguém sentir-se bonito e em paz.', 'Junta duas pessoas que andavam afastadas.'],
+  ['Faz em segredo: o mistério torna-o especial.', 'Vai a fundo: uma conversa verdadeira vale ouro.'],
+  ['Leva o teu espírito de aventura: surpreende!', 'Partilha o teu otimismo com quem anda em baixo.'],
+  ['Cumpre até ao fim: és de confiança.', 'Um gesto discreto e firme diz muito de ti.'],
+  ['Pensa em quem ninguém se lembra.', 'Faz diferente: um gesto original fica na memória.'],
+  ['Segue a intuição: vais saber a quem o fazer.', 'A tua ternura é o melhor presente.']
+];
+// posições na árvore (caixa 360×470): topo = dia 24; filas de 2 a 6 estrelas; tronco com 3
+const ADV_POS = (() => { const P = [[180, 52]], rows = [2, 3, 4, 5, 6]; rows.forEach((n, r) => { const y = 112 + r * 56, w = 34 + r * 31.5; for (let i = 0; i < n; i++) P.push([180 - w + 2 * w * i / (n - 1), y]); }); P.push([180, 390], [158, 428], [202, 428]); return P; })();
+// que dia fica em que estrela (o 24 é sempre o topo; os outros espalhados, sempre da mesma maneira)
+const ADV_DAY = (() => { const r = seeded('advento'), d = []; for (let i = 1; i <= 23; i++) d.push(i); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return [24, ...d]; })();
+const ADV_EDGES = (() => { const E = [], row = [[0], [1, 2], [3, 4, 5], [6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19, 20]];
+  row.forEach((R, k) => { for (let i = 0; i + 1 < R.length; i++) E.push([R[i], R[i + 1]]); if (k) { E.push([row[k - 1][0], R[0]], [row[k - 1][row[k - 1].length - 1], R[R.length - 1]]); } });
+  E.push([17, 21], [18, 21], [21, 22], [21, 23], [22, 23]); return E; })();
+const advKey = () => 'ceu_advento_' + todayStr().slice(0, 4);
+function advSt() { try { return JSON.parse(localStorage.getItem(advKey()) || '{}'); } catch (e) { return {}; } }
+function advSave(s) { try { localStorage.setItem(advKey(), JSON.stringify(s)); } catch (e) { } }
+function advToday() { const d = todayStr(); return d.slice(5, 7) === '12' ? +d.slice(8, 10) : 0; } // dia de dezembro (0 fora de dezembro)
+const advSeason = () => { const d = todayStr().slice(5); return d >= '12-01' || d <= '01-06'; }; // o calendário fica visível até aos Reis
+function advSign() { try { const me = P.get() || {}; return me.d ? sunSignAt(me.d, me.t, me.c) : -1; } catch (e) { return -1; } }
+function advMaxDay() { const t = advToday(); return t ? Math.min(t, 24) : (advSeason() ? 24 : 0); }
+// abre sozinho uma vez por dia, de 1 a 24 de dezembro, ao abrir a app
+function adventAuto() { const t = advToday(); if (!t || t > 24) return false; const s = advSt(); if (s.seen === todayStr()) return false; s.seen = todayStr(); advSave(s); openAdvent(); return true; }
+function openAdvent(day) {
+  let dlg = $('#advDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'advDlg'; dlg.className = 'advdlg'; document.body.appendChild(dlg); }
+  const s = advSt(), max = advMaxDay(), open = s.open || {}, done = s.done || {}, nOpen = Object.keys(open).length, nDone = Object.keys(done).length;
+  const lit = i => !!open[ADV_DAY[i]];
+  const lines = ADV_EDGES.map(([a, b]) => `<line x1="${ADV_POS[a][0]}" y1="${ADV_POS[a][1]}" x2="${ADV_POS[b][0]}" y2="${ADV_POS[b][1]}" class="${lit(a) && lit(b) ? 'on' : ''}"/>`).join('');
+  const stars = ADV_POS.map(([x, y], i) => { const d = ADV_DAY[i], st = done[d] ? 'done' : open[d] ? 'open' : d <= max ? (d === advToday() ? 'today' : 'past') : 'lock', R = i === 0 ? 17 : 13;
+    return `<g class="advs ${st}" data-d="${d}" transform="translate(${x} ${y})"><circle r="${R + 9}" class="halo"/><path d="${advStarPath(R)}" class="pt"/><text y="${R + 17}" class="n">${d}</text></g>`; }).join('');
+  dlg.innerHTML = `<button class="tx" id="advX" aria-label="Fechar">✕</button><div class="advhd"><small>CÉU DE HOJE</small><h2>🎄 Céu do Advento</h2><p>${advToday() && advToday() <= 24 ? 'Toca na estrela de hoje: cada uma traz um gesto para deixar o dia de alguém mais bonito.' : advToday() > 24 || !advToday() ? 'A tua árvore de estrelas deste Natal.' : ''}</p></div>
+    <svg class="advsvg" viewBox="0 0 360 470" role="img" aria-label="Árvore de estrelas"><g class="ln">${lines}</g>${stars}</svg>
+    <div class="advbar">⭐ ${nOpen} de 24 estrelas abertas · 💛 ${nDone} gestos feitos</div><div id="advCard"></div>`;
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $('#advX').onclick = () => dlg.close();
+  dlg.querySelectorAll('.advs').forEach(g => g.onclick = () => { const d = +g.dataset.d; if (d > max) { toast(`🎁 Esta estrela abre no dia ${d} de dezembro.`); return; } advOpenDay(d, g); });
+  if (day) advCard(day); else if (nOpen && advToday() > 24) advFinal();
+}
+function advStarPath(R) { let p = ''; for (let k = 0; k < 10; k++) { const r = k % 2 ? R * .45 : R, a = -Math.PI / 2 + k * Math.PI / 5; p += (k ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); } return p + 'Z'; }
+function advOpenDay(d, g) {
+  const s = advSt(); s.open = s.open || {}; const novo = !s.open[d]; s.open[d] = 1; advSave(s);
+  if (novo && g) { g.classList.add('burst'); setTimeout(() => openAdvent(d), 650); } else openAdvent(d);
+}
+function advCard(d) {
+  const s = advSt(), si = advSign(), feito = !!(s.done || {})[d], g = ADV_GESTOS[d - 1], toq = si >= 0 ? ADV_TOQUE[si][d % 2] : '';
+  $('#advCard').innerHTML = `<div class="advcard"><small>⭐ Estrela do dia ${d}</small><h3>${esc(g)}</h3>${si >= 0 ? `<p class="advt"><b>O teu toque de ${SIGNS[si].n} ${SG(si)}:</b> ${esc(toq)}</p>` : '<p class="note">Põe a tua data no perfil e cada estrela traz também o toque do teu signo.</p>'}
+    <div class="drow"><button class="btn${feito ? '' : ' main'}" id="advDone">${feito ? '💛 Feito! (tocar para desmarcar)' : '✓ Já fiz este gesto'}</button><button class="btn" id="advSh">📤 Desafiar alguém</button></div></div>`;
+  $('#advDone').onclick = () => { const t = advSt(); t.done = t.done || {}; if (t.done[d]) delete t.done[d]; else { t.done[d] = 1; toast('💛 Que bonito! Mais uma estrela a brilhar.'); } advSave(t); openAdvent(d); };
+  $('#advSh').onclick = () => { const txt = `🎄 O meu gesto de Natal de hoje (estrela ${d}): ${g}\nAlinhas? Abre o teu Céu do Advento em ${APP_URL} ✨`; (async () => { try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copyAny(txt); })(); };
+  setTimeout(() => { const c = $('#advCard'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
+}
+function advFinal() { const s = advSt(), n = Object.keys(s.done || {}).length; $('#advCard').innerHTML = `<div class="advcard"><small>🎄 Feliz Natal!</small><h3>${n ? `Fizeste ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal este ano.` : 'A tua árvore de estrelas deste ano.'}</h3><p class="advt">Cada estrela acesa foi um bocadinho de luz no dia de alguém. Obrigado ✨</p></div>`; }
+
 // ===== Mensagens de parabéns e prendas, ritual da noite, mapa do casal, «O meu ano» (Wrapped) =====
 const isFem = x => ((RELS.find(r => r[0] === x.rel) || [])[1]) === 'f' || /a$/.test(x.relTxt || '');
 const gx = (t, f) => String(t).replace(/(\p{L}+)\(a\)/gu, (m, w) => f ? (/^o$/i.test(w) ? 'a' : /[oe]$/.test(w) ? w.slice(0, -1) + 'a' : w + 'a') : w);
@@ -7117,7 +7220,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '30.11.2026 23:55';
+const APP_VERSION = '01.12.2026 10:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -7826,7 +7929,8 @@ async function init() {
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go != null) routeQS(String(e.data.go), true); }); } catch (e) { } // toque num aviso com a app aberta
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
-  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !showTodayDlg(false)) maybeTour(); }, 600);
+  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!adventAuto() && !soulWelcome() && !showTodayDlg(false)) maybeTour(); }, 600);
+  try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); } } catch (e) { }
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {

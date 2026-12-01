@@ -279,12 +279,28 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 .stmulti{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stmulti img{width:100%;border-radius:10px;display:block}
 .sfront .sl,.sfront .ssheen{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .btn.soon{opacity:.6;border-style:dashed}.btn.soon small{display:block;font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+.advdlg{max-width:440px;background:radial-gradient(ellipse at top,#1d2a5a,#0a0f24 70%);color:#fff}
+.advhd{text-align:center;padding:6px 8px 0}.advhd small{color:var(--gold2);letter-spacing:.2em;font:700 11px Cinzel}.advhd h2{margin:4px 0;font-family:"Cormorant Garamond";font-size:30px}.advhd p{margin:0 0 4px;opacity:.85;font-size:14px}
+.advsvg{width:100%;display:block;margin:4px auto 0;max-height:58vh}
+.advsvg .ln line{stroke:rgba(255,255,255,.12);stroke-width:1.2}.advsvg .ln line.on{stroke:rgba(242,199,110,.85);stroke-width:1.8}
+.advs{cursor:pointer}.advs .halo{fill:transparent}.advs .pt{fill:rgba(255,255,255,.35)}.advs .n{fill:rgba(255,255,255,.75);font:700 11px Manrope;text-anchor:middle}
+.advs.lock .pt{fill:rgba(255,255,255,.12)}.advs.lock .n{fill:rgba(255,255,255,.3)}
+.advs.past .pt{fill:rgba(255,255,255,.55)}
+.advs.today .pt{fill:#fff}.advs.today .halo{fill:rgba(255,255,255,.18);animation:advp 1.6s ease-in-out infinite}
+.advs.open .pt{fill:#f2c76e}.advs.open .halo{fill:rgba(242,199,110,.18)}
+.advs.done .pt{fill:#ffe08a}.advs.done .halo{fill:rgba(255,224,138,.35)}.advs.done .n{fill:#ffe08a}
+.advs.burst .pt{animation:advb .65s ease-out forwards}
+@keyframes advp{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes advb{0%{transform:scale(1)}40%{transform:scale(2.2);fill:#ffe08a}100%{transform:scale(1.3);fill:#f2c76e}}
+.advbar{text-align:center;font-size:13px;opacity:.85;margin:2px 0 8px}
+.advcard{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,110,.4);border-radius:18px;padding:14px;margin:0 4px 6px}.advcard small{color:var(--gold2);font-weight:700}.advcard h3{margin:6px 0 8px;font-family:"Cormorant Garamond";font-size:24px;line-height:1.2}.advt{margin:0 0 10px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="brandrow"><h1>CÉU DE HOJE</h1><div class="acts"><button class="icon" id="shareBtn" aria-label="Partilhar"></button><button class="icon" data-open="menu" aria-label="Menu">⚙</button></div></div>
+    <div class="brandrow"><h1>CÉU DE HOJE</h1><div class="acts"><button class="icon" id="advBtn" aria-label="Céu do Advento" hidden>🎄</button><button class="icon" id="shareBtn" aria-label="Partilhar"></button><button class="icon" data-open="menu" aria-label="Menu">⚙</button></div></div>
     <div id="datenav"><button class="arrow" id="prev" aria-label="Anterior">‹</button><button id="when" title="Voltar a hoje"></button><button class="arrow" id="next" aria-label="Seguinte">›</button></div>
     <div id="who"><button data-w="p" class="on">👤 Pessoas</button><button data-w="a">🐾 Animais</button></div>
     <div id="modes"><button data-m="dia" class="on">Dia</button><button data-m="semana">Semana</button><button data-m="mes">Mês</button><button data-m="ano">Ano</button></div>
@@ -421,6 +437,7 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 /*TAROT*/
 /*STUDIO*/
 /*DESAFIOS*/
+/*ADVENTO*/
 /*RITUAL*/
 /*WEEK*/
 /*SOUL*/
