@@ -47,6 +47,7 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
+  if (/^🎄 Céu do Advento/.test(c)) return ['advento', ''];
   if (/^💫 Sabias que tens uma carta/.test(c)) return ['alma', ''];
   if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
   if (/^✨ A revelação/.test(c)) return ['resposta', ''];
@@ -70,6 +71,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   return ['outro', ''];
 };
 const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par', 'enigma', 'encontra', 'intruso'];
+{ const _n = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' })), _m = +process.env.BOT_MONTH || _n.getMonth() + 1, _dd = +process.env.BOT_DOM || _n.getDate(); if (_m === 12 && _dd <= 24) CANDIDATOS.push('advento'); } // dezembro: o Céu do Advento entra na roda
 async function igStats() {
   const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
   const posts = (L.data || []).map(x => ({ ...x, f: FMT_OF(x.caption) })), now = Date.now(), stats = {};
@@ -292,7 +294,7 @@ try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
 const buf = await readFile(file); await unlink(raw).catch(() => {});
 let storyBuf = null; if (v.story) { const sr = path.join(out, `${v.name}-story-sem-som.mp4`), sf = path.join(out, `${v.name}-story.mp4`); await writeFile(sr, Buffer.from(v.story, 'base64'));
   try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', sr, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,afade=t=in:d=1,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', sf]); } catch (e) { await writeFile(sf, await readFile(sr)); }
-  storyBuf = await readFile(sf); await unlink(sr).catch(() => {}); console.log(`📱 Story do top 3: ${path.basename(sf)} (${(storyBuf.length / 1e6).toFixed(1)} MB)`); }
+  storyBuf = await readFile(sf); await unlink(sr).catch(() => {}); console.log(`📱 Story: ${path.basename(sf)} (${(storyBuf.length / 1e6).toFixed(1)} MB)`); }
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }

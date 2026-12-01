@@ -120,3 +120,36 @@ async function advReel() {
     if (r) showReel(r, `🎄 O meu Céu do Advento: ${o} ${o === 1 ? 'estrela aberta' : 'estrelas abertas'}${n ? ` e ${n} ${n === 1 ? 'gesto' : 'gestos'} de Natal` : ''} em dezembro ✨\nUma estrela por dia, um gesto para deixar o dia de alguém mais bonito. Abre o teu em ceudehoje.com\n\n#natal #advento #signos #astrologia #ceudehoje`, 'ceu-do-advento');
   } finally { b.remove(); }
 }
+
+// ---------- divulgação nas redes (robô): reel do Advento e story do gesto do dia ----------
+function advScene(x, t, o) { // o: { days:[...] acesas por ordem, done:{}, T1, step, title, sub }
+  const W = 1080, H = 1920, sc = 2.55, ox = 540 - 180 * sc, oy = o.oy || 470, P = i => [ox + ADV_POS[i][0] * sc, oy + ADV_POS[i][1] * sc];
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d2a5a'); g.addColorStop(1, '#070b1c'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 140; k++) { const v = 1.2 + (k % 7) * .35, yy = ((k * 613) % H + t * 60 * v) % (H + 20), xx = (k * 977) % W + Math.sin(k + t * 1.3) * 18; x.beginPath(); x.arc(xx, yy, (1.5 + k % 5) * .9, 0, 6.283); x.fill(); }
+  x.textAlign = 'center'; x.fillStyle = '#f2c76e'; x.font = '700 40px Cinzel'; x.fillText('CÉU DE HOJE', 540, 210); x.fillStyle = '#fff'; x.font = '700 92px "Cormorant Garamond"'; x.fillText(o.title, 540, 320);
+  if (o.sub) { x.fillStyle = '#ffe9a8'; x.font = 'italic 600 46px "Cormorant Garamond"'; x.fillText(o.sub, 540, 390); }
+  const litAt = d => o.T1 + o.days.indexOf(d) * o.step, isLit = d => o.days.includes(d) && t >= litAt(d), done = o.done || {};
+  x.lineWidth = 4; ADV_EDGES.forEach(([a, c]) => { const A = P(a), C = P(c), on = isLit(ADV_DAY[a]) && isLit(ADV_DAY[c]); x.strokeStyle = on ? 'rgba(242,199,110,.9)' : 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(C[0], C[1]); x.stroke(); });
+  ADV_POS.forEach((_, i) => { const d = ADV_DAY[i], [px, py] = P(i), R = (i === 0 ? 17 : 13) * sc, lit = isLit(d), pop = lit ? Math.min(1, (t - litAt(d)) / .35) : 0;
+    if (lit) { const gl = x.createRadialGradient(px, py, 0, px, py, R * 2.2); gl.addColorStop(0, done[d] ? 'rgba(255,224,138,.55)' : 'rgba(242,199,110,.35)'); gl.addColorStop(1, 'rgba(242,199,110,0)'); x.fillStyle = gl; x.beginPath(); x.arc(px, py, R * 2.2, 0, 6.283); x.fill(); }
+    x.save(); x.translate(px, py); const k = 1 + .5 * Math.sin(Math.PI * pop); x.scale(k, k); x.fillStyle = lit ? (done[d] ? '#ffe08a' : '#f2c76e') : 'rgba(255,255,255,.18)'; x.fill(new Path2D(advStarPath(R)));
+    x.fillStyle = 'rgba(255,255,255,.9)'; [[0, -R + 3, R * .32, R * .16], [-R * .9, -R * .28, R * .2, R * .1], [R * .9, -R * .28, R * .2, R * .1]].forEach(([cx, cy, rx, ry]) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 6.283); x.fill(); }); x.restore(); });
+}
+// reel de divulgação: a árvore acende-se até ao dia de hoje e mostra o gesto do dia
+async function advPromo() {
+  await fontsReady(); const d = Math.min(Math.max(advToday(), 1), 24), days = Array.from({ length: d }, (_, i) => i + 1), g = ADV_GESTOS[d - 1], T1 = 1, step = Math.min(.35, 3.2 / d), Tg = T1 + d * step + .4;
+  const draw = (x, t) => { advScene(x, t, { days, T1, step, title: 'Céu do Advento', sub: 'Uma estrela por dia até ao Natal' });
+    const e = Math.max(0, Math.min(1, (t - Tg) / .6)); if (e > 0) { x.save(); x.globalAlpha = e; x.fillStyle = 'rgba(10,14,36,.82)'; rr(x, 70, 1540, 940, 270, 36); x.fill(); x.strokeStyle = 'rgba(242,199,110,.6)'; x.lineWidth = 3; rr(x, 70, 1540, 940, 270, 36); x.stroke();
+      x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '800 34px Manrope'; x.fillText(`⭐ GESTO DE HOJE · DIA ${d}`, 540, 1600); x.fillStyle = '#fff'; x.font = '700 50px "Cormorant Garamond"'; linesOf(x, g, 860).slice(0, 3).forEach((l, i) => x.fillText(l, 540, 1668 + i * 56)); x.restore(); }
+    brandFoot(x, 1080, 1920); drawHook(x, t, HOOKS.advento, 1250); };
+  const r = await recordAnim(draw, Tg + 5.5, 1080, 1920, null, '');
+  return r ? { r, cap: `🎄 Céu do Advento: uma estrela por dia até ao Natal.\n\n⭐ Gesto de hoje (dia ${d}): ${g}\n\nCada estrela traz um gesto para deixar o dia de alguém mais bonito, e o toque do teu signo. Vamos espalhar o amor em dezembro? 💛\nAbre o teu na app Céu de Hoje: ceudehoje.com\n\n#natal #advento #signos #astrologia #bondade` } : null;
+}
+// story do gesto do dia (vídeo curto, sem texto na legenda)
+async function advStory() {
+  await fontsReady(); const d = Math.min(Math.max(advToday(), 1), 24), g = ADV_GESTOS[d - 1], days = Array.from({ length: d }, (_, i) => i + 1);
+  const draw = (x, t) => { advScene(x, t, { days, T1: -99, step: 0, title: 'Gesto de Natal de hoje', sub: `Estrela ${d} de 24`, oy: 420 }); x.save(); x.globalAlpha = Math.min(1, t / .6);
+    x.fillStyle = 'rgba(10,14,36,.85)'; rr(x, 60, 1460, 960, 330, 40); x.fill(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 58px "Cormorant Garamond"'; linesOf(x, g, 880).slice(0, 3).forEach((l, i) => x.fillText(l, 540, 1550 + i * 64));
+    x.fillStyle = '#ffd98a'; x.font = '700 36px Manrope'; x.fillText('Alinhas? Abre o teu Céu do Advento 🎄', 540, 1750); x.restore(); brandFoot(x, 1080, 1920); };
+  return recordAnim(draw, 8, 1080, 1920, null, '');
+}
