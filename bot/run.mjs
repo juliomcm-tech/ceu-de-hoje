@@ -302,13 +302,18 @@ if (KIND === 'estatisticas') {
   R.fb.pagina = await tryG('fb pagina', () => graph(`/${PAGE_ID}`, { fields: 'name,followers_count,fan_count' }, 'GET', PTOKEN));
   const posts = await fbPosts(40); R.fb.posts = [];
   for (const p of posts) { const d = await tryG('fb post', () => graph(`/${p.id}`, { fields: 'reactions.summary(true).limit(0),comments.summary(true).limit(0),shares' }, 'GET', PTOKEN));
-    const vi = await tryG('fb views', () => graph(`/${p.id}/insights`, { metric: 'post_impressions_unique,post_video_views' }, 'GET', PTOKEN)); const iv = {}; ((vi && vi.data) || []).forEach(x => iv[x.name] = x.values && x.values[0] ? x.values[0].value : 0);
-    R.fb.posts.push({ ts: p.created_time, fmt: FMT_OF(p.message)[0] || '?', reac: d && d.reactions ? d.reactions.summary.total_count : 0, coment: d && d.comments ? d.comments.summary.total_count : 0, partilhas: d && d.shares ? d.shares.count : 0, alcance: iv.post_impressions_unique || 0, video_views: iv.post_video_views || 0, cap: (p.message || '').split('\n')[0].slice(0, 70) }); }
+    const iv = {}; for (const met of ['post_total_media_view_unique', 'post_media_view', 'post_impressions_unique', 'post_video_views']) { try { const vi = await graph(`/${p.id}/insights`, { metric: met }, 'GET', PTOKEN); ((vi && vi.data) || []).forEach(x => iv[x.name] = x.values && x.values[0] ? x.values[0].value : 0); } catch (e) { } }
+    R.fb.posts.push({ ts: p.created_time, fmt: FMT_OF(p.message)[0] || '?', reac: d && d.reactions ? d.reactions.summary.total_count : 0, coment: d && d.comments ? d.comments.summary.total_count : 0, partilhas: d && d.shares ? d.shares.count : 0, alcance: iv.post_total_media_view_unique || iv.post_impressions_unique || 0, vistas: iv.post_media_view || iv.post_video_views || 0, cap: (p.message || '').split('\n')[0].slice(0, 70) }); }
   for (const met of ['page_impressions_unique', 'page_post_engagements', 'page_video_views', 'page_daily_follows_unique', 'page_views_total'])
     R.fb['dia_' + met] = await tryG('fb ' + met, () => graph(`/${PAGE_ID}/insights`, { metric: met, period: 'day', date_preset: 'last_28d' }, 'GET', PTOKEN));
   await mkdir(out, { recursive: true }); await writeFile(path.join(out, 'estatisticas.json'), JSON.stringify(R, null, 1));
   const c = R.ig.conta || {}, f = R.fb.pagina || {}; console.log(`📊 Instagram @${c.username || '?'}: ${c.followers_count ?? '?'} seguidores, ${c.media_count ?? '?'} publicações · Facebook: ${f.followers_count ?? '?'} seguidores`);
   console.log(`📊 Publicações lidas: IG ${R.ig.posts ? R.ig.posts.length : 0}, FB ${R.fb.posts.length} · erros: ${R.erros.length}`); R.erros.slice(0, 12).forEach(e => console.log('   ℹ️ ' + e));
+  console.log('📊 IG por publicação (data · formato · alcance · vistas · gostos · coment · guard · partilhas · seg. vistos):');
+  (R.ig.posts || []).forEach(x => console.log(`   ${x.ts.slice(5, 16)} ${String(x.fmt).padEnd(9)} alc ${x.reach ?? '-'} · vis ${x.views ?? '-'} · ♥ ${x.likes} · 💬 ${x.coment} · 🔖 ${x.saved ?? '-'} · ↗ ${x.shares ?? '-'} · ⏱ ${x.ig_reels_avg_watch_time != null ? (x.ig_reels_avg_watch_time / 1000).toFixed(1) + 's' : '-'}`));
+  console.log('📊 FB por publicação (data · formato · alcance · vistas · reações · coment · partilhas):');
+  R.fb.posts.forEach(x => console.log(`   ${x.ts.slice(5, 16)} ${String(x.fmt).padEnd(9)} alc ${x.alcance} · vis ${x.vistas} · 👍 ${x.reac} · 💬 ${x.coment} · ↗ ${x.partilhas}`));
+  for (const k of Object.keys(R.ig).concat(Object.keys(R.fb).map(k => 'fb.' + k))) { const v = k.startsWith('fb.') ? R.fb[k.slice(3)] : R.ig[k]; if (!/dia_/.test(k) || !v || !v.data) continue; const d = v.data[0] || {}; const vals = (d.values || []).map(x => x.value); const tot = d.total_value ? d.total_value.value : vals.reduce((a, b) => a + (+b || 0), 0); console.log(`📊 ${k}: total 28 dias = ${tot}${vals.length ? ' · por dia: ' + vals.slice(-14).join(',') : ''}`); }
   process.exit(0);
 }
 
