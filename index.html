@@ -4797,7 +4797,7 @@ try { Object.keys(localStorage).filter(k => (/^ceu_(tar_|tar3_|conf_|seen_|bddon
 // ===== Estúdio de posts, Tarot (3 cartas, casal, semana), ouvir o dia, ano astral, contagens, sonhos, visita guiada =====
 const SG = i => SIGNS[i].g + VS;
 const copyAny = async t => { try { await navigator.clipboard.writeText(t); toast('Legenda copiada 📋'); } catch (e) { if (copySync(t)) toast('Legenda copiada 📋'); else toast('Não deu para copiar'); } };
-const TAGS = '#horoscopo #signos #astrologia #zodiaco #tarot #lua';
+const TAGS = '#horoscopo #signos #astrologia #horoscopodiario #portugal'; // no máximo 5; #portugal ajuda a chegar a quem está cá
 const mondayOf = ds => dayStr(noonJd(ds) - ((wdOf(ds) + 6) % 7));
 
 // ---------- conteúdos ----------
@@ -7354,7 +7354,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '01.12.2026 12:00';
+const APP_VERSION = '03.12.2026 10:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

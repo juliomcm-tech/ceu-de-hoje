@@ -1,7 +1,7 @@
 // ===== Estúdio de posts, Tarot (3 cartas, casal, semana), ouvir o dia, ano astral, contagens, sonhos, visita guiada =====
 const SG = i => SIGNS[i].g + VS;
 const copyAny = async t => { try { await navigator.clipboard.writeText(t); toast('Legenda copiada 📋'); } catch (e) { if (copySync(t)) toast('Legenda copiada 📋'); else toast('Não deu para copiar'); } };
-const TAGS = '#horoscopo #signos #astrologia #zodiaco #tarot #lua';
+const TAGS = '#horoscopo #signos #astrologia #horoscopodiario #portugal'; // no máximo 5; #portugal ajuda a chegar a quem está cá
 const mondayOf = ds => dayStr(noonJd(ds) - ((wdOf(ds) + 6) % 7));
 
 // ---------- conteúdos ----------

@@ -153,7 +153,7 @@ const lisbon = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Eu
 // manhã: Top rápido (ranking animado) ou Top detalhado (todos os signos) — o que resultar melhor, alternando de vez em quando
 async function decideMorning() {
   if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
-  const { posts, stats, avg } = await igStats(), M = ['top', 'topdet', 'topcurto'];
+  const { posts, stats, avg } = await igStats(), M = new Date() < new Date('2026-12-17') ? ['topdet', 'topcurto'] : ['top', 'topdet', 'topcurto']; // até 17/12: experiência sem o Top simples (segurava só 1,8 s)
   M.forEach(f => console.log(`🧠 manhã · ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length})`}`));
   const last = (posts.find(x => M.includes(x.f[0])) || { f: [''] }).f[0], fresh = M.filter(f => !stats[f] || stats[f].length < 3);
   const pool = M.filter(f => f !== last), kind = fresh.length ? fresh.find(f => f !== last) || fresh[0] : Math.random() < 0.25 ? pool[Math.floor(Math.random() * pool.length)] : M.reduce((a, b) => (avg(b) > avg(a) ? b : a));
