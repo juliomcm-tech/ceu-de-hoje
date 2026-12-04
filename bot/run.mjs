@@ -159,9 +159,13 @@ async function decideMorning() {
   const pool = M.filter(f => f !== last), kind = fresh.length ? fresh.find(f => f !== last) || fresh[0] : Math.random() < 0.25 ? pool[Math.floor(Math.random() * pool.length)] : M.reduce((a, b) => (avg(b) > avg(a) ? b : a));
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
+// dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
+const ESPECIAIS = { '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
   const LUA = ['cabelo', 'unhas', 'pele', 'depilacao', 'fertilidade', 'romance', 'horta']; // 1.ª semana do mês: o calendário lunar para cada tipo de negócio
+  { const E = ESPECIAIS[hojeYMD()]; if (E && E.plano) { console.log('📌 Dia especial: ' + E.plano.kind + ' · ' + E.plano.theme); return E.plano; } }
   if (ev && ev.big) return { kind: 'evento', theme: '' };   // eclipse, Mercúrio retrógrado/direto, solstício ou equinócio
   if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
   if (ev) return { kind: 'evento', theme: '' };               // Lua Cheia/Nova, entrada do Sol num signo, outro retrógrado
@@ -250,6 +254,14 @@ function musica() {
   return `aevalsrc='0.05*${env}*(${voice(0)}+0.8*${voice(1)}+0.6*${voice(2)})+0.018*sin(2*PI*(${freq(0)})/2*t)':s=48000:c=stereo:d=90`;
 }
 // ---------- Respostas a comentários (corre de 3 em 3 horas) ----------
+async function fotoEspecial(page) {
+  const E = ESPECIAIS[hojeYMD()], F = E && E.foto, h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+  if (!F || (h < F.desde && !process.env.BOT_YMD)) return; const cap = await page.evaluate(F.cap); const dia = Date.now() - 20 * 3600e3;
+  if ((process.env.ONDE || 'ambos') !== 'facebook' && IG_ID) { const M = await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET'); if ((M.data || []).some(x => Date.parse(x.timestamp) > dia && (x.caption || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Instagram.');
+    else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Instagram'); else { const c = await graph(`/${IG_ID}/media`, { image_url: F.url, caption: cap }); for (let i = 0; i < 10; i++) { const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') break; await sleep(+process.env.BOT_POLL_MS || 5000); } console.log('📌 Instagram: foto especial ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); } }
+  if ((process.env.ONDE || 'ambos') !== 'instagram') { const P = await fbPosts(8); if (P.some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Facebook.');
+    else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Facebook'); else console.log('📌 Facebook: foto especial ' + (await graph(`/${PAGE_ID}/photos`, { url: F.url, caption: cap }, 'POST', PTOKEN)).id); }
+}
 async function respostas() {
   if (!PAGE_ID || !TOKEN) { console.log('Sem chaves: nada a fazer.'); return; }
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -258,6 +270,7 @@ async function respostas() {
   const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
   const pause = () => sleep(DRY ? 0 : 8000 + Math.random() * 17000);
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+  await fotoEspecial(page).catch(e => console.log('ℹ️ Publicação especial: ' + safe(e.message).slice(0, 160)));
   if (IG_ID) try {
     const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp,caption', limit: '8' }, 'GET');
     for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > old)) {
