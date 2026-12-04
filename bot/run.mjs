@@ -212,7 +212,7 @@ async function publishFacebook(buf, cap, imgs) {
   try {
     const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' }, 'POST', PTOKEN);
     await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf, {}, PTOKEN);
-    await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap }, 'POST', PTOKEN);
+    await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap, title: cap.split('\n')[0].replace(/[#].*$/, '').slice(0, 90).trim() }, 'POST', PTOKEN);
     if (THUMB) { for (let i = 0; i < 4; i++) { try { await sleep(i ? (+process.env.BOT_POLL_MS || 20000) : 8000); const f = new FormData(); f.append('access_token', PTOKEN); f.append('is_preferred', 'true'); f.append('source', new Blob([THUMB], { type: 'image/jpeg' }), 'capa.jpg');
       const r = await fetch(`${API}/${s.video_id}/thumbnails`, { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); if (r.ok && !j.error) { console.log('🖼️ Facebook: capa do reel definida'); break; } if (i === 3) console.log('ℹ️ Facebook: não deu para definir a capa (' + safe(JSON.stringify(j.error || j)).slice(0, 140) + ')'); } catch (e) { } } }
     return 'reel ' + s.video_id;
@@ -233,7 +233,7 @@ async function publishFacebook(buf, cap, imgs) {
 }
 async function publishInstagram(buf, cap) {
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
-  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
+  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
   await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
   for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
     await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
