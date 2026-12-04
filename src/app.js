@@ -739,12 +739,16 @@ const DAY_PALS = [['#7a5cff', '#2a1d6a'], ['#c2457a', '#2a0a20'], ['#2f8f9a', '#
 function dayPal(d = ST.date) { const n = Math.round(noonJd(d)); return DAY_PALS[((n % DAY_PALS.length) + DAY_PALS.length) % DAY_PALS.length]; }
 function reelBg(seed) { const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); bg(x, 1080, 1920, seed, dayPal()); wheel(x, 540, 960, 620, .05); return c; }
 // mostra cartões um a um: entra de baixo, zoom lento, sai a desvanecer; no fim, a marca
-function cardsFrame(ctx, base, cards, t, seg, labels) {
+function sparkles(ctx, t, n = 46) { // brilhos a flutuar devagar por cima do vídeo: dá movimento contínuo (o Facebook e o Instagram valorizam)
+  ctx.save(); for (let i = 0; i < n; i++) { const sx = (i * 977 % 1080), sy = (i * 613 % 1920), v = 14 + (i % 7) * 6, x = (sx + Math.sin(t * .7 + i) * 26 + 1080) % 1080, y = (sy - t * v + 1920 * 4) % 1920, a = .25 + .55 * (.5 + .5 * Math.sin(t * 2.3 + i * 1.7)), r = 1.2 + (i % 4) * .8;
+    ctx.globalAlpha = a; ctx.fillStyle = i % 3 ? '#fff6dd' : '#f2c76e'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); } ctx.restore(); }
+function cardsFrame(ctx, base, cards, t, seg, labels) { cardsFrame0(ctx, base, cards, t, seg, labels); sparkles(ctx, t); }
+function cardsFrame0(ctx, base, cards, t, seg, labels) {
   const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];
   if (t < n * seg && c.height / c.width > 1.6) { // slides 9:16: ocupam o ecrã todo e deslizam
-    const a = ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
+    const a = k === 0 ? 1 : ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); // o 1.º cartão já está à vista no 1.º fotograma (é a capa no Facebook) ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
   } else if (t < n * seg) {
-    const a = ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
+    const a = k === 0 ? 1 : ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
     ctx.save(); ctx.globalAlpha = a * out; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.drawImage(c, (W - w) / 2, y, w, h); ctx.restore();
     if (labels && labels[k]) { ctx.save(); ctx.globalAlpha = a * out; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe9a8'; ctx.font = '700 54px Manrope'; ctx.fillText(labels[k], W / 2, y - 50); ctx.restore(); }
   } else { const e = ease(Math.min(1, (t - n * seg) / .6)); ctx.save(); ctx.globalAlpha = e; ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 84px "Cormorant Garamond"'; ctx.fillText('Céu de Hoje', W / 2, H / 2 - 20); ctx.fillStyle = '#fff'; ctx.font = '600 40px Manrope'; ctx.fillText('O teu signo todos os dias', W / 2, H / 2 + 50); ctx.fillStyle = '#ffe9a8'; ctx.font = '700 36px Manrope'; ctx.fillText('ceudehoje.com', W / 2, H / 2 + 120); ctx.restore(); }

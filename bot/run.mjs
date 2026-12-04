@@ -209,6 +209,8 @@ async function publishFacebook(buf, cap, imgs) {
     const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' }, 'POST', PTOKEN);
     await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf, {}, PTOKEN);
     await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap }, 'POST', PTOKEN);
+    if (THUMB) { for (let i = 0; i < 4; i++) { try { await sleep(i ? (+process.env.BOT_POLL_MS || 20000) : 8000); const f = new FormData(); f.append('access_token', PTOKEN); f.append('is_preferred', 'true'); f.append('source', new Blob([THUMB], { type: 'image/jpeg' }), 'capa.jpg');
+      const r = await fetch(`${API}/${s.video_id}/thumbnails`, { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); if (r.ok && !j.error) { console.log('🖼️ Facebook: capa do reel definida'); break; } if (i === 3) console.log('ℹ️ Facebook: não deu para definir a capa (' + safe(JSON.stringify(j.error || j)).slice(0, 140) + ')'); } catch (e) { } } }
     return 'reel ' + s.video_id;
   } catch (e) { // plano B: o mesmo vídeo como publicação de vídeo normal na página
     console.log('ℹ️ O Facebook recusou o Reel (' + safe(e.message).slice(0, 200) + '). A publicar como vídeo normal…');
@@ -325,6 +327,7 @@ try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }
 const buf = await readFile(file); await unlink(raw).catch(() => {});
+let THUMB = null; try { const tf = path.join(out, `${v.name}-capa.jpg`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '2.6', '-i', file, '-frames:v', '1', '-q:v', '3', tf]); THUMB = await readFile(tf); } catch (e) { } // capa do reel no Facebook (um fotograma já sem o gancho)
 let storyBuf = null; if (v.story) { const sr = path.join(out, `${v.name}-story-sem-som.mp4`), sf = path.join(out, `${v.name}-story.mp4`); await writeFile(sr, Buffer.from(v.story, 'base64'));
   try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', sr, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,afade=t=in:d=1,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', sf]); } catch (e) { await writeFile(sf, await readFile(sr)); }
   storyBuf = await readFile(sf); await unlink(sr).catch(() => {}); console.log(`📱 Story: ${path.basename(sf)} (${(storyBuf.length / 1e6).toFixed(1)} MB)`); }
