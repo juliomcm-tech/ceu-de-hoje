@@ -219,8 +219,8 @@ function dzReply(text, si, cap, d, pickR) {
     return pickR([`${L}? Boa escolha ${EL_ICO[el]} Amanhã revelamos o que diz de ti ✨`, `${L}, anotado ${EL_ICO[el]} Amanhã vês se bate certo com o teu signo ✨`]); }
   if (/^🧩 Que signo sou eu/.test(cap) && si >= 0) { const E = enigmaFor(d); return si === E[0] ? pickR([`Acertaste! 🎯 Era mesmo ${SIGNS[si].n}.`, `Em cheio! 🎯 ${SIGNS[si].n}, claro.`]) : pickR(['Boa tentativa! 👀 A resposta aparece no fim do vídeo.', 'Quase! Vê o vídeo até ao fim 😉']); }
   if (/^🕵️ Qual é o intruso/.test(cap) && si >= 0) { const I = intrusoFor(d); return si === I.odd ? `Acertaste! 🕵️ Era ${SIGNS[si].n}: ${I.why}.` : pickR(['Boa tentativa! 👀 A resposta está no fim do vídeo.', 'Hmm, não é esse 😉 Vê o vídeo até ao fim.']); }
-  if (/^🎬 Dilema do dia/.test(cap)) { if (si >= 0) { const S = SIGNS[si].n; return pickR([`Resposta típica de ${S}: ${DZ_VIBE[si]} As melhores saem amanhã ✨`, `${S} a decidir ${DZ_VIBE[si]} Adorei! Amanhã mostramos as mais votadas ✨`, `Isto é muito ${S} 😄 Amanhã saem as respostas mais votadas ✨`]); }
-    return dzClean(text) ? pickR(['Adorei a resposta 😄 Amanhã mostramos as mais votadas ✨', 'Boa! 😄 E qual é o teu signo? As melhores respostas saem amanhã ✨']) : ''; }
+  if (/^🎬 Dilema do dia/.test(cap)) { if (si >= 0) { const S = SIGNS[si].n; return pickR([`Resposta típica de ${S}: ${DZ_VIBE[si]} As melhores saem no próximo dilema ✨`, `${S} a decidir ${DZ_VIBE[si]} Adorei! No próximo dilema mostramos as mais votadas ✨`, `Isto é muito ${S} 😄 No próximo dilema saem as mais votadas ✨`]); }
+    return dzClean(text) ? pickR(['Adorei a resposta 😄 No próximo dilema mostramos as mais votadas ✨', 'Boa! 😄 E qual é o teu signo? As melhores respostas saem no próximo dilema ✨']) : ''; }
   if (/^🔎 Encontra o/.test(cap) && /\d/.test(text)) return pickR(['Rápido! ⚡ Estás mesmo atento 👀', 'Olho de lince! 🔎', 'Boa! Em breve há outro desafio 😉']);
   return '';
 }
@@ -677,7 +677,7 @@ function dzTopPanel(ctx, P, top, y0, still, t, t0) {
 }
 function dilemaSpec(d, opt = {}) {
   const P = dilemaFor(d), C = DIL_CAT[P.c], top = (opt.top || []).slice(0, 3), prev = opt.prev ? dilemaFor(opt.prev) : null, T1 = top.length && prev ? 10 : 0, dur = T1 ? 19.5 : 11;
-  const cap = `🎬 Dilema do dia: ${P.q}\n\n${P.a ? `A) ${P.a}\nB) ${P.b}\n\n` : ''}E tu, o que farias? 👇 As respostas mais votadas aparecem amanhã ✨\n\n#signos #astrologia #dilema #zodiaco ${C[2]}`;
+  const cap = `🎬 Dilema do dia: ${P.q}\n\n${P.a ? `A) ${P.a}\nB) ${P.b}\n\n` : ''}E tu, o que farias? 👇 As respostas mais votadas aparecem no próximo dilema ✨\n\n#signos #astrologia #dilema #zodiaco ${C[2]}`;
   const frame = (ctx, t, still) => {
     const ph2 = T1 && !still ? dzEase((t - T1) / .6) : 0;
     if (ph2 < 1) { ctx.save(); ctx.globalAlpha = 1 - ph2; let y = dzHead(ctx, `${C[1]} · Dilema do dia`, '', 260); ctx.font = `90px ${EMOJI_F}`; ctx.textAlign = 'center'; ctx.fillText(C[0], 540, 400);
@@ -686,7 +686,7 @@ function dilemaSpec(d, opt = {}) {
       opts.forEach(([k, txt], i) => { const a = still ? 1 : dzEase((t - 1.4 - i * .8) / .45); if (a <= 0) return; const yy = y + i * 220 + (1 - a) * 50; ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(ctx, 90, yy, 900, 190, 38); ctx.fill(); ctx.strokeStyle = 'rgba(242,199,110,.55)'; ctx.lineWidth = 3; rr(ctx, 90, yy, 900, 190, 38); ctx.stroke();
         if (k.length === 1) { ctx.fillStyle = '#f2c76e'; ctx.beginPath(); ctx.arc(180, yy + 95, 52, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1b1030'; ctx.font = '800 56px Manrope'; ctx.textAlign = 'center'; ctx.fillText(k, 180, yy + 115); } else { ctx.font = `60px ${EMOJI_F}`; ctx.textAlign = 'center'; ctx.fillText(k, 180, yy + 117); }
         ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '600 44px Manrope'; const Lo = linesOf(ctx, txt, 700).slice(0, 2); Lo.forEach((l, j) => ctx.fillText(l, 262, yy + 111 + (j - (Lo.length - 1) / 2) * 54)); ctx.restore(); });
-      const e = still ? 1 : dzEase((t - 4.6) / .6); dzFoot(ctx, 'E tu, o que farias? 👇', 1660, e); if (e > 0) { ctx.save(); ctx.globalAlpha *= e; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 600 44px "Cormorant Garamond"'; ctx.fillText('As melhores respostas saem amanhã ✨', 540, 1732); ctx.restore(); }
+      const e = still ? 1 : dzEase((t - 4.6) / .6); dzFoot(ctx, 'E tu, o que farias? 👇', 1660, e); if (e > 0) { ctx.save(); ctx.globalAlpha *= e; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'italic 600 44px "Cormorant Garamond"'; ctx.fillText('As melhores respostas saem no próximo dilema ✨', 540, 1732); ctx.restore(); }
       ctx.restore(); }
     if (ph2 > 0) { ctx.save(); ctx.globalAlpha = ph2; dzTopPanel(ctx, prev, top, 250, false, t, T1 + .5); dzFoot(ctx, 'Obrigado por responderem 💛', 1790, dzEase((t - T1 - 4.5) / .6)); ctx.restore(); }
   };

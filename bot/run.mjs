@@ -37,6 +37,8 @@ async function make() {
     if (KIND === 'dilema') { const q = await dilemaOntem().catch(e => { console.log('ℹ️ Não consegui ler o dilema de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; }); if (q && q.found) { console.log(`🎬 Comentários ao dilema de ontem: ${q.items.length}`); job = { kind: 'dilema', theme: '', comments: q.items, prev: q.date }; } }
     if (KIND === 'manha') job = await decideMorning().catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): publico o Top.'); return { kind: 'top', theme: '' }; });
     else if (KIND === 'plano' || KIND === 'tarde') job = await decide(await page.evaluate(() => BOT_THEMES()), await page.evaluate(() => { const e = botEventToday(); return e ? { big: !!(e.eclipse || (e.type === 'estacao' && e.p === 'mercury') || (e.type === 'ingresso' && e.p === 'sun' && e.sign % 3 === 0)), title: evInfo(e).title } : null; })).catch(e => { console.log('🧠 Cérebro indisponível (' + e.message + '): sigo o plano da semana.'); return { kind: 'plano', theme: '' }; });
+    if (job.kind === 'dilema' && KIND !== 'dilema') { await dilemaRelatorio(page).catch(e => console.log('ℹ️ Sem relatório dos dilemas (' + safe(e.message).slice(0, 100) + ')'));
+      const q = await dilemaOntem().catch(e => { console.log('ℹ️ Não consegui ler o dilema anterior (' + safe(e.message).slice(0, 120) + ')'); return null; }); if (q && q.found) { console.log(`🎬 Comentários ao dilema anterior: ${q.items.length}`); job = { kind: 'dilema', theme: '', comments: q.items, prev: q.date }; } }
     console.log(`🎯 A criar: ${job.kind}${job.theme ? ' · ' + job.theme : ''}`);
     return await page.evaluate(j => botMake(j.kind, { theme: j.theme, answers: j.answers || [], date: j.date || '', comments: j.comments, prev: j.prev || '' }), job);
   } finally { await browser.close(); }
@@ -125,14 +127,14 @@ async function dilemaRelatorio(page) {
 // o dilema publicado entre 12 e 36 horas atrás e os comentários com gostos e respostas (para o top 3)
 async function dilemaOntem() {
   if (!PAGE_ID || !TOKEN) return null;
-  const now = Date.now(), ok = ts => now - Date.parse(ts) > 12 * 3600e3 && now - Date.parse(ts) < 36 * 3600e3, items = []; let date = '', found = false;
+  const now = Date.now(), ok = ts => now - Date.parse(ts) > 12 * 3600e3 && now - Date.parse(ts) < 80 * 3600e3, items = []; let date = '', found = false;
   if (IG_ID) { const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET').catch(() => ({})), M = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '10' }, 'GET');
-    for (const m of (M.data || []).filter(x => ok(x.timestamp) && FMT_OF(x.caption)[0] === 'dilema')) { found = true; date = date || lisDate(m.timestamp);
+    for (const m of (M.data || []).filter(x => ok(x.timestamp) && FMT_OF(x.caption)[0] === 'dilema').slice(0, 1)) { found = true; date = date || lisDate(m.timestamp);
       const C = await graph(`/${m.id}/comments`, { fields: 'text,username,like_count,replies{username}', limit: '100' }, 'GET');
       (C.data || []).filter(c => c.username !== me.username).forEach(c => items.push({ t: c.text, likes: c.like_count || 0, replies: ((c.replies && c.replies.data) || []).filter(r => r.username !== me.username).length, user: 'ig:' + c.username })); } }
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
   try { const P = { data: await fbPosts(10) };
-    for (const p of (P.data || []).filter(x => ok(x.created_time) && FMT_OF(x.message)[0] === 'dilema')) { found = true; date = date || lisDate(p.created_time);
+    for (const p of (P.data || []).filter(x => ok(x.created_time) && FMT_OF(x.message)[0] === 'dilema').slice(0, 1)) { found = true; date = date || lisDate(p.created_time);
       const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,like_count,comment_count', limit: '100' }, 'GET', PTOKEN);
       (C.data || []).filter(c => (c.from && c.from.id) !== PAGE_ID).forEach(c => items.push({ t: c.message, likes: c.like_count || 0, replies: c.comment_count || 0, user: 'fb:' + ((c.from && c.from.id) || c.id) })); } } catch (e) { console.log('ℹ️ Facebook: não li os comentários do dilema (' + safe(e.message).slice(0, 120) + ')'); }
   return { found, date, items };
@@ -175,6 +177,8 @@ async function decide(themes, ev) {
   if (wd === 4) { const q = await perguntaRecente().catch(e => { console.log('ℹ️ Não consegui ler a pergunta de ontem (' + safe(e.message).slice(0, 120) + ')'); return null; });   // …quinta: a revelação, com o que as pessoas responderam
     if (q ? q.found : dom !== 8) { if (q) console.log(`🤔 Respostas à pergunta de ontem: ${q.answers.length} comentários`); return { kind: 'resposta', theme: '', answers: q ? q.answers : [], date: q ? q.date : '' }; }
     console.log('🤔 Ontem não houve pergunta do signo: o cérebro escolhe outro formato.'); }
+  // experiência (até 18 dez): à noite sai o dilema do dia, com o top 3 das respostas ao anterior; os dias especiais acima continuam primeiro
+  if (hojeYMD() < '2026-12-19' && !process.env.BOT_BRAIN) { console.log('🎬 Experiência: dilema à noite (até 18 dez)'); return { kind: 'dilema', theme: '' }; }
   if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
   const { posts, stats, avg } = await igStats();
   try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
