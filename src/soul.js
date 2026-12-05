@@ -591,6 +591,7 @@ function soulWelcome(force, after) {
     if (after) after(); else openSoul();
   };
   if ($('#wSkip')) $('#wSkip').onclick = () => { store.set('ceu_welcome', todayStr()); dlg.close(); };
+  if (!force) dlg.addEventListener('close', () => { if (!store.get('ceu_welcome')) store.set('ceu_welcome', todayStr()); }, { once: true }); // fechar com o «voltar» também conta como «agora não»: não volta a aparecer a cada visita
   return true;
 }
 
