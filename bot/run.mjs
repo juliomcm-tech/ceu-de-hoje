@@ -305,6 +305,11 @@ if (KIND === 'respostas') { await respostas(); process.exit(0); }
 // estatísticas (só leitura): Instagram e Facebook, por publicação e por formato; grava out/estatisticas.json
 if (KIND === 'estatisticas') {
   const R = { quando: new Date().toISOString(), ig: {}, fb: {}, erros: [] }, tryG = async (k, f) => { try { return await f(); } catch (e) { R.erros.push(k + ': ' + safe(e.message).slice(0, 160)); return null; } };
+  { try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+    const V = await tryG('fb reels estado', () => graph(`/${PAGE_ID}/video_reels`, { fields: 'id,created_time,status,published,permalink_url,description', limit: '6' }, 'GET', PTOKEN));
+    (V && V.data || []).forEach(v => console.log('🎞️ FB reel', v.created_time, 'publicado=' + v.published, JSON.stringify(v.status || {}).slice(0, 220), (v.description || '').split('\n')[0].slice(0, 50)));
+    const F = await tryG('fb feed', () => graph(`/${PAGE_ID}/feed`, { fields: 'id,created_time,message,is_published', limit: '6' }, 'GET', PTOKEN));
+    (F && F.data || []).forEach(v => console.log('📰 FB feed', v.created_time, (v.message || '').split('\n')[0].slice(0, 50))); }
   if (IG_ID) {
     R.ig.conta = await tryG('ig conta', () => graph(`/${IG_ID}`, { fields: 'username,followers_count,follows_count,media_count' }, 'GET'));
     const M = await tryG('ig media', () => graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp,media_type,media_product_type,like_count,comments_count', limit: '60' }, 'GET'));
