@@ -930,7 +930,7 @@ function soulMilestone(prevN) { // marcos novos depois de ler uma carta
 }
 function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
   const m = soulDayMsg(o), st = soulStars(), ppl = soulTodayPeople();
-  return `<div class="soulwant soultoday"><b>☀️ A tua alma hoje</b><p class="stmsg">${esc(m.txt)}</p><p class="note">Lua em ${SIGNS[m.tm].n} · dia pessoal ${m.pd}: ${SOUL_PDAY[m.pd]}</p>
+  return `<div class="soulwant soultoday"><b>☀️ A tua alma hoje</b><p class="stmsg">${esc(m.txt)}</p><p class="note">Lua em ${SIGNS[m.tm].n} · número do dia ${m.pd}: ${SOUL_PDAY[m.pd]}</p>
     ${ppl.length ? `<div class="stppl"><b>💞 O dia de vocês</b>${ppl.slice(0, 8).map(x => `<p><span>${x.ic}</span> <b>${esc(x.nm)}</b>: ${esc(x.txt)}</p>`).join('')}</div>` : ''}
     <div class="stcol"><b>✦ A tua constelação de ligações</b>${soulStarsSVG(st.n)}<div class="sstwho" id="sstWho" hidden></div><p>${st.n ? `<b>${st.n}</b> ${st.n === 1 ? 'estrela acesa' : 'estrelas acesas'}${st.l3 ? ` · ${st.l3} alma${st.l3 > 1 ? 's' : ''} gémea${st.l3 > 1 ? 's' : ''} ✨` : ''}` : 'Ainda nenhuma estrela: cada carta que lês acende uma.'}${st.next ? ` · faltam ${st.next[0] - st.n} para «${st.next[1]}»` : ''}</p>${st.n ? '<div class="sttwo"><button class="btn" id="stShare">📤 Partilhar</button><button class="btn" id="stTat">🖋️ Criar tatuagem</button></div>' : ''}</div></div>`;
 }

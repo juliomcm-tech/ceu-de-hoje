@@ -4680,7 +4680,7 @@ function cardForYou(i) {
   out.push(`🪐 É regida ${typeof r === 'number' ? 'pelo signo de ' + SIGNS[r].n : /^o /.test(r) ? 'pelo ' + r.slice(2) : /^a /.test(r) ? 'pela ' + r.slice(2) : 'por ' + r}.`);
   if (me.d) { const ss = profSign(me); if (r === ss) out.push(`✨ É a carta do teu signo! Hoje é um dia muito teu: confia em ti.`); else if (typeof r === 'number' && SIGNS[r].el === SIGNS[ss].el) out.push(`💫 É do mesmo elemento que o teu ${SIGNS[ss].n} (${SIGNS[ss].el}): a mensagem chega-te com facilidade.`); }
   out.push(`🌙 Com a Lua hoje em ${ms.n}, ${{ fogo: 'a energia é de ação: não deixes a mensagem para amanhã', terra: 'transforma a mensagem em algo prático e concreto', ar: 'fala sobre ela com alguém: as conversas trazem respostas', agua: 'sente-a: a resposta vem pelas emoções e pela intuição' }[ms.el]}.`);
-  try { const pd = numDay(me.d || '2000-01-01', todayStr()); if (me.d && typeof DAY_MEAN !== 'undefined') out.push(`🔢 O teu dia pessoal é ${pd}: ${DAY_MEAN[pd]}.`); } catch (e) { }
+  try { const pd = numDay(me.d || '2000-01-01', todayStr()); if (me.d && typeof DAY_MEAN !== 'undefined') out.push(`🔢 O teu número do dia é o ${pd}: ${DAY_MEAN[pd]}.`); } catch (e) { }
   return out;
 }
 const tarOpened = () => store.get('ceu_tar_' + todayStr()) === '1';
@@ -7359,13 +7359,13 @@ function soulMilestone(prevN) { // marcos novos depois de ler uma carta
 }
 function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
   const m = soulDayMsg(o), st = soulStars(), ppl = soulTodayPeople();
-  return `<div class="soulwant soultoday"><b>☀️ A tua alma hoje</b><p class="stmsg">${esc(m.txt)}</p><p class="note">Lua em ${SIGNS[m.tm].n} · dia pessoal ${m.pd}: ${SOUL_PDAY[m.pd]}</p>
+  return `<div class="soulwant soultoday"><b>☀️ A tua alma hoje</b><p class="stmsg">${esc(m.txt)}</p><p class="note">Lua em ${SIGNS[m.tm].n} · número do dia ${m.pd}: ${SOUL_PDAY[m.pd]}</p>
     ${ppl.length ? `<div class="stppl"><b>💞 O dia de vocês</b>${ppl.slice(0, 8).map(x => `<p><span>${x.ic}</span> <b>${esc(x.nm)}</b>: ${esc(x.txt)}</p>`).join('')}</div>` : ''}
     <div class="stcol"><b>✦ A tua constelação de ligações</b>${soulStarsSVG(st.n)}<div class="sstwho" id="sstWho" hidden></div><p>${st.n ? `<b>${st.n}</b> ${st.n === 1 ? 'estrela acesa' : 'estrelas acesas'}${st.l3 ? ` · ${st.l3} alma${st.l3 > 1 ? 's' : ''} gémea${st.l3 > 1 ? 's' : ''} ✨` : ''}` : 'Ainda nenhuma estrela: cada carta que lês acende uma.'}${st.next ? ` · faltam ${st.next[0] - st.n} para «${st.next[1]}»` : ''}</p>${st.n ? '<div class="sttwo"><button class="btn" id="stShare">📤 Partilhar</button><button class="btn" id="stTat">🖋️ Criar tatuagem</button></div>' : ''}</div></div>`;
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '05.12.2026 09:35';
+const APP_VERSION = '05.12.2026 10:05';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
