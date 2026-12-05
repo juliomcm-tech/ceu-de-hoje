@@ -1727,7 +1727,7 @@ function cardsFrame(ctx, base, cards, t, seg, labels) { cardsFrame0(ctx, base, c
 function cardsFrame0(ctx, base, cards, t, seg, labels) {
   const W = 1080, H = 1920; ctx.drawImage(base, 0, 0); const n = cards.length, k = Math.min(n - 1, Math.floor(t / seg)), lt = t - k * seg, c = cards[k];
   if (t < n * seg && c.height / c.width > 1.6) { // slides 9:16: ocupam o ecrã todo e deslizam
-    const a = k === 0 ? 1 : ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); // o 1.º cartão já está à vista no 1.º fotograma (é a capa no Facebook) ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
+    const a = k === 0 ? 1 : ease(Math.min(1, lt / .45)), z = 1 + .025 * (lt / seg); /* o 1.º cartão já está à vista no 1.º fotograma (é a capa no Facebook) */ ctx.save(); ctx.globalAlpha = a; const w = W * z, h = H * z; ctx.drawImage(c, (W - w) / 2 + (1 - a) * 120, (H - h) / 2, w, h); ctx.restore(); if (k > 0 && a < 1) { ctx.save(); ctx.globalAlpha = 1 - a; ctx.drawImage(cards[k - 1], -a * 120, 0, W, H); ctx.restore(); }
   } else if (t < n * seg) {
     const a = k === 0 ? 1 : ease(Math.min(1, lt / .5)), out = lt > seg - .35 && k < n - 1 ? (seg - lt) / .35 : 1, z = 1 + .04 * (lt / seg), w = 960 * z, h = c.height * w / c.width, y = (H - h) / 2 + 40 + (1 - a) * 160;
     ctx.save(); ctx.globalAlpha = a * out; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.drawImage(c, (W - w) / 2, y, w, h); ctx.restore();
@@ -7365,7 +7365,7 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '05.12.2026 00:30';
+const APP_VERSION = '05.12.2026 09:35';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
