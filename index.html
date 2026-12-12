@@ -1989,13 +1989,21 @@ function capBday(Bd) {
 // Vídeo: primeiro MP4 verdadeiro (WebCodecs, fotograma a fotograma: fluido mesmo em telemóveis lentos e com duração certa);
 // se o navegador não suportar, cai para a gravação em tempo real (MediaRecorder).
 function loadMuxer() { if (window.Mp4Muxer) return Promise.resolve(true); return new Promise(r => { const s = document.createElement('script'); s.src = 'mp4-muxer.min.js'; s.onload = () => r(!!window.Mp4Muxer); s.onerror = () => r(false); document.head.appendChild(s); }); }
-async function encodeMp4(drawFn, dur, W, H, btn, label) {
+// música de fundo (opcional) para os vídeos: descodificada uma vez e codificada em AAC junto com o vídeo
+async function audioBuf(url) { try { if (!url || !('AudioEncoder' in window)) return null; const ab = await (await fetch(url)).arrayBuffer(), ac = new OfflineAudioContext(2, 48000, 48000); return await ac.decodeAudioData(ab); } catch (e) { console.warn('audio', e); return null; } }
+async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
   if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
   const fps = 30; let cfg = null;
   for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: 12e6, framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
   if (!cfg || !(await loadMuxer())) return null;
-  const { Muxer, ArrayBufferTarget } = Mp4Muxer, target = new ArrayBufferTarget(), muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
-  let err = null; const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); enc.configure(cfg);
+  let err = null, AB = await audioBuf(audUrl), acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
+  let acod = 'aac'; if (AB) { try { if (!(await AudioEncoder.isConfigSupported(acfg)).supported) { acfg = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }; acod = 'opus'; if (!(await AudioEncoder.isConfigSupported(acfg)).supported) AB = null; } } catch (e) { AB = null; } }
+  const { Muxer, ArrayBufferTarget } = Mp4Muxer, target = new ArrayBufferTarget(), muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: fps }, ...(AB ? { audio: { codec: acod, numberOfChannels: 2, sampleRate: 48000 } } : {}), fastStart: 'in-memory' });
+  let aenc = null; if (AB) { aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e }); aenc.configure(acfg); }
+  const encAudio = () => { if (!aenc) return; const R = 48000, total = Math.round(dur * R), L0 = AB.getChannelData(0), L1 = AB.numberOfChannels > 1 ? AB.getChannelData(1) : L0, n0 = L0.length, CH = 4800;
+    for (let i = 0; i < total; i += CH) { const n = Math.min(CH, total - i), d = new Float32Array(n * 2); for (let k = 0; k < n; k++) { const j = (i + k) % n0, tt = (i + k) / R, g = Math.min(1, tt / .6, (dur - tt) / 2); d[k] = L0[j] * g; d[n + k] = L1[j] * g; }
+      const a = new AudioData({ format: 'f32-planar', sampleRate: R, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / R), data: d }); aenc.encode(a); a.close(); } };
+  const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); enc.configure(cfg);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'), N = Math.round(dur * fps), old = btn ? btn.textContent : '';
   if (btn) btn.disabled = true;
   try {
@@ -2006,12 +2014,12 @@ async function encodeMp4(drawFn, dur, W, H, btn, label) {
       while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
       if (n % 6 === 0) { if (btn) btn.textContent = `${label} ${Math.round(n / N * 100)}%`; await new Promise(r => setTimeout(r, 0)); }
     }
-    await enc.flush(); if (err) throw err; muxer.finalize();
-  } finally { try { enc.close(); } catch (e) { } if (btn) { btn.disabled = false; btn.textContent = old; } }
+    encAudio(); await enc.flush(); if (aenc) await aenc.flush(); if (err) throw err; muxer.finalize();
+  } finally { try { enc.close(); } catch (e) { } try { aenc && aenc.close(); } catch (e) { } if (btn) { btn.disabled = false; btn.textContent = old; } }
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
 }
-async function recordAnim(drawFn, dur, W, H, btn, label) {
-  try { const v = await encodeMp4(drawFn, dur, W, H, btn, label); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
+async function recordAnim(drawFn, dur, W, H, btn, label, audUrl) {
+  try { const v = await encodeMp4(drawFn, dur, W, H, btn, label, audUrl); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
   const mime = reelMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Este iPhone ainda não grava vídeo aqui: atualiza o iOS ou partilha a imagem' : 'Este navegador não grava vídeo: experimenta o Chrome', 6000); return null; }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, 0);
   const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 12e6 }), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -6342,7 +6350,7 @@ function openFesta(kind) {
   $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; upd(); };
   dlg.querySelector('[data-x]').onclick = () => dlg.close();
   $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], fesCap(kind, st.si)); };
-  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
+  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
   if (!dlg.open) dlg.showModal(); upd(); advSnow(dlg);
 }
 // botão no topo (ao lado da árvore): 🎁 no Natal, 🥂 no Ano Novo

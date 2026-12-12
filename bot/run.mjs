@@ -348,13 +348,19 @@ const v = await make();
 await mkdir(out, { recursive: true });
 const raw = path.join(out, `${v.name}-sem-som.${v.ext}`), file = path.join(out, `${v.name}.${v.ext}`);
 await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap); for (const [i, b] of (v.imgs || []).entries()) await writeFile(path.join(out, `${v.name}-cartao-${i + 1}.jpg`), Buffer.from(b, 'base64'));
-try { // pista de áudio silenciosa e «faststart»: o Instagram aceita melhor
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
+// música das festas (Suno, original): Natal 18–26 dez e nos reels «natal»; Ano Novo 27 dez – 1 jan e nos reels «ano»
+const musFesta = nm => { const md = hojeYMD().slice(5), f = /^natal/.test(nm) || (md >= '12-18' && md <= '12-26') ? 'natal' : /^ano-/.test(nm) || md >= '12-27' || md <= '01-01' ? 'ano-novo' : ''; return f ? fileURLToPath(new URL(`../musica/${f}.mp3`, import.meta.url)) : ''; };
+const durOf = f => { try { return parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) || 0; } catch (e) { return 0; } };
+const comMusica = (src, dst, nm) => { const m = musFesta(nm); if (!m) return false; try { const d = durOf(src); if (!d) return false; const fo = Math.max(0, d - 2.5).toFixed(2);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-i', m, '-i', m, '-filter_complex', `[1:a][2:a]acrossfade=d=3[mm];[mm]atrim=0:${d.toFixed(2)},afade=t=in:d=0.6,afade=t=out:st=${fo}:d=2.5[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', dst]);
+  console.log('🎵 Música das festas: ' + path.basename(m)); return true; } catch (e) { console.log('ℹ️ Sem música das festas (' + String(e.message).slice(0, 80) + ')'); return false; } };
+try { // pista de áudio e «faststart»: o Instagram aceita melhor
+  if (!comMusica(raw, file, v.name)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }
 const buf = await readFile(file); await unlink(raw).catch(() => {});
 let THUMB = null; try { const tf = path.join(out, `${v.name}-capa.jpg`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '2.6', '-i', file, '-frames:v', '1', '-q:v', '3', tf]); THUMB = await readFile(tf); } catch (e) { } // capa do reel no Facebook (um fotograma já sem o gancho)
 let storyBuf = null; if (v.story) { const sr = path.join(out, `${v.name}-story-sem-som.mp4`), sf = path.join(out, `${v.name}-story.mp4`); await writeFile(sr, Buffer.from(v.story, 'base64'));
-  try { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', sr, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,afade=t=in:d=1,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', sf]); } catch (e) { await writeFile(sf, await readFile(sr)); }
+  try { if (!comMusica(sr, sf, v.name)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', sr, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,afade=t=in:d=1,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', sf]); } catch (e) { await writeFile(sf, await readFile(sr)); }
   storyBuf = await readFile(sf); await unlink(sr).catch(() => {}); console.log(`📱 Story: ${path.basename(sf)} (${(storyBuf.length / 1e6).toFixed(1)} MB)`); }
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
