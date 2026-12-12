@@ -129,7 +129,7 @@ function fesFogo(x, t, o) {
   const ra = o.reel ? 0 : fesEase(fesE(t, 3.4, 4.2)); if (ra) { x.save(); x.globalAlpha = ra; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.08)'; rr(x, 70, 1220, 940, 150, 32); x.fill(); x.fillStyle = '#ffd98a'; x.font = '800 26px Manrope'; x.fillText('✨ O TEU RITUAL DA MEIA-NOITE', 540, 1270); x.fillStyle = '#fff'; x.font = '600 40px "Cormorant Garamond"'; linesOf(x, A[3], 880).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 1322 + i * 44)); x.restore(); }
   if (!o.reel) { fesText(x, { to: o.to, msg: o.msg, de: o.de }, 1470, t, 4.2, '', '#fff'); fesBrand(x, t, 4.6); }
 }
-const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 13], ['bola', '🎄 Bola de Natal', fesBola, 12]], ano: [['fogo', '🎆 Fogo de artifício', fesFogo, 15]] };
+const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 17], ['bola', '🎄 Bola de Natal', fesBola, 16]], ano: [['fogo', '🎆 Fogo de artifício', fesFogo, 19]] };
 function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si]; }
 function fesCap(kind, si) { return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de Aqua Splash e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}`; }
 // janela do postal
@@ -163,15 +163,15 @@ function fesBtnInit() { try { const hm = /#postal-(natal|ano)/.exec(location.has
 // ---------- robô: reels de Natal e de Ano Novo ----------
 // percorre os 12 signos (constelação ou símbolo), acaba com o convite para fazer o postal
 async function fesReel(kind) {
-  await fontsReady(); const per = kind === 'ano' ? 3.6 : 2.8, n = 12, T1 = 1.6, Tend = T1 + n * per;
+  await fontsReady(); const per = kind === 'ano' ? 5 : 4, n = 12, T1 = 1.6, Tend = T1 + n * per;
   const draw = (x, t) => { const W = 1080, H = 1920, k = Math.min(n - 1, Math.max(0, Math.floor((t - T1) / per))), lt = t - T1 - k * per;
     if (kind === 'ano') { fesFogo(x, t < T1 ? 0 : 3.4 + lt, { si: k, msg: '', reel: 1 }); if (t >= T1) { x.save(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 54px "Cormorant Garamond"'; x.fillText(`${SIGNS[k].n}: entra de ${FES_ANO[k][0]}`, 540, 1290); x.fillStyle = '#ffe9a8'; x.font = 'italic 600 44px "Cormorant Garamond"'; linesOf(x, FES_ANO[k][3], 900).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 1360 + i * 50)); x.restore(); } }
-    else { fesNoiteBg(x, t < T1 ? 0 : lt * 1.8 + .3, k, .3); x.save(); x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 120px "Cormorant Garamond"'; x.fillText('Feliz Natal', 540, 1420); if (t >= T1) { x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '600 52px "Cormorant Garamond"'; x.fillText('a todos os ' + ['Carneiros', 'Touros', 'Gémeos', 'Caranguejos', 'Leões', 'Virgens', 'Balanças', 'Escorpiões', 'Sagitários', 'Capricórnios', 'Aquários', 'Peixes'][k] + ' ✨', 540, 1510); } x.restore(); }
+    else { fesNoiteBg(x, t < T1 ? 0 : lt * 1.4 + .3, k, .3); x.save(); x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 120px "Cormorant Garamond"'; x.fillText('Feliz Natal', 540, 1420); if (t >= T1) { x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '600 52px "Cormorant Garamond"'; x.fillText('a todos os ' + ['Carneiros', 'Touros', 'Gémeos', 'Caranguejos', 'Leões', 'Virgens', 'Balanças', 'Escorpiões', 'Sagitários', 'Capricórnios', 'Aquários', 'Peixes'][k] + ' ✨', 540, 1510); } x.restore(); }
 
     const e = fesE(t, Tend - .2, Tend + .6); if (e) { x.save(); x.globalAlpha = e; x.fillStyle = 'rgba(8,10,30,.88)'; rr(x, 70, 1300, 940, 330, 40); x.fill(); x.strokeStyle = 'rgba(242,199,110,.6)'; x.lineWidth = 3; rr(x, 70, 1300, 940, 330, 40); x.stroke(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 56px "Cormorant Garamond"';
       (kind === 'ano' ? ['Cada signo tem a sua cor', 'e o seu ritual para a meia-noite 🥂'] : ['Envia um postal com a constelação', 'do signo de quem gostas 💌']).forEach((l, i) => x.fillText(l, 540, 1410 + i * 66)); x.fillStyle = '#ffd98a'; x.font = '700 36px Manrope'; x.fillText('Grátis em ceudehoje.com', 540, 1580); x.restore(); }
     brandFoot(x, 1080, 1920); drawHook(x, t, kind === 'ano' ? 'Qual é a cor do\nteu signo para 2027? 🥂' : 'A tua constelação\nde Natal ✨'); };
-  const r = await recordAnim(draw, Tend + 5, 1080, 1920, null, '');
+  const r = await recordAnim(draw, Tend + 6, 1080, 1920, null, '');
   const cap = kind === 'ano' ? `🥂 Feliz ${fesYear()}!\n\nAs cores de ${fesYear()} são o Aqua Splash (a cor Pantone do ano) e o laranja, e cada signo tem a sua:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\n💌 Faz um postal de Ano Novo com o signo de quem gostas: ceudehoje.com\n\n#anonovo #signos #astrologia #reveillon #portugal`
     : `🎄 Feliz Natal! ✨\n\nCada signo tem a sua constelação no céu de Natal. Encontraste a tua?\n\n💌 Envia um postal de Natal com a constelação do signo de quem gostas, grátis: ceudehoje.com\n\n#natal #feliznatal #signos #astrologia #portugal`;
   return r ? { r, cap } : null;
