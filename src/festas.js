@@ -160,7 +160,7 @@ function openFesta(kind) {
   $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; upd(); };
   dlg.querySelector('[data-x]').onclick = () => dlg.close();
   $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], fesCap(kind, st.si)); };
-  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
+  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
   if (!dlg.open) dlg.showModal(); upd(); advSnow(dlg);
 }
 // botão no topo (ao lado da árvore): 🎁 no Natal, 🥂 no Ano Novo

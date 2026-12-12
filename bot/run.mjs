@@ -349,11 +349,13 @@ await mkdir(out, { recursive: true });
 const raw = path.join(out, `${v.name}-sem-som.${v.ext}`), file = path.join(out, `${v.name}.${v.ext}`);
 await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap); for (const [i, b] of (v.imgs || []).entries()) await writeFile(path.join(out, `${v.name}-cartao-${i + 1}.jpg`), Buffer.from(b, 'base64'));
 // música das festas (Suno, original): Natal 18–26 dez e nos reels «natal»; Ano Novo 27 dez – 1 jan e nos reels «ano»
-const musFesta = nm => { const md = hojeYMD().slice(5), f = /^natal/.test(nm) || (md >= '12-18' && md <= '12-26') ? 'natal' : /^ano-/.test(nm) || md >= '12-27' || md <= '01-01' ? 'ano-novo' : ''; return f ? fileURLToPath(new URL(`../musica/${f}.mp3`, import.meta.url)) : ''; };
+// fora das festas: a música da Céu de Hoje (Suno, afinada a 432 Hz), alternando por dia e começando num trecho diferente
+const DIA = Math.floor(Date.parse(hojeYMD() + 'T12:00:00Z') / 864e5);
+const musFesta = nm => { const md = hojeYMD().slice(5), f = /^natal/.test(nm) || (md >= '12-18' && md <= '12-26') ? 'natal' : /^ano-/.test(nm) || md >= '12-27' || md <= '01-01' ? 'ano-novo' : `ceu-${1 + DIA % 2}`; return fileURLToPath(new URL(`../musica/${f}.mp3`, import.meta.url)); };
 const durOf = f => { try { return parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) || 0; } catch (e) { return 0; } };
-const comMusica = (src, dst, nm) => { const m = musFesta(nm); if (!m) return false; try { const d = durOf(src); if (!d) return false; const fo = Math.max(0, d - 2.5).toFixed(2);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-i', m, '-i', m, '-filter_complex', `[1:a][2:a]acrossfade=d=3[mm];[mm]atrim=0:${d.toFixed(2)},afade=t=in:d=0.6,afade=t=out:st=${fo}:d=2.5[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', dst]);
-  console.log('🎵 Música das festas: ' + path.basename(m)); return true; } catch (e) { console.log('ℹ️ Sem música das festas (' + String(e.message).slice(0, 80) + ')'); return false; } };
+const comMusica = (src, dst, nm) => { const m = musFesta(nm); if (!m) return false; try { const d = durOf(src), md = durOf(m); if (!d || !md) return false; const fo = Math.max(0, d - 2.5).toFixed(2), off = md > d + 15 && !/natal|ano-novo/.test(m) ? Math.round((DIA * 37.7) % (md - d - 8)) : 0;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-ss', String(off), '-i', m, '-i', m, '-filter_complex', `[1:a][2:a]acrossfade=d=3[mm];[mm]atrim=0:${d.toFixed(2)},afade=t=in:d=0.6,afade=t=out:st=${fo}:d=2.5[a]`, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', dst]);
+  console.log('🎵 Música: ' + path.basename(m) + (off ? ` (a partir de ${off} s)` : '')); return true; } catch (e) { console.log('ℹ️ Sem música própria (' + String(e.message).slice(0, 80) + ')'); return false; } };
 try { // pista de áudio e «faststart»: o Instagram aceita melhor
   if (!comMusica(raw, file, v.name)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-f', 'lavfi', '-i', musica(), '-filter:a', 'lowpass=f=2400,aecho=0.8:0.7:140|380:0.25|0.18,afade=t=in:d=1.2,volume=4.5', '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', file]);
 } catch (e) { console.log('ffmpeg não disponível: publico o vídeo sem pista de áudio'); await writeFile(file, await readFile(raw)); }

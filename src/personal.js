@@ -220,7 +220,10 @@ async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
   } finally { try { enc.close(); } catch (e) { } try { aenc && aenc.close(); } catch (e) { } if (btn) { btn.disabled = false; btn.textContent = old; } }
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
 }
+// música de fundo dos vídeos feitos na app: Natal / Ano Novo nas festas; fora disso, a música da Céu de Hoje (432 Hz). O robô (navigator.webdriver) junta a música depois.
+function appMusic() { if (navigator.webdriver) return ''; const d = todayStr(), md = d.slice(5); if (md >= '12-18' && md <= '12-26') return 'musica/natal.mp3'; if (md >= '12-27' || md <= '01-01') return 'musica/ano-novo.mp3'; return `musica/ceu-${1 + Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) % 2}-app.mp3`; }
 async function recordAnim(drawFn, dur, W, H, btn, label, audUrl) {
+  if (audUrl === undefined) audUrl = appMusic();
   try { const v = await encodeMp4(drawFn, dur, W, H, btn, label, audUrl); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
   const mime = reelMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Este iPhone ainda não grava vídeo aqui: atualiza o iOS ou partilha a imagem' : 'Este navegador não grava vídeo: experimenta o Chrome', 6000); return null; }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, 0);

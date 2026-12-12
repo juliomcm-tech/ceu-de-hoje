@@ -2018,7 +2018,10 @@ async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
   } finally { try { enc.close(); } catch (e) { } try { aenc && aenc.close(); } catch (e) { } if (btn) { btn.disabled = false; btn.textContent = old; } }
   return { blob: new Blob([target.buffer], { type: 'video/mp4' }), ext: 'mp4' };
 }
+// música de fundo dos vídeos feitos na app: Natal / Ano Novo nas festas; fora disso, a música da Céu de Hoje (432 Hz). O robô (navigator.webdriver) junta a música depois.
+function appMusic() { if (navigator.webdriver) return ''; const d = todayStr(), md = d.slice(5); if (md >= '12-18' && md <= '12-26') return 'musica/natal.mp3'; if (md >= '12-27' || md <= '01-01') return 'musica/ano-novo.mp3'; return `musica/ceu-${1 + Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) % 2}-app.mp3`; }
 async function recordAnim(drawFn, dur, W, H, btn, label, audUrl) {
+  if (audUrl === undefined) audUrl = appMusic();
   try { const v = await encodeMp4(drawFn, dur, W, H, btn, label, audUrl); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
   const mime = reelMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Este iPhone ainda não grava vídeo aqui: atualiza o iOS ou partilha a imagem' : 'Este navegador não grava vídeo: experimenta o Chrome', 6000); return null; }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, 0);
@@ -6356,7 +6359,7 @@ function openFesta(kind) {
   $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; upd(); };
   dlg.querySelector('[data-x]').onclick = () => dlg.close();
   $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], fesCap(kind, st.si)); };
-  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
+  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
   if (!dlg.open) dlg.showModal(); upd(); advSnow(dlg);
 }
 // botão no topo (ao lado da árvore): 🎁 no Natal, 🥂 no Ano Novo
