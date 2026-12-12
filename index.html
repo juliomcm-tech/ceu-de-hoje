@@ -6243,6 +6243,9 @@ const FES_ANO = [
   ['azul-elétrico', '#3a7bf2', 'Uma mensagem a um velho amigo', 'Manda uma mensagem a alguém com quem não falas há muito.', 'Que 2027 te traga liberdade e amigos novos.'],
   ['lilás', '#b89be6', 'Mãos na água logo no dia 1', 'No dia 1, molha as mãos (ou os pés, no mar!) para lavar o ano velho.', 'Que 2027 realize um sonho teu.']
 ];
+// fundos opcionais em imagem (festas/noite.jpg, bola.jpg, fogo.jpg): se existirem, substituem o céu e a paisagem desenhados
+const FES_IMG = {}; let FES_IMGP = null;
+function fesImgs() { if (!FES_IMGP) FES_IMGP = Promise.all(['noite', 'bola', 'fogo'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { FES_IMG[k] = im; r(); }; im.onerror = () => r(); im.src = 'festas/' + k + '.jpg'; }))); return FES_IMGP; }
 const fesD = () => { const d = todayStr(); return { m: +d.slice(5, 7), d: +d.slice(8, 10) }; };
 function fesKind() { const { m, d } = fesD(); if (m === 12 && d >= 18 && d <= 26) return 'natal'; if ((m === 12 && d >= 27) || (m === 1 && d <= 2)) return 'ano'; return ''; }
 const fesYear = () => { const { m } = fesD(), y = +todayStr().slice(0, 4); return m === 1 ? y : y + 1; };
@@ -6273,14 +6276,14 @@ function fesText(x, o, y, t, t0, title, col) { // o bloco cabe sempre entre y e 
 function fesBrand(x, t, t0) { const a = fesE(t, t0, t0 + .8); if (!a) return; x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = 'rgba(255,233,168,.9)'; x.font = '700 28px Cinzel'; x.fillText('✨ POSTAL FEITO EM CEUDEHOJE.COM', 540, 1868); x.restore(); }
 // 1) Noite Estrelada: a constelação do signo acende-se sobre uma casinha com neve
 function fesNoite(x, t, o) { fesNoiteBg(x, t, o.si, .5); fesText(x, o, 1400, t, 2.9, 'Feliz Natal'); fesBrand(x, t, 3.4); }
-function fesNoiteBg(x, t, si, c0) {
-  const W = 1080, H = 1920, o = { si }; fesSky(x, W, H, '#0f1a44', '#22306a', 90, t);
+function fesNoiteBg(x, t, si, c0, raw) { const IMG = FES_IMG.noite;
+  const W = 1080, H = 1920, o = { si }; if (IMG) x.drawImage(IMG, 0, 0, W, H); else { fesSky(x, W, H, '#0f1a44', '#22306a', 90, t);
   const mg = x.createRadialGradient(860, 230, 0, 860, 230, 190); mg.addColorStop(0, 'rgba(255,246,220,.5)'); mg.addColorStop(1, 'rgba(255,246,220,0)'); x.fillStyle = mg; x.beginPath(); x.arc(860, 230, 190, 0, 6.283); x.fill();
-  x.fillStyle = '#fff6dc'; x.beginPath(); x.arc(860, 230, 62, 0, 6.283); x.fill(); x.fillStyle = '#1a2656'; x.beginPath(); x.arc(884, 214, 56, 0, 6.283); x.fill();
-  fesConst(x, o.si, 540, 470, 600, t, c0, 2.2);
-  const nm = fesE(t, c0 + 1.9, c0 + 2.6); if (nm) { x.save(); x.globalAlpha = nm; x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(`${SIGNS[o.si].g}︎  ${SIGNS[o.si].n.toUpperCase()}`, 540, 820); x.restore(); }
+  x.fillStyle = '#fff6dc'; x.beginPath(); x.arc(860, 230, 62, 0, 6.283); x.fill(); x.fillStyle = '#1a2656'; x.beginPath(); x.arc(884, 214, 56, 0, 6.283); x.fill(); }
+  if (!raw) { fesConst(x, o.si, 540, 470, 600, t, c0, 2.2);
+  const nm = fesE(t, c0 + 1.9, c0 + 2.6); if (nm) { x.save(); x.globalAlpha = nm; x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(`${SIGNS[o.si].g}︎  ${SIGNS[o.si].n.toUpperCase()}`, 540, 820); x.restore(); } }
   // colinas, pinheiros e casinha
-  x.fillStyle = '#e9eef8'; x.beginPath(); x.moveTo(0, 1060); x.quadraticCurveTo(300, 960, 620, 1040); x.quadraticCurveTo(880, 1100, 1080, 1010); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fill();
+  if (!IMG) { x.fillStyle = '#e9eef8'; x.beginPath(); x.moveTo(0, 1060); x.quadraticCurveTo(300, 960, 620, 1040); x.quadraticCurveTo(880, 1100, 1080, 1010); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fill();
   x.fillStyle = '#d4dcec'; x.beginPath(); x.moveTo(0, 1130); x.quadraticCurveTo(420, 1060, 1080, 1150); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fill();
   const tree = (tx, ty, s) => { x.fillStyle = '#17324a'; for (let k = 0; k < 3; k++) { const w = (70 - k * 16) * s, yb = ty - k * 46 * s; x.beginPath(); x.moveTo(tx - w, yb); x.lineTo(tx, yb - 80 * s); x.lineTo(tx + w, yb); x.fill(); } x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.moveTo(tx - 20 * s, ty - 150 * s); x.lineTo(tx, ty - 172 * s); x.lineTo(tx + 20 * s, ty - 150 * s); x.fill(); };
   tree(150, 1110, 1.1); tree(250, 1090, .8); tree(930, 1100, 1.2); tree(830, 1120, .85);
@@ -6288,16 +6291,16 @@ function fesNoiteBg(x, t, si, c0) {
   x.fillStyle = '#3e2418'; x.fillRect(hx + 140, hy - 60, 26, 50);
   const fl = .85 + .15 * Math.sin(t * 7) * Math.sin(t * 3.1), wg = x.createRadialGradient(hx + 60, hy + 55, 0, hx + 60, hy + 55, 120); wg.addColorStop(0, `rgba(255,190,90,${(.55 * fl).toFixed(2)})`); wg.addColorStop(1, 'rgba(255,190,90,0)'); x.fillStyle = wg; x.beginPath(); x.arc(hx + 60, hy + 55, 120, 0, 6.283); x.fill();
   x.fillStyle = `rgba(255,${200 + Math.round(20 * fl)},120,1)`; x.fillRect(hx + 38, hy + 34, 44, 44); x.fillStyle = '#5a3424'; x.fillRect(hx + 58, hy + 34, 4, 44); x.fillRect(hx + 38, hy + 54, 44, 4); x.fillStyle = '#2d1a10'; x.fillRect(hx + 118, hy + 50, 40, 70);
-  for (let k = 0; k < 5; k++) { const p = ((t * .35 + k / 5) % 1); x.fillStyle = `rgba(230,236,248,${(.35 * (1 - p)).toFixed(2)})`; x.beginPath(); x.arc(hx + 153 + Math.sin(p * 6 + k) * 14, hy - 70 - p * 160, 10 + p * 22, 0, 6.283); x.fill(); }
-  const ng = x.createLinearGradient(0, 1120, 0, 1420); ng.addColorStop(0, 'rgba(20,30,72,0)'); ng.addColorStop(1, 'rgba(20,30,72,.96)'); x.fillStyle = ng; x.fillRect(0, 1120, W, 300); x.fillStyle = 'rgba(20,30,72,.96)'; x.fillRect(0, 1419, W, 501); fesSnow(x, W, H, t, 120, 0);
+  for (let k = 0; k < 5; k++) { const p = ((t * .35 + k / 5) % 1); x.fillStyle = `rgba(230,236,248,${(.35 * (1 - p)).toFixed(2)})`; x.beginPath(); x.arc(hx + 153 + Math.sin(p * 6 + k) * 14, hy - 70 - p * 160, 10 + p * 22, 0, 6.283); x.fill(); } }
+  if (raw) return; const ng = x.createLinearGradient(0, 1120, 0, 1420); ng.addColorStop(0, 'rgba(20,30,72,0)'); ng.addColorStop(1, 'rgba(20,30,72,.96)'); x.fillStyle = ng; x.fillRect(0, 1120, W, 300); x.fillStyle = 'rgba(20,30,72,.96)'; x.fillRect(0, 1419, W, 501); if (!raw) fesSnow(x, W, H, t, 120, 0);
 }
 // 2) Bola de Natal: bola dourada com o símbolo do signo, a baloiçar à luz da lareira
-function fesBola(x, t, o) {
-  const W = 1080, H = 1920, g = x.createRadialGradient(540, 700, 80, 540, 900, 1300); g.addColorStop(0, '#7a1f2b'); g.addColorStop(.6, '#3d0d16'); g.addColorStop(1, '#16060a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+function fesBola(x, t, o) { const IMG = FES_IMG.bola;
+  const W = 1080, H = 1920; if (IMG) x.drawImage(IMG, 0, 0, W, H); else { const g = x.createRadialGradient(540, 700, 80, 540, 900, 1300); g.addColorStop(0, '#7a1f2b'); g.addColorStop(.6, '#3d0d16'); g.addColorStop(1, '#16060a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (let k = 0; k < 26; k++) { const r = 30 + (k * 37) % 70, px = (k * 331) % W, py = 120 + (k * 557) % 1200, a = .08 + .1 * (.5 + .5 * Math.sin(t * 1.4 + k)); const bg2 = x.createRadialGradient(px, py, 0, px, py, r); bg2.addColorStop(0, `rgba(255,200,110,${a.toFixed(2)})`); bg2.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = bg2; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill(); }
   // ramo de pinheiro
   x.strokeStyle = '#2f5a3a'; x.lineWidth = 6; x.beginPath(); x.moveTo(-20, 120); x.quadraticCurveTo(540, 60, 1100, 140); x.stroke();
-  for (let k = 0; k < 90; k++) { const u = k / 90, bx = -20 + u * 1120, by = 120 - Math.sin(u * Math.PI) * 50 + (u - .5) * 20, ang = (k % 2 ? 1 : -1) * (.6 + (k % 5) * .1); x.strokeStyle = k % 3 ? '#2f6a40' : '#3f7d4f'; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(ang + 1.57) * 40, by + Math.sin(ang + 1.57) * 40); x.stroke(); }
+  for (let k = 0; k < 90; k++) { const u = k / 90, bx = -20 + u * 1120, by = 120 - Math.sin(u * Math.PI) * 50 + (u - .5) * 20, ang = (k % 2 ? 1 : -1) * (.6 + (k % 5) * .1); x.strokeStyle = k % 3 ? '#2f6a40' : '#3f7d4f'; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(ang + 1.57) * 40, by + Math.sin(ang + 1.57) * 40); x.stroke(); } } if (o.raw) return;
   const sw = Math.sin(t * 1.6) * .09 * Math.max(.35, 1 - t / 12), drop = fesEase(fesE(t, 0, 1.1)), L = 420 + 40 * drop, bx = 540, by = 110;
   x.save(); x.translate(bx, by); x.rotate(sw); x.strokeStyle = '#d9b25e'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, L - 175); x.stroke();
   x.translate(0, L); const R = 215;
@@ -6311,16 +6314,16 @@ function fesBola(x, t, o) {
   fesSnow(x, W, H, t, 60, 300); fesText(x, o, 1180, t, 2.1, 'Feliz Natal', '#ffe2a0'); fesBrand(x, t, 2.6);
 }
 // 3) Ano Novo: fogo de artifício em Aqua Splash e laranja, e o símbolo do signo a desenhar-se no céu
-function fesFogo(x, t, o) {
-  const W = 1080, H = 1920; fesSky(x, W, H, '#07091f', '#1b1840', 70, t); const A = FES_ANO[o.si], yr = String(o.year || fesYear());
+function fesFogo(x, t, o) { const IMG = FES_IMG.fogo;
+  const W = 1080, H = 1920; if (IMG) x.drawImage(IMG, 0, 0, W, H); else fesSky(x, W, H, '#07091f', '#1b1840', 70, t); const A = FES_ANO[o.si], yr = String(o.year || fesYear());
   const bursts = [[.3, 260, 300, FES_AQUA], [.9, 820, 260, FES_LARANJA], [1.5, 540, 180, A[1]], [2.2, 200, 520, FES_LARANJA], [2.7, 880, 560, FES_AQUA], [3.6, 330, 240, A[1]], [4.4, 760, 330, FES_AQUA], [5.2, 540, 420, FES_LARANJA]];
-  bursts.forEach(([t0, bx, by, col], bi) => { if (t < t0) return; const p = (t - t0) % 4.4; if (p > 2.2) return; if (p < .45) { const q = p / .45, y0 = 1000, y1 = y0 - (y0 - by) * q; x.strokeStyle = 'rgba(255,230,180,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, Math.min(y0, y1 + 140)); x.lineTo(bx, y1); x.stroke(); return; }
+  if (!o.raw) bursts.forEach(([t0, bx, by, col], bi) => { if (t < t0) return; const p = (t - t0) % 4.4; if (p > 2.2) return; if (p < .45) { const q = p / .45, y0 = 1000, y1 = y0 - (y0 - by) * q; x.strokeStyle = 'rgba(255,230,180,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, Math.min(y0, y1 + 140)); x.lineTo(bx, y1); x.stroke(); return; }
     const q = (p - .45) / 1.75, r = 40 + 210 * fesEase(Math.min(1, q * 1.4)), a = Math.max(0, 1 - q); for (let k = 0; k < 28; k++) { const ang = k / 28 * 6.283 + bi, px = bx + Math.cos(ang) * r, py = by + Math.sin(ang) * r + q * q * 60; x.globalAlpha = a; x.fillStyle = col; x.beginPath(); x.arc(px, py, 4.5 - q * 2.5, 0, 6.283); x.fill(); x.globalAlpha = a * .35; x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(bx + Math.cos(ang) * r * .6, by + Math.sin(ang) * r * .6); x.lineTo(px, py); x.stroke(); } x.globalAlpha = 1; });
   // símbolo do signo desenhado a brilho
-  const gs = fesE(t, 1.2, 2.4); if (gs) { x.save(); x.globalAlpha = gs; x.textAlign = 'center'; x.shadowColor = A[1]; x.shadowBlur = 40; x.fillStyle = '#fff8ea'; x.font = `260px ${SYMF}`; x.fillText(SIGNS[o.si].g + '︎', 540, 700); x.shadowBlur = 0; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 790); x.restore(); }
+  const gs = o.raw ? 0 : fesE(t, 1.2, 2.4); if (gs) { x.save(); x.globalAlpha = gs; x.textAlign = 'center'; x.shadowColor = A[1]; x.shadowBlur = 40; x.fillStyle = '#fff8ea'; x.font = `260px ${SYMF}`; x.fillText(SIGNS[o.si].g + '︎', 540, 700); x.shadowBlur = 0; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 790); x.restore(); }
   // cidade
-  x.fillStyle = '#05061a'; let cx0 = 0; for (let k = 0; cx0 < W; k++) { const w = 60 + (k * 53) % 90, h = 120 + (k * 97) % 260; x.fillRect(cx0, 1300 - h, w, h + 700); for (let j = 0; j < 8; j++) if ((k * 7 + j * 3) % 5 === 0) { x.fillStyle = 'rgba(255,200,120,.55)'; x.fillRect(cx0 + 12 + (j % 3) * 16, 1300 - h + 20 + Math.floor(j / 3) * 30, 8, 12); x.fillStyle = '#05061a'; } cx0 += w + 4; }
-  x.fillStyle = 'rgba(5,6,26,.75)'; x.fillRect(0, 1290, W, 630);
+  if (!IMG) { x.fillStyle = '#05061a'; let cx0 = 0; for (let k = 0; cx0 < W; k++) { const w = 60 + (k * 53) % 90, h = 120 + (k * 97) % 260; x.fillRect(cx0, 1300 - h, w, h + 700); for (let j = 0; j < 8; j++) if ((k * 7 + j * 3) % 5 === 0) { x.fillStyle = 'rgba(255,200,120,.55)'; x.fillRect(cx0 + 12 + (j % 3) * 16, 1300 - h + 20 + Math.floor(j / 3) * 30, 8, 12); x.fillStyle = '#05061a'; } cx0 += w + 4; } }
+  x.fillStyle = 'rgba(5,6,26,.75)'; x.fillRect(0, 1290, W, 630); if (o.raw) return;
   const ca = fesEase(fesE(t, 2.6, 3.4)); if (ca) { x.save(); x.globalAlpha = ca; x.textAlign = 'center'; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 112px "Cormorant Garamond"'; x.fillText('Feliz ' + yr, 540, 1000);
     // cores: as do ano + a do signo
     const chip = (cx, col, lab) => { x.fillStyle = col; x.beginPath(); x.arc(cx, 1085, 26, 0, 6.283); x.fill(); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.stroke(); x.fillStyle = '#fff'; x.font = '600 28px Manrope'; x.fillText(lab, cx, 1150); };
@@ -6333,7 +6336,7 @@ function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[s
 function fesCap(kind, si) { return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de Aqua Splash e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}`; }
 // janela do postal
 function openFesta(kind) {
-  kind = kind || fesKind() || 'natal'; let dlg = $('#fesDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'fesDlg'; dlg.className = 'advdlg fesdlg'; document.body.appendChild(dlg); }
+  kind = kind || fesKind() || 'natal'; fesImgs().then(() => { try { upd(); } catch (e) { } }); let dlg = $('#fesDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'fesDlg'; dlg.className = 'advdlg fesdlg'; document.body.appendChild(dlg); }
   const me = P.get() || {}, mySi = me.d ? profSign(me) : 0, D = FES_DES[kind]; let st = { si: mySi, des: D[0][0], to: '', de: (me.name || '').split(' ')[0] || '', msg: fesMsg(kind, mySi) };
   dlg.innerHTML = `<canvas class="advsnow"></canvas><div class="advwrap"><div class="advhead"><h2>${kind === 'ano' ? `🥂 Postal de Ano Novo` : '🎁 Postal de Natal'}</h2><button class="icon" data-x aria-label="Fechar">✕</button></div>
     <p class="advt">${kind === 'ano' ? `Escolhe o signo de quem vai receber: leva a cor e o ritual do signo para entrar em ${fesYear()}.` : 'Escolhe o signo de quem vai receber: a constelação e a mensagem são só desse signo.'}</p>
@@ -6362,7 +6365,7 @@ function fesBtnInit() { try { const hm = /#postal-(natal|ano)/.exec(location.has
 // ---------- robô: reels de Natal e de Ano Novo ----------
 // percorre os 12 signos (constelação ou símbolo), acaba com o convite para fazer o postal
 async function fesReel(kind) {
-  await fontsReady(); const per = kind === 'ano' ? 5 : 4, n = 12, T1 = 1.6, Tend = T1 + n * per;
+  await fontsReady(); await fesImgs(); const per = kind === 'ano' ? 5 : 4, n = 12, T1 = 1.6, Tend = T1 + n * per;
   const draw = (x, t) => { const W = 1080, H = 1920, k = Math.min(n - 1, Math.max(0, Math.floor((t - T1) / per))), lt = t - T1 - k * per;
     if (kind === 'ano') { fesFogo(x, t < T1 ? 0 : 3.4 + lt, { si: k, msg: '', reel: 1 }); if (t >= T1) { x.save(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 54px "Cormorant Garamond"'; x.fillText(`${SIGNS[k].n}: entra de ${FES_ANO[k][0]}`, 540, 1290); x.fillStyle = '#ffe9a8'; x.font = 'italic 600 44px "Cormorant Garamond"'; linesOf(x, FES_ANO[k][3], 900).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 1360 + i * 50)); x.restore(); } }
     else { fesNoiteBg(x, t < T1 ? 0 : lt * 1.4 + .3, k, .3); x.save(); x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 120px "Cormorant Garamond"'; x.fillText('Feliz Natal', 540, 1420); if (t >= T1) { x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '600 52px "Cormorant Garamond"'; x.fillText('a todos os ' + ['Carneiros', 'Touros', 'Gémeos', 'Caranguejos', 'Leões', 'Virgens', 'Balanças', 'Escorpiões', 'Sagitários', 'Capricórnios', 'Aquários', 'Peixes'][k] + ' ✨', 540, 1510); } x.restore(); }
