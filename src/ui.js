@@ -1,5 +1,5 @@
 // ===== App de telemóvel =====
-const APP_VERSION = '05.12.2026 10:05';
+const APP_VERSION = '12.12.2026 11:40';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -709,7 +709,7 @@ async function init() {
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
   if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez vê primeiro a Carta da Alma; o Advento abre na visita seguinte */ }, 600);
-  try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); advRing(); } } catch (e) { }
+  try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); advRing(); } } catch (e) { } fesBtnInit();
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {

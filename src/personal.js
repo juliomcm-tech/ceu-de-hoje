@@ -194,7 +194,7 @@ function loadMuxer() { if (window.Mp4Muxer) return Promise.resolve(true); return
 async function encodeMp4(drawFn, dur, W, H, btn, label) {
   if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
   const fps = 30; let cfg = null;
-  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: 8e6, framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
+  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: 12e6, framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
   if (!cfg || !(await loadMuxer())) return null;
   const { Muxer, ArrayBufferTarget } = Mp4Muxer, target = new ArrayBufferTarget(), muxer = new Muxer({ target, video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
   let err = null; const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e }); enc.configure(cfg);
@@ -216,7 +216,7 @@ async function recordAnim(drawFn, dur, W, H, btn, label) {
   try { const v = await encodeMp4(drawFn, dur, W, H, btn, label); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
   const mime = reelMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Este iPhone ainda não grava vídeo aqui: atualiza o iOS ou partilha a imagem' : 'Este navegador não grava vídeo: experimenta o Chrome', 6000); return null; }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, 0);
-  const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 12e6 }), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(r => rec.onstop = r); rec.start(250); const t0 = performance.now(), old = btn ? btn.textContent : '';
   if (btn) btn.disabled = true;
   await new Promise(res => { const step = () => { const t = (performance.now() - t0) / 1000; drawFn(ctx, Math.min(t, dur)); stampMark(ctx, W, H); if (btn) btn.textContent = `${label} ${Math.max(0, Math.ceil(dur - t))}s`; t < dur ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });

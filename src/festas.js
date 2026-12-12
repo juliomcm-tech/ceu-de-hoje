@@ -1,0 +1,182 @@
+// ---------- FESTAS: postais de Natal (18–26 dez) e de Ano Novo (27 dez – 2 jan) ----------
+// Cada signo tem a sua constelação, a sua mensagem e, no Ano Novo, a sua cor e o seu ritual.
+// Cores de 2027 para todos: Aqua Splash (cor Pantone 2027) e laranja (Ano Universal 2 na numerologia).
+const FES_AQUA = '#7fd3cf', FES_LARANJA = '#f28c38';
+// constelações simplificadas (0–1): [estrelas, ligações]
+const FES_CONS = [
+  [[[.12, .62], [.42, .44], [.64, .46], [.86, .62]], [[0, 1], [1, 2], [2, 3]]],
+  [[[.5, .62], [.42, .5], [.34, .4], [.58, .5], [.66, .4], [.16, .16], [.84, .2], [.48, .74]], [[0, 1], [1, 2], [2, 5], [0, 3], [3, 4], [4, 6], [0, 7]]],
+  [[[.3, .14], [.32, .4], [.35, .64], [.3, .86], [.62, .12], [.63, .38], [.66, .62], [.72, .84]], [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [0, 4], [1, 5]]],
+  [[[.5, .48], [.48, .16], [.26, .8], [.76, .82], [.58, .38]], [[0, 4], [4, 1], [0, 2], [0, 3]]],
+  [[[.24, .3], [.3, .17], [.43, .14], [.47, .3], [.39, .45], [.5, .56], [.82, .5], [.78, .72], [.48, .74]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 5]]],
+  [[[.12, .28], [.28, .34], [.44, .4], [.55, .56], [.71, .5], [.88, .34], [.5, .76], [.66, .88]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [3, 6], [6, 7]]],
+  [[[.5, .14], [.28, .42], [.72, .42], [.24, .78], [.76, .74]], [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4]]],
+  [[[.1, .22], [.16, .34], [.25, .44], [.38, .5], [.5, .58], [.58, .7], [.67, .8], [.8, .84], [.9, .74], [.06, .36]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [1, 9]]],
+  [[[.3, .44], [.46, .38], [.62, .44], [.62, .64], [.46, .7], [.3, .64], [.78, .3], [.14, .54]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [2, 6], [0, 7], [1, 4]]],
+  [[[.12, .3], [.28, .56], [.52, .74], [.74, .62], [.9, .36], [.5, .4]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]]],
+  [[[.16, .22], [.32, .3], [.48, .24], [.55, .44], [.44, .6], [.6, .76], [.76, .6], [.88, .8]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]],
+  [[[.14, .2], [.24, .34], [.34, .5], [.5, .76], [.64, .56], [.74, .42], [.86, .3], [.92, .42], [.82, .48], [.08, .32], [.2, .1]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 5], [0, 9], [0, 10]]]
+];
+// mensagens de Natal: uma por signo, escritas para quem recebe
+const FES_NATAL = [
+  'Que este Natal te dê o que raramente te dás: tempo para parar. Que o teu fogo aqueça quem está à tua volta e que o novo ano te encontre cheio de coragem.',
+  'Ninguém transforma um momento simples num abrigo como tu. Que a tua mesa esteja cheia, a tua casa quente e o teu coração tranquilo.',
+  'Que este Natal te traga conversas que aquecem a alma e gargalhadas que ficam para sempre. Obrigado por tornares tudo mais leve.',
+  'Tu és casa para tanta gente. Que neste Natal sejas tu a receber todo o colo que dás aos outros.',
+  'Que este Natal brilhes como a estrela no topo da árvore, porque é isso que és para quem te ama.',
+  'Que neste Natal te permitas não fazer tudo perfeito. Obrigado por cuidares de todos nos pequenos detalhes que só tu vês.',
+  'Que o teu Natal seja tão bonito e harmonioso como o teu coração. O mundo fica mais doce quando estás por perto.',
+  'Para quem ama com toda a profundidade: que este Natal te devolva essa intensidade em abraços verdadeiros.',
+  'Que este Natal te traga uma aventura nova, um sorriso maior e a certeza de que o melhor ainda está para vir.',
+  'Trabalhaste tanto este ano. Que o Natal te lembre que também mereces descansar e ser mimado.',
+  'Para a pessoa mais original que conheço: que este Natal seja tão único como tu e cheio de gente que te entende.',
+  'Que este Natal tenha a magia dos sonhos bonitos que guardas. Obrigado por esse coração enorme que sente tudo.'
+];
+// Ano Novo: [cor do signo, hex, ritual (curto), ritual (frase), desejo]
+const FES_ANO = [
+  ['vermelho', '#e0453a', 'Pé direito, de um salto!', 'Entra em 2027 com o pé direito, e de um salto.', 'Que 2027 te dê batalhas que valham a pena e vitórias para celebrar com quem amas.'],
+  ['verde', '#4fae6a', 'Uma nota nova na carteira', 'À meia-noite, guarda uma nota na carteira (e não a gastes em janeiro!).', 'Que 2027 seja estável, saboroso e cheio de conforto.'],
+  ['amarelo', '#f2cf3a', '12 desejos em 12 papelinhos', 'Escreve 12 desejos em 12 papelinhos e lê um a cada passa.', 'Que 2027 te traga ideias novas e as melhores conversas.'],
+  ['prateado', '#c9d2de', 'Um abraço na 12.ª badalada', 'Na 12.ª badalada, abraça quem mais amas.', 'Que 2027 seja colo, casa e família.'],
+  ['dourado', '#f2c76e', 'Brinda de pé, copo bem alto', 'Brinda de pé, de copo bem alto, no meio da sala.', 'Que 2027 seja o teu palco.'],
+  ['bege', '#d9c3a0', 'Carteira arrumada à meia-noite', 'Antes da meia-noite, arruma a carteira e deixa só o que importa.', 'Que 2027 te traga calma e coisas bem feitas.'],
+  ['rosa', '#f2a7c3', 'Brinda com a mão do coração', 'Brinda com a mão esquerda, a do coração.', 'Que 2027 traga amor e equilíbrio.'],
+  ['bordô', '#9b2742', 'Rasga o que fica para trás', 'Escreve o que queres deixar em 2026 e rasga o papel antes da meia-noite.', 'Que 2027 seja um renascimento.'],
+  ['roxo', '#8a5ad6', 'Uma volta à casa com a mala', 'Dá uma volta à casa com uma mala: 2027 é para viajar.', 'Que 2027 te leve longe.'],
+  ['castanho', '#a0703f', 'Sobe a uma cadeira à meia-noite', 'À meia-noite, sobe a uma cadeira: é para subir na vida.', 'Que 2027 te traga o reconhecimento que mereces.'],
+  ['azul-elétrico', '#3a7bf2', 'Uma mensagem a um velho amigo', 'Manda uma mensagem a alguém com quem não falas há muito.', 'Que 2027 te traga liberdade e amigos novos.'],
+  ['lilás', '#b89be6', 'Mãos na água logo no dia 1', 'No dia 1, molha as mãos (ou os pés, no mar!) para lavar o ano velho.', 'Que 2027 realize um sonho teu.']
+];
+const fesD = () => { const d = todayStr(); return { m: +d.slice(5, 7), d: +d.slice(8, 10) }; };
+function fesKind() { const { m, d } = fesD(); if (m === 12 && d >= 18 && d <= 26) return 'natal'; if ((m === 12 && d >= 27) || (m === 1 && d <= 2)) return 'ano'; return ''; }
+const fesYear = () => { const { m } = fesD(), y = +todayStr().slice(0, 4); return m === 1 ? y : y + 1; };
+const fesE = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))), fesEase = v => 1 - Math.pow(1 - v, 3);
+function fesStar(x, px, py, R, col, glow) { if (glow) { const g = x.createRadialGradient(px, py, 0, px, py, R * 4); g.addColorStop(0, col.replace(')', ',.55)').replace('rgb', 'rgba')); g.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, R * 4, 0, 6.283); x.fill(); }
+  x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(px, py, R, 0, 6.283); x.fill(); x.strokeStyle = 'rgba(255,250,235,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px - R * 2.6, py); x.lineTo(px + R * 2.6, py); x.moveTo(px, py - R * 2.6); x.lineTo(px, py + R * 2.6); x.stroke(); }
+// constelação a acender-se estrela a estrela (t0 = início, dur = tempo para acender tudo)
+function fesConst(x, si, cx, cy, S, t, t0, dur) {
+  const [P, E] = FES_CONS[si], n = P.length, at = k => t0 + dur * k / n, pt = k => [cx - S / 2 + P[k][0] * S, cy - S / 2 + P[k][1] * S];
+  x.lineCap = 'round'; E.forEach(([a, b]) => { const s = fesE(t, Math.max(at(a), at(b)), Math.max(at(a), at(b)) + .45); if (!s) return; const A = pt(a), B = pt(b); x.strokeStyle = 'rgba(242,199,110,.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s); x.stroke(); });
+  P.forEach((_, k) => { const s = fesE(t, at(k), at(k) + .35); if (!s) return; const [px, py] = pt(k), tw = 1 + .15 * Math.sin(t * 3 + k * 1.7); x.save(); x.globalAlpha = s; fesStar(x, px, py, (5 + (k % 3) * 1.6) * tw * (1 + .6 * Math.sin(Math.PI * s)), 'rgb(255,224,150)', true); x.restore(); });
+}
+function fesSnow(x, W, H, t, n, seed) { x.fillStyle = 'rgba(255,255,255,.85)'; for (let k = 0; k < n; k++) { const v = .8 + (k * 7 % 9) * .22, yy = ((k * 613 + seed) % H + t * 55 * v) % (H + 20) - 10, xx = (k * 977 + seed) % W + Math.sin(k + t * 1.1) * 20; x.beginPath(); x.arc(xx, yy, 1.4 + (k % 4) * .9, 0, 6.283); x.fill(); } }
+function fesSky(x, W, H, top, bot, n, t) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bot); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let k = 0; k < n; k++) { const a = .35 + .35 * Math.sin(t * 2 + k * 2.3); x.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; x.beginPath(); x.arc((k * 389) % W, (k * 211) % (H * .62), .7 + (k % 3) * .6, 0, 6.283); x.fill(); } }
+// bloco de texto do postal: título, para quem, mensagem, assinatura
+function fesText(x, o, y, t, t0, title, col) {
+  const W = 1080, a = fesEase(fesE(t, t0, t0 + .9)); if (!a) return; x.save(); x.globalAlpha = a; x.translate(0, (1 - a) * 30); x.textAlign = 'center';
+  x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18; x.fillStyle = col || '#ffd98a'; x.font = 'italic 700 120px "Cormorant Garamond"'; x.fillText(title, W / 2, y);
+  let yy = y + 92; if (o.to) { x.fillStyle = '#fff'; x.font = 'italic 600 58px "Cormorant Garamond"'; x.fillText(o.to.trim() + ',', W / 2, yy); yy += 74; }
+  let fs = 56, L; for (; fs >= 38; fs -= 2) { x.font = `600 ${fs}px "Cormorant Garamond"`; L = linesOf(x, o.msg || '', 900); if (L.length <= 5) break; } L = L.slice(0, 6);
+  x.fillStyle = '#fdf6e8'; L.forEach((l, i) => x.fillText(l, W / 2, yy + i * fs * 1.22)); yy += L.length * fs * 1.22 + 26;
+  if ((o.de || '').trim()) { x.fillStyle = '#ffe9a8'; x.font = 'italic 600 50px "Cormorant Garamond"'; x.fillText('— ' + o.de.trim(), W / 2, yy + 20); }
+  x.restore();
+}
+function fesBrand(x, t, t0) { const a = fesE(t, t0, t0 + .8); if (!a) return; x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = 'rgba(255,233,168,.9)'; x.font = '700 28px Cinzel'; x.fillText('✨ POSTAL FEITO EM CEUDEHOJE.COM', 540, 1868); x.restore(); }
+// 1) Noite Estrelada: a constelação do signo acende-se sobre uma casinha com neve
+function fesNoite(x, t, o) { fesNoiteBg(x, t, o.si, .5); fesText(x, o, 1400, t, 2.9, 'Feliz Natal'); fesBrand(x, t, 3.4); }
+function fesNoiteBg(x, t, si, c0) {
+  const W = 1080, H = 1920, o = { si }; fesSky(x, W, H, '#0f1a44', '#22306a', 90, t);
+  const mg = x.createRadialGradient(860, 230, 0, 860, 230, 190); mg.addColorStop(0, 'rgba(255,246,220,.5)'); mg.addColorStop(1, 'rgba(255,246,220,0)'); x.fillStyle = mg; x.beginPath(); x.arc(860, 230, 190, 0, 6.283); x.fill();
+  x.fillStyle = '#fff6dc'; x.beginPath(); x.arc(860, 230, 62, 0, 6.283); x.fill(); x.fillStyle = '#1a2656'; x.beginPath(); x.arc(884, 214, 56, 0, 6.283); x.fill();
+  fesConst(x, o.si, 540, 470, 600, t, c0, 2.2);
+  const nm = fesE(t, c0 + 1.9, c0 + 2.6); if (nm) { x.save(); x.globalAlpha = nm; x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(`${SIGNS[o.si].g}︎  ${SIGNS[o.si].n.toUpperCase()}`, 540, 820); x.restore(); }
+  // colinas, pinheiros e casinha
+  x.fillStyle = '#e9eef8'; x.beginPath(); x.moveTo(0, 1060); x.quadraticCurveTo(300, 960, 620, 1040); x.quadraticCurveTo(880, 1100, 1080, 1010); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fill();
+  x.fillStyle = '#d4dcec'; x.beginPath(); x.moveTo(0, 1130); x.quadraticCurveTo(420, 1060, 1080, 1150); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fill();
+  const tree = (tx, ty, s) => { x.fillStyle = '#17324a'; for (let k = 0; k < 3; k++) { const w = (70 - k * 16) * s, yb = ty - k * 46 * s; x.beginPath(); x.moveTo(tx - w, yb); x.lineTo(tx, yb - 80 * s); x.lineTo(tx + w, yb); x.fill(); } x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.moveTo(tx - 20 * s, ty - 150 * s); x.lineTo(tx, ty - 172 * s); x.lineTo(tx + 20 * s, ty - 150 * s); x.fill(); };
+  tree(150, 1110, 1.1); tree(250, 1090, .8); tree(930, 1100, 1.2); tree(830, 1120, .85);
+  const hx = 450, hy = 1000; x.fillStyle = '#5a3424'; x.fillRect(hx, hy, 190, 120); x.fillStyle = '#f4f6fb'; x.beginPath(); x.moveTo(hx - 24, hy + 6); x.lineTo(hx + 95, hy - 78); x.lineTo(hx + 214, hy + 6); x.fill();
+  x.fillStyle = '#3e2418'; x.fillRect(hx + 140, hy - 60, 26, 50);
+  const fl = .85 + .15 * Math.sin(t * 7) * Math.sin(t * 3.1), wg = x.createRadialGradient(hx + 60, hy + 55, 0, hx + 60, hy + 55, 120); wg.addColorStop(0, `rgba(255,190,90,${(.55 * fl).toFixed(2)})`); wg.addColorStop(1, 'rgba(255,190,90,0)'); x.fillStyle = wg; x.beginPath(); x.arc(hx + 60, hy + 55, 120, 0, 6.283); x.fill();
+  x.fillStyle = `rgba(255,${200 + Math.round(20 * fl)},120,1)`; x.fillRect(hx + 38, hy + 34, 44, 44); x.fillStyle = '#5a3424'; x.fillRect(hx + 58, hy + 34, 4, 44); x.fillRect(hx + 38, hy + 54, 44, 4); x.fillStyle = '#2d1a10'; x.fillRect(hx + 118, hy + 50, 40, 70);
+  for (let k = 0; k < 5; k++) { const p = ((t * .35 + k / 5) % 1); x.fillStyle = `rgba(230,236,248,${(.35 * (1 - p)).toFixed(2)})`; x.beginPath(); x.arc(hx + 153 + Math.sin(p * 6 + k) * 14, hy - 70 - p * 160, 10 + p * 22, 0, 6.283); x.fill(); }
+  const ng = x.createLinearGradient(0, 1120, 0, 1420); ng.addColorStop(0, 'rgba(20,30,72,0)'); ng.addColorStop(1, 'rgba(20,30,72,.96)'); x.fillStyle = ng; x.fillRect(0, 1120, W, 300); x.fillStyle = 'rgba(20,30,72,.96)'; x.fillRect(0, 1419, W, 501); fesSnow(x, W, H, t, 120, 0);
+}
+// 2) Bola de Natal: bola dourada com o símbolo do signo, a baloiçar à luz da lareira
+function fesBola(x, t, o) {
+  const W = 1080, H = 1920, g = x.createRadialGradient(540, 700, 80, 540, 900, 1300); g.addColorStop(0, '#7a1f2b'); g.addColorStop(.6, '#3d0d16'); g.addColorStop(1, '#16060a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let k = 0; k < 26; k++) { const r = 30 + (k * 37) % 70, px = (k * 331) % W, py = 120 + (k * 557) % 1200, a = .08 + .1 * (.5 + .5 * Math.sin(t * 1.4 + k)); const bg2 = x.createRadialGradient(px, py, 0, px, py, r); bg2.addColorStop(0, `rgba(255,200,110,${a.toFixed(2)})`); bg2.addColorStop(1, 'rgba(255,200,110,0)'); x.fillStyle = bg2; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill(); }
+  // ramo de pinheiro
+  x.strokeStyle = '#2f5a3a'; x.lineWidth = 6; x.beginPath(); x.moveTo(-20, 120); x.quadraticCurveTo(540, 60, 1100, 140); x.stroke();
+  for (let k = 0; k < 90; k++) { const u = k / 90, bx = -20 + u * 1120, by = 120 - Math.sin(u * Math.PI) * 50 + (u - .5) * 20, ang = (k % 2 ? 1 : -1) * (.6 + (k % 5) * .1); x.strokeStyle = k % 3 ? '#2f6a40' : '#3f7d4f'; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(ang + 1.57) * 40, by + Math.sin(ang + 1.57) * 40); x.stroke(); }
+  const sw = Math.sin(t * 1.6) * .09 * Math.max(.35, 1 - t / 12), drop = fesEase(fesE(t, 0, 1.1)), L = 420 + 40 * drop, bx = 540, by = 110;
+  x.save(); x.translate(bx, by); x.rotate(sw); x.strokeStyle = '#d9b25e'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, L - 175); x.stroke();
+  x.translate(0, L); const R = 215;
+  const sg = x.createRadialGradient(-60, -70, 20, 0, 0, R); sg.addColorStop(0, '#fff1c4'); sg.addColorStop(.35, '#f2c76e'); sg.addColorStop(.8, '#a8792a'); sg.addColorStop(1, '#6b4a14'); x.fillStyle = sg; x.beginPath(); x.arc(0, 0, R, 0, 6.283); x.fill();
+  x.fillStyle = '#c9a24a'; x.fillRect(-34, -R - 26, 68, 34); x.strokeStyle = '#d9b25e'; x.lineWidth = 4; x.beginPath(); x.arc(0, -R - 34, 14, 0, 6.283); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 3; [-.35, .35].forEach(k => { x.beginPath(); x.ellipse(0, R * k * 1.6, R * .98, 18, 0, 0, 6.283); x.stroke(); });
+  const gp = fesE(t, .9, 2); x.globalAlpha = gp; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#5a1420'; x.font = `185px ${SYMF}`; x.fillText(SIGNS[o.si].g + '︎', 0, 8); x.globalAlpha = 1; x.textBaseline = 'alphabetic';
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-70, -80, 34, 20, -.6, 0, 6.283); x.fill(); x.restore();
+  const sh = .5 + .5 * Math.sin(t * 2.2); x.save(); x.globalAlpha = .4 + .5 * sh; fesStar(x, 540 + Math.sin(sw) * L + 110, 110 + L - 120, 6, 'rgb(255,240,200)', true); x.restore();
+  const nm = fesE(t, 1.6, 2.3); if (nm) { x.save(); x.globalAlpha = nm; x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 880); x.restore(); }
+  fesSnow(x, W, H, t, 60, 300); fesText(x, o, 1180, t, 2.1, 'Feliz Natal', '#ffe2a0'); fesBrand(x, t, 2.6);
+}
+// 3) Ano Novo: fogo de artifício em Aqua Splash e laranja, e o símbolo do signo a desenhar-se no céu
+function fesFogo(x, t, o) {
+  const W = 1080, H = 1920; fesSky(x, W, H, '#07091f', '#1b1840', 70, t); const A = FES_ANO[o.si], yr = String(o.year || fesYear());
+  const bursts = [[.3, 260, 300, FES_AQUA], [.9, 820, 260, FES_LARANJA], [1.5, 540, 180, A[1]], [2.2, 200, 520, FES_LARANJA], [2.7, 880, 560, FES_AQUA], [3.6, 330, 240, A[1]], [4.4, 760, 330, FES_AQUA], [5.2, 540, 420, FES_LARANJA]];
+  bursts.forEach(([t0, bx, by, col], bi) => { if (t < t0) return; const p = (t - t0) % 4.4; if (p > 2.2) return; if (p < .45) { const q = p / .45, y0 = 1000, y1 = y0 - (y0 - by) * q; x.strokeStyle = 'rgba(255,230,180,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, Math.min(y0, y1 + 140)); x.lineTo(bx, y1); x.stroke(); return; }
+    const q = (p - .45) / 1.75, r = 40 + 210 * fesEase(Math.min(1, q * 1.4)), a = Math.max(0, 1 - q); for (let k = 0; k < 28; k++) { const ang = k / 28 * 6.283 + bi, px = bx + Math.cos(ang) * r, py = by + Math.sin(ang) * r + q * q * 60; x.globalAlpha = a; x.fillStyle = col; x.beginPath(); x.arc(px, py, 4.5 - q * 2.5, 0, 6.283); x.fill(); x.globalAlpha = a * .35; x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(bx + Math.cos(ang) * r * .6, by + Math.sin(ang) * r * .6); x.lineTo(px, py); x.stroke(); } x.globalAlpha = 1; });
+  // símbolo do signo desenhado a brilho
+  const gs = fesE(t, 1.2, 2.4); if (gs) { x.save(); x.globalAlpha = gs; x.textAlign = 'center'; x.shadowColor = A[1]; x.shadowBlur = 40; x.fillStyle = '#fff8ea'; x.font = `260px ${SYMF}`; x.fillText(SIGNS[o.si].g + '︎', 540, 700); x.shadowBlur = 0; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 790); x.restore(); }
+  // cidade
+  x.fillStyle = '#05061a'; let cx0 = 0; for (let k = 0; cx0 < W; k++) { const w = 60 + (k * 53) % 90, h = 120 + (k * 97) % 260; x.fillRect(cx0, 1300 - h, w, h + 700); for (let j = 0; j < 8; j++) if ((k * 7 + j * 3) % 5 === 0) { x.fillStyle = 'rgba(255,200,120,.55)'; x.fillRect(cx0 + 12 + (j % 3) * 16, 1300 - h + 20 + Math.floor(j / 3) * 30, 8, 12); x.fillStyle = '#05061a'; } cx0 += w + 4; }
+  x.fillStyle = 'rgba(5,6,26,.75)'; x.fillRect(0, 1290, W, 630);
+  const ca = fesEase(fesE(t, 2.6, 3.4)); if (ca) { x.save(); x.globalAlpha = ca; x.textAlign = 'center'; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 112px "Cormorant Garamond"'; x.fillText('Feliz ' + yr, 540, 1000);
+    // cores: as do ano + a do signo
+    const chip = (cx, col, lab) => { x.fillStyle = col; x.beginPath(); x.arc(cx, 1085, 26, 0, 6.283); x.fill(); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.stroke(); x.fillStyle = '#fff'; x.font = '600 28px Manrope'; x.fillText(lab, cx, 1150); };
+    chip(300, FES_AQUA, 'Aqua Splash'); chip(540, FES_LARANJA, 'Laranja'); chip(780, A[1], 'A tua: ' + A[0]); x.restore(); }
+  const ra = o.reel ? 0 : fesEase(fesE(t, 3.4, 4.2)); if (ra) { x.save(); x.globalAlpha = ra; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.08)'; rr(x, 70, 1220, 940, 150, 32); x.fill(); x.fillStyle = '#ffd98a'; x.font = '800 26px Manrope'; x.fillText('✨ O TEU RITUAL DA MEIA-NOITE', 540, 1270); x.fillStyle = '#fff'; x.font = '600 40px "Cormorant Garamond"'; linesOf(x, A[3], 880).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 1322 + i * 44)); x.restore(); }
+  if (!o.reel) { fesText(x, { to: o.to, msg: o.msg, de: o.de }, 1470, t, 4.2, '', '#fff'); fesBrand(x, t, 4.6); }
+}
+const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 8.5], ['bola', '🎄 Bola de Natal', fesBola, 8]], ano: [['fogo', '🎆 Fogo de artifício', fesFogo, 9.5]] };
+function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si]; }
+function fesCap(kind, si) { return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de Aqua Splash e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}`; }
+// janela do postal
+function openFesta(kind) {
+  kind = kind || fesKind() || 'natal'; let dlg = $('#fesDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'fesDlg'; dlg.className = 'advdlg fesdlg'; document.body.appendChild(dlg); }
+  const me = P.get() || {}, mySi = me.d ? profSign(me) : 0, D = FES_DES[kind]; let st = { si: mySi, des: D[0][0], to: '', de: (me.name || '').split(' ')[0] || '', msg: fesMsg(kind, mySi) };
+  dlg.innerHTML = `<canvas class="advsnow"></canvas><div class="advwrap"><div class="advhead"><h2>${kind === 'ano' ? `🥂 Postal de Ano Novo` : '🎁 Postal de Natal'}</h2><button class="icon" data-x aria-label="Fechar">✕</button></div>
+    <p class="advt">${kind === 'ano' ? `Escolhe o signo de quem vai receber: leva a cor e o ritual do signo para entrar em ${fesYear()}.` : 'Escolhe o signo de quem vai receber: a constelação e a mensagem são só desse signo.'}</p>
+    <div class="fessig">${SIGNS.map((s, i) => `<button class="fchip${i === st.si ? ' on' : ''}" data-si="${i}" aria-label="${s.n}">${s.g}︎<small>${s.n}</small></button>`).join('')}</div>
+    ${D.length > 1 ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}
+    <label class="fesl">Para (opcional)<input id="fesTo" maxlength="24" placeholder="Ex.: Mãe, Rita, Avó…"></label>
+    <label class="fesl">Mensagem<textarea id="fesMsg" rows="4" maxlength="240"></textarea></label>
+    <label class="fesl">De<input id="fesDe" maxlength="24" placeholder="O teu nome (opcional)"></label>
+    <img id="fesPrev" class="advprev" alt="Pré-visualização do postal">
+    <div class="drow"><button class="btn main" id="fesVid">🎬 Enviar vídeo</button><button class="btn" id="fesImg">🖼️ Enviar imagem</button></div>
+    <p class="note">Dica: no WhatsApp, carrega em «HD» antes de enviar para o vídeo ficar nítido.</p></div>`;
+  $('#fesMsg').value = st.msg; $('#fesDe').value = st.de;
+  const des = () => D.find(d => d[0] === st.des) || D[0];
+  let tm = 0; const upd = () => { clearTimeout(tm); tm = setTimeout(async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); $('#fesPrev').src = c.toDataURL('image/jpeg', .82); }, 150); };
+  dlg.querySelectorAll('[data-si]').forEach(b => b.onclick = () => { const was = st.msg === fesMsg(kind, st.si); st.si = +b.dataset.si; if (was) { st.msg = fesMsg(kind, st.si); $('#fesMsg').value = st.msg; } dlg.querySelectorAll('[data-si]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
+  dlg.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { st.des = b.dataset.des; dlg.querySelectorAll('[data-des]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
+  $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; upd(); };
+  dlg.querySelector('[data-x]').onclick = () => dlg.close();
+  $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], fesCap(kind, st.si)); };
+  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
+  if (!dlg.open) dlg.showModal(); upd(); advSnow(dlg);
+}
+// botão no topo (ao lado da árvore): 🎁 no Natal, 🥂 no Ano Novo
+function fesBtnInit() { try { const hm = /#postal-(natal|ano)/.exec(location.hash); if (hm) setTimeout(() => openFesta(hm[1]), 400); const k = fesKind(), b = $('#fesBtn'); if (!b) return; b.hidden = !k; if (!k) return; b.textContent = k === 'ano' ? '🥂' : '🎁'; b.setAttribute('aria-label', k === 'ano' ? 'Postal de Ano Novo' : 'Postal de Natal'); b.onclick = () => openFesta(k); } catch (e) { } }
+
+// ---------- robô: reels de Natal e de Ano Novo ----------
+// percorre os 12 signos (constelação ou símbolo), acaba com o convite para fazer o postal
+async function fesReel(kind) {
+  await fontsReady(); const per = 1.15, n = 12, T1 = 1.4, Tend = T1 + n * per;
+  const draw = (x, t) => { const W = 1080, H = 1920, k = Math.min(n - 1, Math.max(0, Math.floor((t - T1) / per))), lt = t - T1 - k * per;
+    if (kind === 'ano') { fesFogo(x, t < T1 ? 0 : 2.5 + lt, { si: k, msg: '', reel: 1 }); if (t >= T1) { x.save(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 54px "Cormorant Garamond"'; x.fillText(`${SIGNS[k].n}: entra de ${FES_ANO[k][0]}`, 540, 1290); x.fillStyle = '#ffe9a8'; x.font = 'italic 600 44px "Cormorant Garamond"'; linesOf(x, FES_ANO[k][3], 900).slice(0, 2).forEach((l, i) => x.fillText(l, 540, 1360 + i * 50)); x.restore(); } }
+    else { fesNoiteBg(x, t < T1 ? 0 : lt * 2.4 + .3, k, .3); x.save(); x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 120px "Cormorant Garamond"'; x.fillText('Feliz Natal', 540, 1420); if (t >= T1) { x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '600 52px "Cormorant Garamond"'; x.fillText('a todos os ' + ['Carneiros', 'Touros', 'Gémeos', 'Caranguejos', 'Leões', 'Virgens', 'Balanças', 'Escorpiões', 'Sagitários', 'Capricórnios', 'Aquários', 'Peixes'][k] + ' ✨', 540, 1510); } x.restore(); }
+
+    const e = fesE(t, Tend - .2, Tend + .6); if (e) { x.save(); x.globalAlpha = e; x.fillStyle = 'rgba(8,10,30,.88)'; rr(x, 70, 1300, 940, 330, 40); x.fill(); x.strokeStyle = 'rgba(242,199,110,.6)'; x.lineWidth = 3; rr(x, 70, 1300, 940, 330, 40); x.stroke(); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 56px "Cormorant Garamond"';
+      (kind === 'ano' ? ['Cada signo tem a sua cor', 'e o seu ritual para a meia-noite 🥂'] : ['Envia um postal com a constelação', 'do signo de quem gostas 💌']).forEach((l, i) => x.fillText(l, 540, 1410 + i * 66)); x.fillStyle = '#ffd98a'; x.font = '700 36px Manrope'; x.fillText('Grátis em ceudehoje.com', 540, 1580); x.restore(); }
+    brandFoot(x, 1080, 1920); drawHook(x, t, kind === 'ano' ? 'Qual é a cor do\nteu signo para 2027? 🥂' : 'A tua constelação\nde Natal ✨'); };
+  const r = await recordAnim(draw, Tend + 4, 1080, 1920, null, '');
+  const cap = kind === 'ano' ? `🥂 Feliz ${fesYear()}!\n\nAs cores de ${fesYear()} são o Aqua Splash (a cor Pantone do ano) e o laranja, e cada signo tem a sua:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\n💌 Faz um postal de Ano Novo com o signo de quem gostas: ceudehoje.com\n\n#anonovo #signos #astrologia #reveillon #portugal`
+    : `🎄 Feliz Natal! ✨\n\nCada signo tem a sua constelação no céu de Natal. Encontraste a tua?\n\n💌 Envia um postal de Natal com a constelação do signo de quem gostas, grátis: ceudehoje.com\n\n#natal #feliznatal #signos #astrologia #portugal`;
+  return r ? { r, cap } : null;
+}
+// grelhas para o robô: a cor de cada signo e o ritual de cada signo (estrutura das cartas a virar)
+const FES_COR_TH = 'e a cor para entrar em 2027', FES_RIT_TH = 'e o ritual da meia-noite';
+function fesGridCap(th) { return th === FES_COR_TH ? `🎨 A cor de cada signo para entrar em ${fesYear()}\n\nPara todos: Aqua Splash (a cor Pantone de 2027) e laranja. E um toque do teu signo:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\nJá tens a roupa da passagem de ano? 🥂\n\n#anonovo #signos #astrologia #corDoAno #portugal`
+  : `✨ O ritual de cada signo para a meia-noite\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][3]}`).join('\n')}\n\nGuarda para a passagem de ano 🥂\n\n#anonovo #signos #astrologia #reveillon #portugal`; }

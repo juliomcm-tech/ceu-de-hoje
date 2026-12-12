@@ -49,6 +49,9 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
+  if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
+  if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
+  if (/^🎨 A cor de cada signo|^✨ O ritual de cada signo/.test(c)) return ['como', ''];
   if (/^🎄 Céu do Advento/.test(c)) return ['advento', ''];
   if (/^💫 Sabias que tens uma carta/.test(c)) return ['alma', ''];
   if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
@@ -162,7 +165,7 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
