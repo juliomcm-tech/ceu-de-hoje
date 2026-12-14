@@ -49,7 +49,7 @@ const FES_ANO = [
 ];
 // fundos opcionais em imagem (festas/noite.jpg, bola.jpg, fogo.jpg): se existirem, substituem o céu e a paisagem desenhados
 const FES_IMG = {}; let FES_IMGP = null;
-function fesImgs() { if (!FES_IMGP) FES_IMGP = Promise.all(['noite', 'bola', 'fogo'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { FES_IMG[k] = im; r(); }; im.onerror = () => r(); im.src = 'festas/' + k + '.jpg'; }))); return FES_IMGP; }
+function fesImgs() { if (!FES_IMGP) FES_IMGP = Promise.all(['noite', 'bola', 'fogo'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); FES_IMG[k] = im; } catch (e) { /* imagem «suja» (file://): fica o desenho */ } r(); }; im.onerror = () => r(); im.src = 'festas/' + k + '.jpg'; }))); return FES_IMGP; }
 const fesD = () => { const d = todayStr(); return { m: +d.slice(5, 7), d: +d.slice(8, 10) }; };
 function fesKind() { const { m, d } = fesD(); if (m === 12 && d >= 18 && d <= 26) return 'natal'; if ((m === 12 && d >= 27) || (m === 1 && d <= 2)) return 'ano'; return ''; }
 const fesYear = () => { const { m } = fesD(), y = +todayStr().slice(0, 4); return m === 1 ? y : y + 1; };
@@ -77,7 +77,8 @@ function fesText(x, o, y, t, t0, title, col) { // o bloco cabe sempre entre y e 
   if (de) { x.fillStyle = '#ffe9a8'; x.font = 'italic 600 50px "Cormorant Garamond"'; x.fillText('— ' + de, W / 2, yy + 78); }
   x.restore();
 }
-function fesBrand(x, t, t0) { const a = fesE(t, t0, t0 + .8); if (!a) return; x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = 'rgba(255,233,168,.9)'; x.font = '700 28px Cinzel'; x.fillText('✨ POSTAL FEITO EM CEUDEHOJE.COM', 540, 1868); x.restore(); }
+function fesShade(x, y0, y1, a) { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(8,12,34,0)'); g.addColorStop(1, `rgba(8,12,34,${a})`); x.fillStyle = g; x.fillRect(0, y0, 1080, y1 - y0); x.fillStyle = `rgba(8,12,34,${a})`; x.fillRect(0, y1, 1080, 1920 - y1); }
+function fesBrand(x, t, t0) { const a = fesE(t, t0, t0 + .8); if (!a) return; x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(8,12,34,.55)'; rr(x, 230, 1830, 620, 56, 28); x.fill(); x.textAlign = 'center'; x.fillStyle = 'rgba(255,233,168,.9)'; x.font = '700 28px Cinzel'; x.fillText('✨ POSTAL FEITO EM CEUDEHOJE.COM', 540, 1868); x.restore(); }
 // 1) Noite Estrelada: a constelação do signo acende-se sobre uma casinha com neve
 function fesNoite(x, t, o) { fesNoiteBg(x, t, o.si, .5); fesText(x, o, 1400, t, 2.9, 'Feliz Natal'); fesBrand(x, t, 3.4); }
 function fesNoiteBg(x, t, si, c0, raw) { const IMG = FES_IMG.noite;
@@ -96,7 +97,7 @@ function fesNoiteBg(x, t, si, c0, raw) { const IMG = FES_IMG.noite;
   const fl = .85 + .15 * Math.sin(t * 7) * Math.sin(t * 3.1), wg = x.createRadialGradient(hx + 60, hy + 55, 0, hx + 60, hy + 55, 120); wg.addColorStop(0, `rgba(255,190,90,${(.55 * fl).toFixed(2)})`); wg.addColorStop(1, 'rgba(255,190,90,0)'); x.fillStyle = wg; x.beginPath(); x.arc(hx + 60, hy + 55, 120, 0, 6.283); x.fill();
   x.fillStyle = `rgba(255,${200 + Math.round(20 * fl)},120,1)`; x.fillRect(hx + 38, hy + 34, 44, 44); x.fillStyle = '#5a3424'; x.fillRect(hx + 58, hy + 34, 4, 44); x.fillRect(hx + 38, hy + 54, 44, 4); x.fillStyle = '#2d1a10'; x.fillRect(hx + 118, hy + 50, 40, 70);
   for (let k = 0; k < 5; k++) { const p = ((t * .35 + k / 5) % 1); x.fillStyle = `rgba(230,236,248,${(.35 * (1 - p)).toFixed(2)})`; x.beginPath(); x.arc(hx + 153 + Math.sin(p * 6 + k) * 14, hy - 70 - p * 160, 10 + p * 22, 0, 6.283); x.fill(); } }
-  if (raw) return; const ng = x.createLinearGradient(0, 1120, 0, 1420); ng.addColorStop(0, 'rgba(20,30,72,0)'); ng.addColorStop(1, 'rgba(20,30,72,.96)'); x.fillStyle = ng; x.fillRect(0, 1120, W, 300); x.fillStyle = 'rgba(20,30,72,.96)'; x.fillRect(0, 1419, W, 501); if (!raw) fesSnow(x, W, H, t, 120, 0);
+  if (raw) return; if (IMG) { fesShade(x, 1050, 1480, .8); if (!raw) fesSnow(x, W, H, t, 90, 0); return; } const ng = x.createLinearGradient(0, 1120, 0, 1420); ng.addColorStop(0, 'rgba(20,30,72,0)'); ng.addColorStop(1, 'rgba(20,30,72,.96)'); x.fillStyle = ng; x.fillRect(0, 1120, W, 300); x.fillStyle = 'rgba(20,30,72,.96)'; x.fillRect(0, 1419, W, 501); if (!raw) fesSnow(x, W, H, t, 120, 0);
 }
 // 2) Bola de Natal: bola dourada com o símbolo do signo, a baloiçar à luz da lareira
 function fesBola(x, t, o) { const IMG = FES_IMG.bola;
@@ -115,7 +116,7 @@ function fesBola(x, t, o) { const IMG = FES_IMG.bola;
   x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-70, -80, 34, 20, -.6, 0, 6.283); x.fill(); x.restore();
   const sh = .5 + .5 * Math.sin(t * 2.2); x.save(); x.globalAlpha = .4 + .5 * sh; fesStar(x, 540 + Math.sin(sw) * L + 110, 110 + L - 120, 6, 'rgb(255,240,200)', true); x.restore();
   const nm = fesE(t, 1.6, 2.3); if (nm) { x.save(); x.globalAlpha = nm; x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 880); x.restore(); }
-  fesSnow(x, W, H, t, 60, 300); fesText(x, o, 1180, t, 2.1, 'Feliz Natal', '#ffe2a0'); fesBrand(x, t, 2.6);
+  if (IMG) fesShade(x, 1420, 1720, .6); fesSnow(x, W, H, t, 60, 300); fesText(x, o, 1180, t, 2.1, 'Feliz Natal', '#ffe2a0'); fesBrand(x, t, 2.6);
 }
 // 3) Ano Novo: fogo de artifício em Aqua Splash e laranja, e o símbolo do signo a desenhar-se no céu
 function fesFogo(x, t, o) { const IMG = FES_IMG.fogo;
@@ -127,7 +128,7 @@ function fesFogo(x, t, o) { const IMG = FES_IMG.fogo;
   const gs = o.raw ? 0 : fesE(t, 1.2, 2.4); if (gs) { x.save(); x.globalAlpha = gs; x.textAlign = 'center'; x.shadowColor = A[1]; x.shadowBlur = 40; x.fillStyle = '#fff8ea'; x.font = `260px ${SYMF}`; x.fillText(SIGNS[o.si].g + '︎', 540, 700); x.shadowBlur = 0; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText(SIGNS[o.si].n.toUpperCase(), 540, 790); x.restore(); }
   // cidade
   if (!IMG) { x.fillStyle = '#05061a'; let cx0 = 0; for (let k = 0; cx0 < W; k++) { const w = 60 + (k * 53) % 90, h = 120 + (k * 97) % 260; x.fillRect(cx0, 1300 - h, w, h + 700); for (let j = 0; j < 8; j++) if ((k * 7 + j * 3) % 5 === 0) { x.fillStyle = 'rgba(255,200,120,.55)'; x.fillRect(cx0 + 12 + (j % 3) * 16, 1300 - h + 20 + Math.floor(j / 3) * 30, 8, 12); x.fillStyle = '#05061a'; } cx0 += w + 4; } }
-  x.fillStyle = 'rgba(5,6,26,.75)'; x.fillRect(0, 1290, W, 630); if (o.raw) return;
+  if (IMG) { if (!o.raw) fesShade(x, 820, 1250, .78); } else { x.fillStyle = 'rgba(5,6,26,.75)'; x.fillRect(0, 1290, W, 630); } if (o.raw) return;
   const ca = fesEase(fesE(t, 2.6, 3.4)); if (ca) { x.save(); x.globalAlpha = ca; x.textAlign = 'center'; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 112px "Cormorant Garamond"'; x.fillText('Feliz ' + yr, 540, 1000);
     // cores: as do ano + a do signo
     const chip = (cx, col, lab) => { x.fillStyle = col; x.beginPath(); x.arc(cx, 1085, 26, 0, 6.283); x.fill(); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.stroke(); x.fillStyle = '#fff'; x.font = '600 28px Manrope'; x.fillText(lab, cx, 1150); };

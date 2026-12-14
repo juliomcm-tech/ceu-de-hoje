@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const safe = t => String(t).replace(/EAA[A-Za-z0-9]{10,}/g, '[token escondido]').split(TOKEN || '\u0000').join('[token escondido]').split(PTOKEN || '\u0000').join('[token escondido]').split(PAGE_ID || '\u0000').join('[página]');
 
 async function make() {
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--allow-file-access-from-files'] });
   try {
     const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT', viewport: { width: 412, height: 900 } });
     const page = await ctx.newPage();
@@ -271,7 +271,7 @@ async function fotoEspecial(page) {
 }
 async function respostas() {
   if (!PAGE_ID || !TOKEN) { console.log('Sem chaves: nada a fazer.'); return; }
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--allow-file-access-from-files'] });
   const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT' }), page = await ctx.newPage();
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1'); await page.waitForFunction(() => typeof botReplyFor === 'function', null, { timeout: 60000 });
   const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
