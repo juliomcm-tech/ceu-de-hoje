@@ -471,7 +471,7 @@ document.addEventListener('click', e => { // toque numa estrela: quem é
   };
 });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#stShare')) soulStarsShare(); });
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#soulBoxGo')) { if (soulMe()) openSoul(); else soulWelcome(true); } });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#soulBoxGo,#soulTop')) { if (soulMe()) openSoul(); else soulWelcome(true); } });
 
 // ---------- Cofre da alma: memórias e cápsulas do tempo (guardadas só neste telemóvel) ----------
 const SMEM = { all: () => { try { return JSON.parse(store.get('ceu_soul_mem') || '[]'); } catch (e) { return []; } }, save: L => store.set('ceu_soul_mem', JSON.stringify(L.slice(-500))) };
