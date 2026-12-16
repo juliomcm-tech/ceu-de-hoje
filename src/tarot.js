@@ -156,12 +156,15 @@ async function tarotReel(i, btn) {
   await fontsReady(); const W = 1080, H = 1920, fr = await cardImg(i), bk = await cardImg(0, true); if (!fr || !bk) return;
   const base = document.createElement('canvas'); base.width = W; base.height = H; bg(base.getContext('2d'), W, H, 'tr' + i, [TCOL[i][0], '#07050f']);
   const e3 = v => 1 - Math.pow(1 - Math.max(0, Math.min(1, v)), 3), cw = 620, ch = cw * 500 / 300, cy = 330;
+  /* carta, sombra e brilho desenhados uma só vez (o SVG + sombra a cada fotograma tornava o vídeo muito lento) */
+  const P = 150, K = 1.1, spr = (im, idx) => { const s = document.createElement('canvas'); s.width = Math.round((cw + 2 * P) * K); s.height = Math.round((ch + 2 * P) * K); const x = s.getContext('2d'); x.scale(K, K); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 60 * K; drawCardOn(x, im, idx, P, P, cw); return s; };
+  const sFr = spr(fr, i), sBk = spr(bk, null), gl = document.createElement('canvas'); gl.width = W / 2; gl.height = H / 2; { const x = gl.getContext('2d'), g = x.createRadialGradient(W / 4, (cy + ch / 2) / 2, 30, W / 4, (cy + ch / 2) / 2, 350); g.addColorStop(0, 'rgba(255,225,140,1)'); g.addColorStop(1, 'rgba(255,225,140,0)'); x.fillStyle = g; x.fillRect(0, 0, W / 2, H / 2); }
   const draw = (ctx, t) => {
     ctx.drawImage(base, 0, 0); ctx.textAlign = 'center';
     ctx.globalAlpha = e3(t / .8); ctx.fillStyle = '#f2c76e'; ctx.font = '700 54px Cinzel'; ctx.fillText('A MINHA CARTA DE HOJE', W / 2, 220); ctx.globalAlpha = 1;
     const fl = e3((t - 1.6) / 1.1), sx = Math.abs(Math.cos(fl * Math.PI)), showFront = fl > .5, bob = Math.sin(t * 2) * 10 * (1 - fl);
-    const glow = ctx.createRadialGradient(W / 2, cy + ch / 2, 60, W / 2, cy + ch / 2, 700); glow.addColorStop(0, `rgba(255,225,140,${.15 + .35 * fl})`); glow.addColorStop(1, 'rgba(255,225,140,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.translate(W / 2, cy + ch / 2 + bob); ctx.scale(Math.max(.02, sx) * (1 + .06 * Math.sin(fl * Math.PI)), 1); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; drawCardOn(ctx, showFront ? fr : bk, showFront ? i : null, -cw / 2, -ch / 2, cw); ctx.restore();
+    ctx.globalAlpha = .15 + .35 * fl; ctx.drawImage(gl, 0, 0, W, H); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(W / 2, cy + ch / 2 + bob); ctx.scale(Math.max(.02, sx) * (1 + .06 * Math.sin(fl * Math.PI)), 1); ctx.drawImage(showFront ? sFr : sBk, -cw / 2 - P, -ch / 2 - P, cw + 2 * P, ch + 2 * P); ctx.restore();
     if (t > 2.1 && t < 3.4) { const p = (t - 2.1) / 1.3; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.28, d = 100 + p * (380 + (k % 5) * 60); ctx.globalAlpha = 1 - p; ctx.fillStyle = k % 2 ? '#fff3c4' : '#f2c76e'; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * d, cy + ch / 2 + Math.sin(a) * d, 8 * (1 - p) + 2, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
     drawSparkles(ctx, W, H, t, 30, 'rl' + i);
     const a2 = e3((t - 3) / .8); ctx.globalAlpha = a2; ctx.fillStyle = '#fff'; ctx.font = 'italic 600 62px "Cormorant Garamond"'; wrap(ctx, `«${TDAY[i][3]}»`, W / 2, 1450 + (1 - a2) * 30, W - 160, 74, 2, 'center');
