@@ -182,7 +182,7 @@ function soulQR(text, x, y, size, ink, paper) { // QR desenhado à nossa maneira
   for (const [r, c] of [[0, 0], [0, n - 7], [n - 7, 0]]) { const X = x + (c + Z) * m, Y = y + (r + Z) * m; out += `<rect x="${X + m * .5}" y="${Y + m * .5}" width="${m * 6}" height="${m * 6}" rx="${m * .5}" fill="none" stroke="${ink}" stroke-width="${m}"/><rect x="${X + m * 2}" y="${Y + m * 2}" width="${m * 3}" height="${m * 3}" rx="${m * .5}" fill="${ink}"/>`; }
   return out;
 }
-const soulLink = o => 'https://ceudehoje.com/#alma=' + soulCode(o) + (o.sos ? '&sos=' + encodeURIComponent(o.sos) : ''); // patudos: contacto do humano para quem o encontrar
+const soulLink = o => 'https://ceudehoje.com/alma/' + soulCode(o) + (o.sos ? '?sos=' + encodeURIComponent(o.sos) : ''); // link curto: o servidor põe o nome na pré-visualização e a app abre a carta (os links antigos /#alma= continuam a funcionar) // patudos: contacto do humano para quem o encontrar
 const soulSosOf = h => { const m = String(h || '').match(/[&?]sos=([^&\s]+)/); if (!m) return ''; try { return decodeURIComponent(m[1]).replace(/[<>]/g, '').slice(0, 40); } catch (e) { return ''; } };
 // Fragilidades e proteções simbólicas (tradição astrológica)
 const SOUL_WEAK = ['impaciência e impulsividade', 'teimosia e apego', 'dispersão e ansiedade', 'mágoas guardadas', 'orgulho ferido', 'autocrítica e preocupação', 'indecisão, agradar a todos', 'ciúme e desconfiança', 'promessas a mais, fugir', 'dureza contigo, cansaço', 'distância das emoções', 'absorver a dor dos outros'];
@@ -379,7 +379,7 @@ function scanQR() {
     return new Promise(res => {
       let done = false; const stop = val => { if (done) return; done = true; stream.getTracks().forEach(t => t.stop()); h2.textContent = o2; pp.textContent = op; if (dl.open) dl.close(); res(val); };
       $('#scanCancel').onclick = () => stop(null); dl.onclose = () => stop(null);
-      const loop = async () => { if (done) return; try { const c = await det.detect(v); const hit = c.find(x => /#alma=/.test(x.rawValue)); if (hit) return stop(hit.rawValue); } catch (e) { } requestAnimationFrame(loop); }; loop();
+      const loop = async () => { if (done) return; try { const c = await det.detect(v); const hit = c.find(x => /alma[=\/]/.test(x.rawValue)); if (hit) return stop(hit.rawValue); } catch (e) { } requestAnimationFrame(loop); }; loop();
     });
   })();
 }
@@ -387,14 +387,14 @@ function soulReader(petMe) {
   const dlg = $('#soulDlg');
   dlg.innerHTML = `<div class="soulwrap"><h2>🔭 Leitor do Céu</h2><p>Lê a Carta da Alma de alguém e descobre se as vossas constelações encaixam.</p>
     ${'BarcodeDetector' in window ? '<button class="btn main" id="srCam" style="width:100%">📷 Ler o QR com a câmara</button>' : '<p class="note">📷 Aponta a câmara normal do telemóvel ao QR da carta: abre logo aqui.</p>'}
-    <label style="display:block;margin-top:12px">Ou cola o link da carta<input type="text" id="srTxt" placeholder="https://ceudehoje.com/#alma=…"></label>${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn" id="srPaste" style="width:100%;margin-top:8px">📋 Colar o link que copiei</button>' : ''}
+    <label style="display:block;margin-top:12px">Ou cola o link da carta<input type="text" id="srTxt" placeholder="https://ceudehoje.com/alma/…"></label>${navigator.clipboard && navigator.clipboard.readText ? '<button class="btn" id="srPaste" style="width:100%;margin-top:8px">📋 Colar o link que copiei</button>' : ''}
     <div class="dlgfoot"><button class="btn" id="srBack">Voltar</button><button class="btn main" id="srGo">Ler a carta</button></div></div>`;
   if (!dlg.open) dlg.showModal();
   $('#srBack').onclick = petMe ? () => dlg.close() : openSoul;
   if (petMe) dlg.querySelector('h2').textContent = '🔭 Leitor do Céu · ' + petMe.first;
-  const go = v => { const m = String(v || '').match(/alma=([^\s&]+)/) || [null, String(v || '').trim()]; const other = soulParse(decodeURIComponent(m[1] || '').replace(/\s/g, '') .replace(/%7E/gi, '~')) || soulParse(m[1]); if (!other) { toast('Esse link não é de uma Carta da Alma'); return; } soulMatch(other, { me: petMe, sos: soulSosOf(v) }); };
+  const go = v => { const m = String(v || '').match(/alma[=\/]([^\s&?#]+)/) || [null, String(v || '').trim()]; const other = soulParse(decodeURIComponent(m[1] || '').replace(/\s/g, '') .replace(/%7E/gi, '~')) || soulParse(m[1]); if (!other) { toast('Esse link não é de uma Carta da Alma'); return; } soulMatch(other, { me: petMe, sos: soulSosOf(v) }); };
   $('#srGo').onclick = () => go($('#srTxt').value);
-  if ($('#srPaste')) $('#srPaste').onclick = async () => { try { const v = await navigator.clipboard.readText(); if (!/alma=/.test(v || '')) return toast('Não encontrei um link de carta copiado. Cola-o à mão na caixa 👆'); $('#srTxt').value = v; go(v); } catch (e) { toast('Não consegui ler o que copiaste: cola à mão na caixa 👆'); } };
+  if ($('#srPaste')) $('#srPaste').onclick = async () => { try { const v = await navigator.clipboard.readText(); if (!/alma[=\/]/.test(v || '')) return toast('Não encontrei um link de carta copiado. Cola-o à mão na caixa 👆'); $('#srTxt').value = v; go(v); } catch (e) { toast('Não consegui ler o que copiaste: cola à mão na caixa 👆'); } };
   if ($('#srCam')) $('#srCam').onclick = async () => { const v = await scanQR(); if (v) go(v); else if (!dlg.open) dlg.showModal(); };
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#smCopy'); if (!b) return; const t = b.dataset.l || ''; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Link copiado ✓ Agora abre a app e cola-o em «Ler uma carta»', 5000), () => { prompt('Copia este link:', t); }); });
