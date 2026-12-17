@@ -1,0 +1,1290 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ceu de Hoje//Calendario do ceu//PT
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Céu de Hoje · Caranguejo
+X-WR-CALDESC:Luas\, retrógrados e épocas dos signos. Para entretenimento
+ . ceudehoje.com
+X-WR-TIMEZONE:Europe/Lisbon
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:lua-nova-20261209@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:🌑 Lua nova em Sagitário (00:52)
+DESCRIPTION:Lua nova em Sagitário às 00:52: bom momento para começar e 
+ pedir. Energia de aventura e fé.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20261221@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:☀️ Começa a época de Capricórnio ♑
+DESCRIPTION:O Sol entra em Capricórnio às 20:49. Parabéns a todos os Ca
+ pricórnio!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20261223@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261226
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 23 dez às 22:00 até 25 dez
+  às 21:15). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20261224@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:🌕 Lua cheia em Caranguejo · no teu signo ✨ (01:31)
+DESCRIPTION:Lua cheia em Caranguejo às 01:31: algo chega ao auge. Atenç
+ ão a emoções à flor da pele. É no teu signo: emoções intensas e co
+ nclusões.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270107@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:🌑 Lua nova em Capricórnio (20:26)
+DESCRIPTION:Lua nova em Capricórnio às 20:26: bom momento para começar 
+ e pedir. Energia de metas sérias.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mars-20270110@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270402
+SUMMARY:♂ Marte retrógrado (até 1 abr)
+DESCRIPTION:Marte retrógrado de 10 jan a 1 abr. Energia mais lenta: termi
+ na o que começaste antes de arrancar com coisas novas.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270120@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:☀️ Começa a época de Aquário ♒
+DESCRIPTION:O Sol entra em Aquário às 07:29. Parabéns a todos os Aquár
+ io!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270120@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270123
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 20 jan às 09:20 até 22 jan
+  às 08:45). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270122@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:🌕 Lua cheia em Leão (12:18)
+DESCRIPTION:Lua cheia em Leão às 12:18: algo chega ao auge. Atenção a 
+ orgulho e paixão.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270206@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:🌑 Eclipse solar · Lua nova em Aquário (15:58)
+DESCRIPTION:Lua nova em Aquário às 15:58: bom momento para começar e pe
+ dir. Energia de liberdade e amizades.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20270209@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270304
+SUMMARY:☿ Mercúrio retrógrado (até 3 mar)
+DESCRIPTION:Mercúrio retrógrado de 9 fev a 3 mar. Revê mensagens\, cont
+ ratos e planos de viagem. Bom para voltar a contactar alguém do passado.
+ \n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270216@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270219
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 16 fev às 18:38 até 18 fev
+  às 19:30). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270218@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270218
+DTEND;VALUE=DATE:20270219
+SUMMARY:☀️ Começa a época de Peixes ♓
+DESCRIPTION:O Sol entra em Peixes às 21:33. Parabéns a todos os Peixes!\
+ n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270220@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270220
+DTEND;VALUE=DATE:20270221
+SUMMARY:🌕 Lua cheia em Virgem (23:23)
+DESCRIPTION:Lua cheia em Virgem às 23:23: algo chega ao auge. Atenção a
+  detalhes e rotinas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270308@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270308
+DTEND;VALUE=DATE:20270309
+SUMMARY:🌑 Lua nova em Peixes (09:32)
+DESCRIPTION:Lua nova em Peixes às 09:32: bom momento para começar e pedi
+ r. Energia de sonhos e intuição.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270316@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270319
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 16 mar às 01:11 até 18 mar
+  às 03:42). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270320@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:☀️ Começa a época de Carneiro ♈
+DESCRIPTION:O Sol entra em Carneiro às 20:24. Parabéns a todos os Carnei
+ ro!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270322@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:🌕 Lua cheia em Balança (10:46)
+DESCRIPTION:Lua cheia em Balança às 10:46: algo chega ao auge. Atenção
+  a acordos e afetos.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270407@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:🌑 Lua nova em Carneiro (00:53)
+DESCRIPTION:Lua nova em Carneiro às 00:53: bom momento para começar e pe
+ dir. Energia de coragem para começar.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270412@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270415
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 12 abr às 07:32 até 14 abr
+  às 10:30). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270420@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:🌕 Lua cheia em Escorpião (23:30)
+DESCRIPTION:Lua cheia em Escorpião às 23:30: algo chega ao auge. Atenç
+ ão a segredos que vêm à tona.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270420@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:☀️ Começa a época de Touro ♉
+DESCRIPTION:O Sol entra em Touro às 08:16. Parabéns a todos os Touro!\n\
+ n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270506@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270506
+DTEND;VALUE=DATE:20270507
+SUMMARY:🌑 Lua nova em Touro (12:00)
+DESCRIPTION:Lua nova em Touro às 12:00: bom momento para começar e pedir
+ . Energia de paciência e prazer.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270509@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270509
+DTEND;VALUE=DATE:20270512
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 9 mai às 14:00 até 11 mai 
+ às 16:01). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270520@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:🌕 Lua cheia em Escorpião (12:01)
+DESCRIPTION:Lua cheia em Escorpião às 12:01: algo chega ao auge. Atenç
+ ão a segredos que vêm à tona.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270521@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270521
+DTEND;VALUE=DATE:20270522
+SUMMARY:☀️ Começa a época de Gémeos ♊
+DESCRIPTION:O Sol entra em Gémeos às 07:15. Parabéns a todos os Gémeos
+ !\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270604@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:🌑 Lua nova em Gémeos (20:42)
+DESCRIPTION:Lua nova em Gémeos às 20:42: bom momento para começar e ped
+ ir. Energia de conversas e ideias novas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270605@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270605
+DTEND;VALUE=DATE:20270608
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 5 jun às 22:41 até 7 jun 
+ às 23:14). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20270610@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270610
+DTEND;VALUE=DATE:20270705
+SUMMARY:☿ Mercúrio retrógrado (até 4 jul)
+DESCRIPTION:Mercúrio retrógrado de 10 jun a 4 jul. Revê mensagens\, con
+ tratos e planos de viagem. Bom para voltar a contactar alguém do passado
+ .\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270619@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270620
+SUMMARY:🌕 Lua cheia em Sagitário (01:45)
+DESCRIPTION:Lua cheia em Sagitário às 01:45: algo chega ao auge. Atenç
+ ão a verdades e viagens.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270621@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270621
+DTEND;VALUE=DATE:20270622
+SUMMARY:🎂 Começa a tua época\, Caranguejo! ♋
+DESCRIPTION:O Sol entra no teu signo às 15:06. Feliz época de Caranguejo
+ ! São as tuas semanas de mais brilho e energia.\n\n✨ https://ceudehoje
+ .com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270703@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270703
+DTEND;VALUE=DATE:20270706
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 3 jul às 08:59 até 5 jul 
+ às 08:42). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270704@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270704
+DTEND;VALUE=DATE:20270705
+SUMMARY:🌑 Lua nova em Caranguejo · no teu signo ✨ (04:04)
+DESCRIPTION:Lua nova em Caranguejo às 04:04: bom momento para começar e 
+ pedir. Energia de casa e família. É no teu signo: um novo ciclo começa
+  para ti.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270718@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270718
+DTEND;VALUE=DATE:20270719
+SUMMARY:🌕 Lua cheia em Capricórnio (16:46)
+DESCRIPTION:Lua cheia em Capricórnio às 16:46: algo chega ao auge. Aten
+ ção a carreira e responsabilidade.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270723@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270723
+DTEND;VALUE=DATE:20270724
+SUMMARY:☀️ Começa a época de Leão ♌
+DESCRIPTION:O Sol entra em Leão às 01:59. Parabéns a todos os Leão!\n\
+ n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270730@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270730
+DTEND;VALUE=DATE:20270802
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 30 jul às 19:26 até 1 ago 
+ às 19:26). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270802@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270802
+DTEND;VALUE=DATE:20270803
+SUMMARY:🌑 Eclipse solar · Lua nova em Leão (11:06)
+DESCRIPTION:Lua nova em Leão às 11:06: bom momento para começar e pedir
+ . Energia de brilho e criatividade.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270817@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270817
+DTEND;VALUE=DATE:20270818
+SUMMARY:🌕 Lua cheia em Aquário (08:31)
+DESCRIPTION:Lua cheia em Aquário às 08:31: algo chega ao auge. Atenção
+  a surpresas e mudanças.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270823@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270823
+DTEND;VALUE=DATE:20270824
+SUMMARY:☀️ Começa a época de Virgem ♍
+DESCRIPTION:O Sol entra em Virgem às 09:08. Parabéns a todos os Virgem!\
+ n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270827@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270827
+DTEND;VALUE=DATE:20270830
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 27 ago às 04:23 até 29 ago
+  às 05:44). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270831@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270831
+DTEND;VALUE=DATE:20270901
+SUMMARY:🌑 Lua nova em Virgem (18:42)
+DESCRIPTION:Lua nova em Virgem às 18:42: bom momento para começar e pedi
+ r. Energia de organização e saúde.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20270916@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270916
+DTEND;VALUE=DATE:20270917
+SUMMARY:🌕 Lua cheia em Peixes (00:05)
+DESCRIPTION:Lua cheia em Peixes às 00:05: algo chega ao auge. Atenção a
+  sensibilidade e perdão.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20270923@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270923
+DTEND;VALUE=DATE:20270924
+SUMMARY:☀️ Começa a época de Balança ♎
+DESCRIPTION:O Sol entra em Balança às 06:56. Parabéns a todos os Balan
+ ça!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20270923@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270923
+DTEND;VALUE=DATE:20270926
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 23 set às 11:04 até 25 set
+  às 14:03). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20270930@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:🌑 Lua nova em Balança (03:37)
+DESCRIPTION:Lua nova em Balança às 03:37: bom momento para começar e pe
+ dir. Energia de equilíbrio e relações.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20271007@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271007
+DTEND;VALUE=DATE:20271029
+SUMMARY:☿ Mercúrio retrógrado (até 28 out)
+DESCRIPTION:Mercúrio retrógrado de 7 out a 28 out. Revê mensagens\, con
+ tratos e planos de viagem. Bom para voltar a contactar alguém do passado
+ .\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20271015@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271015
+DTEND;VALUE=DATE:20271016
+SUMMARY:🌕 Lua cheia em Carneiro (14:47)
+DESCRIPTION:Lua cheia em Carneiro às 14:47: algo chega ao auge. Atenção
+  a impulsos e decisões rápidas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20271020@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271020
+DTEND;VALUE=DATE:20271023
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 20 out às 16:25 até 22 out
+  às 20:04). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20271023@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271023
+DTEND;VALUE=DATE:20271024
+SUMMARY:☀️ Começa a época de Escorpião ♏
+DESCRIPTION:O Sol entra em Escorpião às 16:27. Parabéns a todos os Esco
+ rpião!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20271029@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271029
+DTEND;VALUE=DATE:20271030
+SUMMARY:🌑 Lua nova em Escorpião (14:38)
+DESCRIPTION:Lua nova em Escorpião às 14:38: bom momento para começar e 
+ pedir. Energia de transformação profunda.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20271114@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271114
+DTEND;VALUE=DATE:20271115
+SUMMARY:🌕 Lua cheia em Touro (03:27)
+DESCRIPTION:Lua cheia em Touro às 03:27: algo chega ao auge. Atenção a 
+ dinheiro e conforto.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20271116@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271116
+DTEND;VALUE=DATE:20271120
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 16 nov às 21:40 até 19 nov
+  às 00:28). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20271122@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271122
+DTEND;VALUE=DATE:20271123
+SUMMARY:☀️ Começa a época de Sagitário ♐
+DESCRIPTION:O Sol entra em Sagitário às 13:11. Parabéns a todos os Sagi
+ tário!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20271128@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271128
+DTEND;VALUE=DATE:20271129
+SUMMARY:🌑 Lua nova em Sagitário (03:25)
+DESCRIPTION:Lua nova em Sagitário às 03:25: bom momento para começar e 
+ pedir. Energia de aventura e fé.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20271213@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271213
+DTEND;VALUE=DATE:20271214
+SUMMARY:🌕 Lua cheia em Gémeos (16:11)
+DESCRIPTION:Lua cheia em Gémeos às 16:11: algo chega ao auge. Atenção 
+ a notícias e conversas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20271214@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271214
+DTEND;VALUE=DATE:20271217
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 14 dez às 06:26 até 16 dez
+  às 07:43). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20271222@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271222
+DTEND;VALUE=DATE:20271223
+SUMMARY:☀️ Começa a época de Capricórnio ♑
+DESCRIPTION:O Sol entra em Capricórnio às 02:37. Parabéns a todos os Ca
+ pricórnio!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20271227@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20271227
+DTEND;VALUE=DATE:20271228
+SUMMARY:🌑 Lua nova em Capricórnio (20:13)
+DESCRIPTION:Lua nova em Capricórnio às 20:13: bom momento para começar 
+ e pedir. Energia de metas sérias.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280110@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280110
+DTEND;VALUE=DATE:20280113
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 10 jan às 17:16 até 12 jan
+  às 17:45). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280112@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280112
+DTEND;VALUE=DATE:20280113
+SUMMARY:🌕 Eclipse lunar · Lua cheia em Caranguejo · no teu signo ✨ 
+ (04:05)
+DESCRIPTION:Lua cheia em Caranguejo às 04:05: algo chega ao auge. Atenç
+ ão a emoções à flor da pele. É no teu signo: emoções intensas e co
+ nclusões.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280120@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280120
+DTEND;VALUE=DATE:20280121
+SUMMARY:☀️ Começa a época de Aquário ♒
+DESCRIPTION:O Sol entra em Aquário às 13:17. Parabéns a todos os Aquár
+ io!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20280124@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280124
+DTEND;VALUE=DATE:20280215
+SUMMARY:☿ Mercúrio retrógrado (até 14 fev)
+DESCRIPTION:Mercúrio retrógrado de 24 jan a 14 fev. Revê mensagens\, co
+ ntratos e planos de viagem. Bom para voltar a contactar alguém do passad
+ o.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280126@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280126
+DTEND;VALUE=DATE:20280127
+SUMMARY:🌑 Eclipse solar · Lua nova em Aquário (15:13)
+DESCRIPTION:Lua nova em Aquário às 15:13: bom momento para começar e pe
+ dir. Energia de liberdade e amizades.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280207@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280207
+DTEND;VALUE=DATE:20280210
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 7 fev às 04:08 até 9 fev 
+ às 05:12). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280210@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280210
+DTEND;VALUE=DATE:20280211
+SUMMARY:🌕 Lua cheia em Leão (15:04)
+DESCRIPTION:Lua cheia em Leão às 15:04: algo chega ao auge. Atenção a 
+ orgulho e paixão.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280219@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280219
+DTEND;VALUE=DATE:20280220
+SUMMARY:☀️ Começa a época de Peixes ♓
+DESCRIPTION:O Sol entra em Peixes às 03:21. Parabéns a todos os Peixes!\
+ n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280225@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280225
+DTEND;VALUE=DATE:20280226
+SUMMARY:🌑 Lua nova em Peixes (10:39)
+DESCRIPTION:Lua nova em Peixes às 10:39: bom momento para começar e pedi
+ r. Energia de sonhos e intuição.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280305@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280305
+DTEND;VALUE=DATE:20280308
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 5 mar às 12:57 até 7 mar 
+ às 15:43). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280311@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280311
+DTEND;VALUE=DATE:20280312
+SUMMARY:🌕 Lua cheia em Virgem (01:05)
+DESCRIPTION:Lua cheia em Virgem às 01:05: algo chega ao auge. Atenção a
+  detalhes e rotinas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280320@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280320
+DTEND;VALUE=DATE:20280321
+SUMMARY:☀️ Começa a época de Carneiro ♈
+DESCRIPTION:O Sol entra em Carneiro às 02:12. Parabéns a todos os Carnei
+ ro!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280326@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280326
+DTEND;VALUE=DATE:20280327
+SUMMARY:🌑 Lua nova em Carneiro (05:34)
+DESCRIPTION:Lua nova em Carneiro às 05:34: bom momento para começar e pe
+ dir. Energia de coragem para começar.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280401@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280401
+DTEND;VALUE=DATE:20280405
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 1 abr às 20:16 até 4 abr 
+ às 00:40). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280409@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280409
+DTEND;VALUE=DATE:20280410
+SUMMARY:🌕 Lua cheia em Balança (11:28)
+DESCRIPTION:Lua cheia em Balança às 11:28: algo chega ao auge. Atenção
+  a acordos e afetos.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280419@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280419
+DTEND;VALUE=DATE:20280420
+SUMMARY:☀️ Começa a época de Touro ♉
+DESCRIPTION:O Sol entra em Touro às 14:03. Parabéns a todos os Touro!\n\
+ n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280424@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280424
+DTEND;VALUE=DATE:20280425
+SUMMARY:🌑 Lua nova em Touro (20:50)
+DESCRIPTION:Lua nova em Touro às 20:50: bom momento para começar e pedir
+ . Energia de paciência e prazer.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280429@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280429
+DTEND;VALUE=DATE:20280502
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 29 abr às 01:38 até 1 mai 
+ às 06:24). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280508@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280508
+DTEND;VALUE=DATE:20280509
+SUMMARY:🌕 Lua cheia em Escorpião (20:52)
+DESCRIPTION:Lua cheia em Escorpião às 20:52: algo chega ao auge. Atenç
+ ão a segredos que vêm à tona.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-venus-20280511@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280511
+DTEND;VALUE=DATE:20280623
+SUMMARY:♀ Vénus retrógrado (até 22 jun)
+DESCRIPTION:Vénus retrógrado de 11 mai a 22 jun. Afetos e gastos em revi
+ são: ex que reaparecem\, compras a pensar duas vezes.\n\n✨ https://ceu
+ dehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280520@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280520
+DTEND;VALUE=DATE:20280521
+SUMMARY:☀️ Começa a época de Gémeos ♊
+DESCRIPTION:O Sol entra em Gémeos às 13:02. Parabéns a todos os Gémeos
+ !\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20280521@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280521
+DTEND;VALUE=DATE:20280615
+SUMMARY:☿ Mercúrio retrógrado (até 14 jun)
+DESCRIPTION:Mercúrio retrógrado de 21 mai a 14 jun. Revê mensagens\, co
+ ntratos e planos de viagem. Bom para voltar a contactar alguém do passad
+ o.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280524@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280524
+DTEND;VALUE=DATE:20280525
+SUMMARY:🌑 Lua nova em Gémeos (09:19)
+DESCRIPTION:Lua nova em Gémeos às 09:19: bom momento para começar e ped
+ ir. Energia de conversas e ideias novas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280526@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280526
+DTEND;VALUE=DATE:20280529
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 26 mai às 08:01 até 28 mai
+  às 11:56). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280607@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280607
+DTEND;VALUE=DATE:20280608
+SUMMARY:🌕 Lua cheia em Sagitário (07:12)
+DESCRIPTION:Lua cheia em Sagitário às 07:12: algo chega ao auge. Atenç
+ ão a verdades e viagens.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280620@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280620
+DTEND;VALUE=DATE:20280621
+SUMMARY:🎂 Começa a tua época\, Caranguejo! ♋
+DESCRIPTION:O Sol entra no teu signo às 20:53. Feliz época de Caranguejo
+ ! São as tuas semanas de mais brilho e energia.\n\n✨ https://ceudehoje
+ .com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280622@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280622
+DTEND;VALUE=DATE:20280623
+SUMMARY:🌑 Lua nova em Caranguejo · no teu signo ✨ (19:29)
+DESCRIPTION:Lua nova em Caranguejo às 19:29: bom momento para começar e 
+ pedir. Energia de casa e família. É no teu signo: um novo ciclo começa
+  para ti.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280622@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280622
+DTEND;VALUE=DATE:20280625
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 22 jun às 16:18 até 24 jun
+  às 19:04). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280706@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280706
+DTEND;VALUE=DATE:20280707
+SUMMARY:🌕 Eclipse lunar · Lua cheia em Capricórnio (19:12)
+DESCRIPTION:Lua cheia em Capricórnio às 19:12: algo chega ao auge. Aten
+ ção a carreira e responsabilidade.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280720@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280720
+DTEND;VALUE=DATE:20280723
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 20 jul às 02:03 até 22 jul
+  às 04:17). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280722@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280722
+DTEND;VALUE=DATE:20280723
+SUMMARY:🌑 Eclipse solar · Lua nova em Caranguejo · no teu signo ✨ (
+ 04:03)
+DESCRIPTION:Lua nova em Caranguejo às 04:03: bom momento para começar e 
+ pedir. Energia de casa e família. É no teu signo: um novo ciclo começa
+  para ti.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280722@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280722
+DTEND;VALUE=DATE:20280723
+SUMMARY:☀️ Começa a época de Leão ♌
+DESCRIPTION:O Sol entra em Leão às 07:46. Parabéns a todos os Leão!\n\
+ n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280805@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280805
+DTEND;VALUE=DATE:20280806
+SUMMARY:🌕 Lua cheia em Aquário (09:11)
+DESCRIPTION:Lua cheia em Aquário às 09:11: algo chega ao auge. Atenção
+  a surpresas e mudanças.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280816@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280816
+DTEND;VALUE=DATE:20280819
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 16 ago às 11:57 até 18 ago
+  às 14:46). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280820@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280820
+DTEND;VALUE=DATE:20280821
+SUMMARY:🌑 Lua nova em Leão (11:45)
+DESCRIPTION:Lua nova em Leão às 11:45: bom momento para começar e pedir
+ . Energia de brilho e criatividade.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280822@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280822
+DTEND;VALUE=DATE:20280823
+SUMMARY:☀️ Começa a época de Virgem ♍
+DESCRIPTION:O Sol entra em Virgem às 14:55. Parabéns a todos os Virgem!\
+ n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20280904@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280904
+DTEND;VALUE=DATE:20280905
+SUMMARY:🌕 Lua cheia em Peixes (00:49)
+DESCRIPTION:Lua cheia em Peixes às 00:49: algo chega ao auge. Atenção a
+  sensibilidade e perdão.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20280912@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280912
+DTEND;VALUE=DATE:20280916
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 12 set às 20:28 até 15 set
+  às 00:51). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20280918@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280918
+DTEND;VALUE=DATE:20280919
+SUMMARY:🌑 Lua nova em Virgem (19:25)
+DESCRIPTION:Lua nova em Virgem às 19:25: bom momento para começar e pedi
+ r. Energia de organização e saúde.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:rx-mercury-20280919@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280919
+DTEND;VALUE=DATE:20281012
+SUMMARY:☿ Mercúrio retrógrado (até 11 out)
+DESCRIPTION:Mercúrio retrógrado de 19 set a 11 out. Revê mensagens\, co
+ ntratos e planos de viagem. Bom para voltar a contactar alguém do passad
+ o.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20280922@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20280922
+DTEND;VALUE=DATE:20280923
+SUMMARY:☀️ Começa a época de Balança ♎
+DESCRIPTION:O Sol entra em Balança às 12:43. Parabéns a todos os Balan
+ ça!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20281003@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281003
+DTEND;VALUE=DATE:20281004
+SUMMARY:🌕 Lua cheia em Carneiro (17:27)
+DESCRIPTION:Lua cheia em Carneiro às 17:27: algo chega ao auge. Atenção
+  a impulsos e decisões rápidas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20281010@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281010
+DTEND;VALUE=DATE:20281013
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 10 out às 02:58 até 12 out
+  às 08:56). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://c
+ eudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20281018@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281018
+DTEND;VALUE=DATE:20281019
+SUMMARY:🌑 Lua nova em Balança (03:59)
+DESCRIPTION:Lua nova em Balança às 03:59: bom momento para começar e pe
+ dir. Energia de equilíbrio e relações.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20281022@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281022
+DTEND;VALUE=DATE:20281023
+SUMMARY:☀️ Começa a época de Escorpião ♏
+DESCRIPTION:O Sol entra em Escorpião às 22:15. Parabéns a todos os Esco
+ rpião!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20281102@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281102
+DTEND;VALUE=DATE:20281103
+SUMMARY:🌕 Lua cheia em Touro (09:19)
+DESCRIPTION:Lua cheia em Touro às 09:19: algo chega ao auge. Atenção a 
+ dinheiro e conforto.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20281106@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281106
+DTEND;VALUE=DATE:20281109
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 6 nov às 07:23 até 8 nov 
+ às 13:51). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20281116@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281116
+DTEND;VALUE=DATE:20281117
+SUMMARY:🌑 Lua nova em Escorpião (13:19)
+DESCRIPTION:Lua nova em Escorpião às 13:19: bom momento para começar e 
+ pedir. Energia de transformação profunda.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20281121@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281121
+DTEND;VALUE=DATE:20281122
+SUMMARY:☀️ Começa a época de Sagitário ♐
+DESCRIPTION:O Sol entra em Sagitário às 18:59. Parabéns a todos os Sagi
+ tário!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20281202@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281202
+DTEND;VALUE=DATE:20281203
+SUMMARY:🌕 Lua cheia em Gémeos (01:41)
+DESCRIPTION:Lua cheia em Gémeos às 01:41: algo chega ao auge. Atenção 
+ a notícias e conversas.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:luasig-caranguejo-20281203@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281203
+DTEND;VALUE=DATE:20281206
+SUMMARY:🌙 Lua em Caranguejo: dias com mais energia para ti
+DESCRIPTION:A Lua passa pelo teu signo (desde 3 dez às 13:42 até 5 dez 
+ às 19:20). Mais intuição\, vontade e brilho pessoal.\n\n✨ https://ce
+ udehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-nova-20281216@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281216
+DTEND;VALUE=DATE:20281217
+SUMMARY:🌑 Lua nova em Sagitário (02:07)
+DESCRIPTION:Lua nova em Sagitário às 02:07: bom momento para começar e 
+ pedir. Energia de aventura e fé.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sol-20281221@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281221
+DTEND;VALUE=DATE:20281222
+SUMMARY:☀️ Começa a época de Capricórnio ♑
+DESCRIPTION:O Sol entra em Capricórnio às 08:25. Parabéns a todos os Ca
+ pricórnio!\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:lua-cheia-20281231@ceudehoje.com
+DTSTAMP:20261217T102128Z
+DTSTART;VALUE=DATE:20281231
+DTEND;VALUE=DATE:20290101
+SUMMARY:🌕 Eclipse lunar · Lua cheia em Caranguejo · no teu signo ✨ 
+ (16:49)
+DESCRIPTION:Lua cheia em Caranguejo às 16:49: algo chega ao auge. Atenç
+ ão a emoções à flor da pele. É no teu signo: emoções intensas e co
+ nclusões.\n\n✨ https://ceudehoje.com
+URL:https://ceudehoje.com
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

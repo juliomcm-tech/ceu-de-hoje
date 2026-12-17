@@ -1,5 +1,5 @@
 // ===== App de telemóvel =====
-const APP_VERSION = '16.12.2026 11:35';
+const APP_VERSION = '17.12.2026 11:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -48,6 +48,7 @@ function vLua() {
     days.forEach(d => { const D = lunarDay(d), ev = evs.find(e => dayStr(e.jd) === d && (e.kind === 'nova' || e.kind === 'cheia')); const gv = luaGuide(d)[cat]; h += `<span class="cd${d === todayStr() ? ' today' : ''}${gv >= 3 ? ' top' : gv === 2 ? ' ok' : gv === 0 ? ' no' : ''}" style="--c:${EL_COL[D.el][0]}"><b>${+d.slice(8)}</b><img src="${moonImg(D.e, 14)}" alt="">${D.hairGood ? '<i>✂</i>' : ''}${ev ? `<em>${ev.eclipse ? 'eclipse' : ev.kind}</em>` : ''}</span>`; });
     h += `</div><div class="leg"><span style="--c:${EL_COL.fogo[0]}">Fruto</span><span style="--c:${EL_COL.terra[0]}">Raiz</span><span style="--c:${EL_COL.ar[0]}">Flor</span><span style="--c:${EL_COL.agua[0]}">Folha</span><span>✂ cabelo forte</span></div>`;
     h += '<div class="box"><h3>Fases do mês</h3>' + evs.map(e => `<p>${{ nova: '🌑 Lua Nova', crescente: '🌓 Quarto Crescente', cheia: '🌕 Lua Cheia', minguante: '🌗 Quarto Minguante' }[e.kind]}${e.eclipse ? ' · eclipse ' + e.eclipse : ''} — dia ${new Date(msFromJd(e.jd)).getUTCDate()}, em ${SIGN_IN[e.sign]}</p>`).join('') + '</div>';
+    h += calBox();
     return h;
   }
   const D = lunarDay(ST.date), c = EL_COL[D.el][0];
@@ -55,6 +56,7 @@ function vLua() {
   return `<div class="moonhero"><img src="${moonImg(D.e, 70)}" alt=""><h2>Lua em ${SIGN_IN[D.sign]}</h2><p>${D.ph} · ${Math.round(D.s.phase.illum * 100)}% iluminada${D.ingress ? `<br>entra em ${SIGN_IN[D.ingress.to]} às ${fmtHM(+D.ingress.time, city()[3])}` : ''}</p><span class="chip" style="--c:${c}">${D.type[0]}</span><small>Semear: ${D.type[1]}</small></div>
     <div class="box"><h3>📋 Guia de hoje</h3><div class="lg">${LUA_CATS.map(([k, ic, nm]) => { const v = luaGuide(ST.date)[k]; return `<button class="lgi" data-cat="${k}" style="--c:${LUA_COL[v]}"><span>${ic}</span><b>${nm}</b><em>${LUA_LBL[v]}</em></button>`; }).join('')}</div><p class="hint" style="text-align:left">Toca numa categoria para veres os melhores dias do mês.</p></div>
     ${fertBox()}
+    ${calBox()}
     ${skyAgendaBox()}
     <div class="box"><h3>✂ Cabelo</h3><p>${D.hair}</p></div>
     <div class="box ok"><h3>Bom para</h3>${D.good.map(g => `<p>✓ ${g}</p>`).join('')}</div>
@@ -91,7 +93,8 @@ function vAgenda() {
     <div class="box alerts"><h3>🔔 Alertas</h3>
     <div class="arow"><span>${'✅'}</span><div><b>Janela ao abrir a app</b><small>No dia (e na véspera) aparece logo à frente.</small></div></div>
     <div class="arow"><span>${st === 'granted' ? '✅' : '⚪'}</span><div><b>Notificação no telemóvel</b><small>${st === 'granted' ? (ps ? 'Ligada: avisa mesmo com a app fechada (Android, app instalada).' : 'Ligada quando abres a app. Instala a app no Chrome para avisar também com ela fechada.') : st === 'denied' ? 'Bloqueada nas definições do Chrome.' : st === 'none' ? 'Não disponível neste telemóvel: usa o calendário.' : 'Desligada.'}</small></div>${st === 'default' ? '<button class="btn main" id="agNotif">Ligar</button>' : ''}</div>
-    <div class="arow"><span>📲</span><div><b>Calendário do telemóvel</b><small>O mais seguro, também no iPhone: avisa todos os anos às 9h do dia e na véspera.</small></div><button class="btn" id="agIcs">Pôr</button></div></div>`;
+    <div class="arow"><span>📲</span><div><b>Calendário do telemóvel</b><small>O mais seguro, também no iPhone: avisa todos os anos às 9h do dia e na véspera.</small></div><button class="btn" id="agIcs">Pôr</button></div>
+    <div class="arow"><span>🌕</span><div><b>Luas e retrógrados no calendário</b><small>As luas, Mercúrio retrógrado e a época do teu signo, sempre atualizados.</small></div><button class="btn" id="agCal">Pôr</button></div></div>`;
   return h;
 }
 function openPerson(k, preset) {
@@ -114,6 +117,7 @@ function bindAgenda() {
   $('#agPrev').onclick = () => sh(-1); $('#agNext').onclick = () => sh(1);
   $('#agAdd').onclick = () => openPerson(null); $('#agVcf').onclick = openImportVcf; $('#agWeek').onclick = openWeekView;
   if ($('#agNotif')) $('#agNotif').onclick = enableAlerts;
+  if ($('#agCal')) $('#agCal').onclick = openCalSub;
   $('#agIcs').onclick = async () => { if (!agendaAll().filter(x => x.kind !== 'me').length) { toast('Adiciona primeiro aniversários'); return; } const f = new File([icsAll()], 'aniversarios-ceu-de-hoje.ics', { type: 'text/calendar' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Abre o ficheiro para juntar ao calendário'); } catch (e) { toast('Não foi possível aqui: abre a app no Chrome'); } };
   document.querySelectorAll('.ac.has').forEach(c => c.onclick = () => { const el = document.getElementById('ag-' + c.dataset.d); el && el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el && el.classList.add('flash'); setTimeout(() => el && el.classList.remove('flash'), 1200); });
   const all = agendaAll();
@@ -124,6 +128,22 @@ function bindAgenda() {
     el.querySelector('.ib[href]').onclick = e => e.stopPropagation();
     el.onclick = () => x.kind === 'p' ? (ST.perTab = 'hoje', openPersonSheet(x.k)) : x.kind === 'a' ? (ST.petTab = 'hoje', openPet(x.k)) : (ST.type = 'eu', render());
   });
+}
+// ---------- Calendário do céu para subscrever (ficheiros em /cal/, gerados por bot/calendario.mjs) ----------
+const CAL_SLUG = ['carneiro', 'touro', 'gemeos', 'caranguejo', 'leao', 'virgem', 'balanca', 'escorpiao', 'sagitario', 'capricornio', 'aquario', 'peixes'];
+function calBox() { return `<div class="box calsub"><h3>📅 O céu no teu calendário</h3><p>Luas cheias e novas, Mercúrio retrógrado e a época do teu signo aparecem sozinhos no calendário do telemóvel. Grátis, sem notificações a mais.</p><button class="btn main" id="calSubBtn" style="width:100%">📅 Pôr no meu calendário</button></div>`; }
+function openCalSub() {
+  const p = P.get(), def = p && p.d ? profSign(p) : -1;
+  const draw = s => {
+    const f = s < 0 ? 'ceu' : CAL_SLUG[s], http = `https://ceudehoje.com/cal/${f}.ics`, wc = http.replace('https:', 'webcal:');
+    $('#calBody').innerHTML = `<p>Escolhe o teu signo para receberes também os dias da Lua no teu signo e o início da tua época 🎂.</p>
+      <label>O meu signo<select id="calSig"><option value="-1">Só o céu (sem signo)</option>${SIGNS.map((x, i) => `<option value="${i}"${i === s ? ' selected' : ''}>${x.g} ${x.n}</option>`).join('')}</select></label>
+      <div class="calbtns"><a class="btn main" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(wc)}" target="_blank" rel="noopener">Google Calendar (Android)</a><a class="btn" href="${wc}">iPhone · Outlook · Samsung</a><button class="btn" id="calCopy">🔗 Copiar o link</button></div>
+      <p class="note">Atualiza-se sozinho: não precisas de fazer mais nada. Para tirar, apagas o calendário «Céu de Hoje» nas definições do teu calendário.<br>No Android, se o Google não mostrar o botão «Adicionar», copia o link e cola-o no computador em calendar.google.com → Outros calendários → ＋ → A partir do URL.</p>`;
+    $('#calSig').onchange = e => draw(+e.target.value);
+    $('#calCopy').onclick = async () => { try { await navigator.clipboard.writeText(http); toast('Link copiado ✨'); } catch (e) { prompt('Copia este link:', http); } };
+  };
+  draw(def); $('#calDlg').showModal();
 }
 function fertBox() {
   const g = luaGuide(ST.date).fertilidade, next = luaBest('fertilidade', ST.date, dayStr(noonJd(ST.date) + 30)).slice(0, 5);
@@ -405,7 +425,7 @@ function openItem(t, id, edit, preset) {
     if (!$('#intDlg').open) $('#intDlg').showModal(); return;
   }
   const gOpt = GENRES[t].map(g => `<option${g === x.genre ? ' selected' : ''}>${g}</option>`).join('');
-  $('#intBody').innerHTML = `${ONLINE() && t !== 'viagens' && t !== 'colecoes' ? `<div class="srch"><input type="search" id="iQ" placeholder="🔎 Procurar ${t === 'livros' ? 'livro ou autor' : 'série'} na internet…"><div id="iRes"></div></div>` : ''}
+  $('#intBody').innerHTML = `${ONLINE() && t !== 'viagens' && t !== 'colecoes' ? `<div class="srch"><input type="search" id="iQ" placeholder="🔎 Procurar ${t === 'livros' ? 'livro ou autor' : 'série ou filme'} na internet…"><div id="iRes"></div></div>` : ''}
     ${t === 'livros' || t === 'colecoes' ? `${t === 'livros' && x.notFound ? `<p class="hint">📕 Não encontrei o ISBN ${esc(x.isbn)} nas bases abertas. <b>Carrega em 📷 e tira uma foto à capa</b>: eu leio o título e o autor, tu só confirmas. Ou procura o código <a href="${googleLink(x.isbn)}" target="_blank" rel="noopener">no Google</a> / <a href="${wookLink(x.isbn)}" target="_blank" rel="noopener">na Wook</a>.</p>` : ''}<div class="cvrow"><div id="cvPrev">${x.cover ? `<img src="${esc(x.cover)}" alt="">` : '<span>📕</span>'}</div><div class="cvbtns"><button type="button" class="btn ${x.notFound ? 'main' : 'ghost'}" id="cvCam">📷 ${t === 'colecoes' ? 'Tirar foto' : 'Fotografar a capa'}</button><input type="file" id="cvFile" accept="image/*" hidden><input type="url" id="cvUrl" placeholder="ou cola o link da imagem da capa" value="${x.cover && !x.cover.startsWith('data:') ? esc(x.cover) : ''}"><button class="btn ghost" id="cvDel" type="button"${x.cover ? '' : ' hidden'}>Tirar capa</button></div></div><div id="ocrBox"></div>` : ''}
     <div class="form"><label>${t === 'viagens' ? 'Destino / nome da viagem' : 'Título'}<input type="text" id="iT" maxlength="80" value="${esc(x.title)}"></label>
     ${t === 'series' ? `<label>É</label><div class="seg2 kindsel"><button type="button" data-kind="serie"${x.kind !== 'filme' ? ' class="on"' : ''}>📺 Série</button><button type="button" data-kind="filme"${x.kind === 'filme' ? ' class="on"' : ''}>🎬 Filme</button></div>` : ''}
@@ -436,7 +456,7 @@ function openItem(t, id, edit, preset) {
         $('#ocrRes').querySelectorAll('.sug').forEach(el => el.onclick = () => { const b = R[+el.dataset.i]; $('#iT').value = b.title; if (b.by) $('#iB').value = b.by; if (b.pages && $('#iPg') && !$('#iPg').value) $('#iPg').value = b.pages; if (!cover && b.cover) setCv(b.cover); $('#ocrRes').innerHTML = `<p class="hint">✓ ${esc(b.title)}</p>`; });
       } catch (er) { console.error(er); ob.innerHTML = `<p class="hint">${navigator.onLine === false ? 'Sem internet: liga os dados ou o Wi-Fi e tenta outra vez.' : 'O leitor de capas falhou neste telemóvel 😕 Tenta outra vez, ou escreve o título à mão.'}<br><small style="opacity:.6">Detalhe: ${esc(String(er && (er.message || er)).slice(0, 120))}</small></p><button class="btn ghost" id="ocrRetry" type="button">🔄 Tentar outra vez</button>`; $('#ocrRetry').onclick = async () => { await resetOcr(false); readCover(f); }; } }; $('#cvUrl').onchange = () => { const v = $('#cvUrl').value.trim(); if (/^https?:\/\//.test(v)) setCv(v); }; $('#cvDel').onclick = () => { setCv(''); $('#cvUrl').value = ''; }; }
   document.querySelectorAll('.rate button').forEach(b => b.onclick = () => { rating = +b.dataset.r === rating ? 0 : +b.dataset.r; document.querySelectorAll('.rate button').forEach(z => z.classList.toggle('on', +z.dataset.r <= rating)); });
-  if ($('#iQ')) $('#iQ').oninput = () => { clearTimeout(openItem.t); const q = $('#iQ').value.trim(); if (q.length < 3) { $('#iRes').innerHTML = ''; return; } openItem.t = setTimeout(async () => { try { $('#iRes').innerHTML = '<p class="hint">A procurar…</p>'; const R = t === 'livros' ? await searchBooks(q) : await searchShows(q); $('#iRes').innerHTML = R.map((r, i) => `<div class="sug" data-i="${i}">${r.cover ? `<img src="${r.cover}" alt="">` : `<span class="ph0">${C.ic}</span>`}<div><b>${esc(r.title)}</b><small>${esc(r.by)}${r.year ? ' · ' + r.year : ''}</small></div></div>`).join('') || '<p class="hint">Sem resultados.</p>'; $('#iRes').querySelectorAll('.sug').forEach(el => el.onclick = () => { const r = R[+el.dataset.i]; $('#iT').value = r.title; $('#iB').value = r.by; cover = r.cover; if ($('#cvPrev')) setCv(r.cover); if (r.pages && $('#iPg') && !$('#iPg').value) $('#iPg').value = r.pages; tvm = r.tvmaze || null; $('#iRes').innerHTML = `<p class="hint">✓ ${esc(r.title)}</p>`; }); } catch (e) { $('#iRes').innerHTML = '<p class="hint">Sem ligação à internet.</p>'; } }, 450); };
+  if ($('#iQ')) $('#iQ').oninput = () => { clearTimeout(openItem.t); const q = $('#iQ').value.trim(); if (q.length < 3) { $('#iRes').innerHTML = ''; return; } openItem.t = setTimeout(async () => { try { $('#iRes').innerHTML = '<p class="hint">A procurar…</p>'; const R = t === 'livros' ? await searchBooks(q) : await searchSeriesFilms(q); $('#iRes').innerHTML = (R.map((r, i) => `<div class="sug" data-i="${i}">${r.cover ? `<img src="${r.cover}" alt="">` : `<span class="ph0">${r.kind === 'filme' ? '🎬' : C.ic}</span>`}<div><b>${esc(r.title)}</b><small>${r.kind ? (r.kind === 'filme' ? '🎬 Filme' : '📺 Série') + ' · ' : ''}${esc(r.by)}${r.by && r.year ? ' · ' : ''}${r.year || ''}${r.orig ? ' · ' + esc(r.orig) : ''}</small></div></div>`).join('') || '<p class="hint">Sem resultados.</p>') + (R.some(r => r.kind === 'filme') ? '<p class="hint tmdbnote">Filmes: dados e cartazes de TMDB.</p>' : ''); $('#iRes').querySelectorAll('.sug').forEach(el => el.onclick = () => { const r = R[+el.dataset.i]; $('#iT').value = r.title; $('#iB').value = r.by; cover = r.cover; if ($('#cvPrev')) setCv(r.cover); if (r.pages && $('#iPg') && !$('#iPg').value) $('#iPg').value = r.pages; tvm = r.tvmaze || null; if (r.kind && t === 'series') { const kb = document.querySelector(`[data-kind="${r.kind}"]`); if (kb) kb.click(); } $('#iRes').innerHTML = `<p class="hint">✓ ${esc(r.title)}</p>`; }); } catch (e) { $('#iRes').innerHTML = '<p class="hint">Sem ligação à internet.</p>'; } }, 450); };
   if ($('#iIsbnScan')) { $('#iIsbnScan').onclick = async () => { try { const c = await scanBarcode('col'); if (c) { $('#iIsbn').value = String(c).replace(/\D/g, ''); toast('Código lido ✓'); } } catch (e) { toast('Sem acesso à câmara'); } };
     if ($('#iIsbnLook')) $('#iIsbnLook').onclick = async () => { const c = $('#iIsbn').value.replace(/\D/g, ''); if (c.length < 10) { toast('Primeiro escreve ou lê o código'); return; } if (!ONLINE()) { toast('Precisa de internet'); return; } toast('A procurar…'); let b = null; try { b = await isbnLookup(c); } catch (e) { } if (!b) { toast('Não está nas bases abertas: preenche à mão ou fotografa a capa', 4000); return; } if (!$('#iT').value) $('#iT').value = b.title || ''; if (!$('#iB').value) $('#iB').value = b.by || ''; if (b.pages && $('#iPg') && !$('#iPg').value) $('#iPg').value = b.pages; if (b.cover && !cover) setCv(b.cover); toast('Dados preenchidos ✓'); }; }
   let kind = x.kind || 'serie'; document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; document.querySelectorAll('[data-kind]').forEach(z => z.classList.toggle('on', z === b)); if ($('#sEp')) $('#sEp').hidden = kind === 'filme'; });
@@ -516,7 +536,7 @@ function render() {
   if (ST.type === 'top') { document.querySelectorAll('.sc').forEach(a => a.onclick = () => openSheet(+a.dataset.i)); bindTodayStrip(); bindMig(); }
   if (ST.type === 'pares') { document.querySelectorAll('.pair,.li[data-a]').forEach(el => el.onclick = () => openPair(el.dataset.a, el.dataset.b)); const me2 = P.get(); document.querySelectorAll('.spk').forEach(b => b.onclick = () => { const side = b.dataset.side, cur = side === 'A' ? (ST.pkA ?? (me2 && me2.d ? sunSignOf(me2.d) : 0)) : (ST.pkB ?? 4); ST.nmA = $('#nmA').value; ST.nmB = $('#nmB').value; signPicker(cur, v => { if (side === 'A') ST.pkA = v; else ST.pkB = v; render(); }); }); $('#pkGo').onclick = () => { ST.nmA = $('#nmA').value.trim(); ST.nmB = $('#nmB').value.trim(); ST.pkA = ST.pkA ?? (me2 && me2.d ? sunSignOf(me2.d) : 0); ST.pkB = ST.pkB ?? 4; openPair(ST.pkA, ST.pkB, ST.nmA && ST.nmB ? [ST.nmA, ST.nmB] : null); }; }
   bindBanner();
-  if (ST.type === 'lua') { document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ST.luaCat = b.dataset.cat; ST.mode = 'mes'; render(); }); if ($('#fertCalc')) $('#fertCalc').onclick = openFert; }
+  if (ST.type === 'lua') { document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ST.luaCat = b.dataset.cat; ST.mode = 'mes'; render(); }); if ($('#fertCalc')) $('#fertCalc').onclick = openFert; if ($('#calSubBtn')) $('#calSubBtn').onclick = openCalSub; }
   if (ST.type === 'eu') bindEu();
   if (ST.type === 'anos') bindAnos();
 }

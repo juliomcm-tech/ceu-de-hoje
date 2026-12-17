@@ -50,6 +50,14 @@ async function searchShows(q) {
   const j = await jget(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
   return j.slice(0, 6).map(x => ({ title: x.show.name, by: (x.show.network || x.show.webChannel || {}).name || '', year: (x.show.premiered || '').slice(0, 4), cover: x.show.image ? x.show.image.medium.replace('http:', 'https:') : '', tvmaze: x.show.id, genre: '' }));
 }
+async function searchFilms(q) { // filmes via TMDB, pela função do site (a chave fica na Cloudflare); sem chave devolve [] sem erro
+  try { const r = await fetch('/api/filmes?q=' + encodeURIComponent(q)); if (!r.ok) return []; const j = await r.json(); return Array.isArray(j) ? j.map(m => ({ title: m.title, by: '', year: m.year, cover: m.cover, kind: 'filme', tmdb: m.tmdb, orig: m.orig })) : []; } catch (e) { return []; }
+}
+async function searchSeriesFilms(q) { // séries (TVmaze) e filmes (TMDB) juntos, alternados
+  const [s, f] = await Promise.allSettled([searchShows(q), searchFilms(q)]), S = s.status === 'fulfilled' ? s.value.map(x => ({ ...x, kind: 'serie' })) : [], F = f.status === 'fulfilled' ? f.value : [];
+  if (s.status === 'rejected' && !F.length) throw new Error('offline');
+  const out = []; for (let i = 0; i < Math.max(S.length, F.length); i++) { if (S[i]) out.push(S[i]); if (F[i]) out.push(F[i]); } return out.slice(0, 10);
+}
 async function nextEpisode(id) {
   const j = await jget(`https://api.tvmaze.com/shows/${id}?embed=nextepisode`);
   const e = j._embedded && j._embedded.nextepisode; return e ? { date: e.airdate, name: e.name, s: e.season, n: e.number } : null;
