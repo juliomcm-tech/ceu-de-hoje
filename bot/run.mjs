@@ -49,6 +49,7 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
+  { const SU = [['animais', /^🐾 Os signos como animais/], ['cao', /^🐶 O horóscopo de hoje, escrito pelo cão/], ['gato', /^🐈 O horóscopo de hoje, escrito pelo gato/], ['confissoes', /^🙊 Confissões dos signos/], ['aviso', /^⚠️ Comunicado do céu/], ['curiosidade', /^🤯 Sabias que/], ['sorteio', /^🎲 Sorteio do universo/]].find(([, re]) => re.test(c)); if (SU) return ['surpresa', SU[0]]; }
   if (/^🌙 O céu de amanhã/.test(c)) return ['amanha', ''];
   if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
   if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
@@ -185,6 +186,9 @@ async function decide(themes, ev) {
   if (hojeYMD() < '2026-12-19' && !process.env.BOT_BRAIN) { console.log('🎬 Experiência: dilema à noite (até 18 dez)'); return { kind: 'dilema', theme: '' }; }
   if (!IG_ID || !TOKEN) throw new Error('sem Instagram ligado');
   const { posts, stats, avg } = await igStats();
+  { // surpresas: 1 a 2 por semana, em dias ao acaso, no lugar da publicação da noite (nunca duas seguidas da mesma)
+    const SURP = ['animais', 'cao', 'gato', 'confissoes', 'aviso', 'curiosidade', 'sorteio'], last = posts.find(x => x.f[0] === 'surpresa'), dias = last ? (Date.now() - Date.parse(last.timestamp)) / 864e5 : 99, recent = posts.filter(x => x.f[0] === 'surpresa').slice(0, 3).map(x => x.f[1]);
+    if (!process.env.BOT_SEM_SURPRESA && dias >= 3 && Math.random() < 0.3) { const P = SURP.filter(k => !recent.includes(k)), sub = P[Math.floor(Math.random() * P.length)]; console.log(`🎁 Surpresa de hoje: ${sub} (a última foi há ${dias === 99 ? 'nunca' : dias.toFixed(1) + ' dias'})`); return { kind: 'surpresa', theme: sub }; } }
   try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
   console.log('🧠 Resultados por formato (pontos por 100 pessoas alcançadas):'); CANDIDATOS.forEach(f => console.log(`   ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length} ${stats[f].length === 1 ? "publicação" : "publicações"})`}`));
   const lastTarde = posts.find(x => CANDIDATOS.includes(x.f[0])), last = lastTarde ? lastTarde.f[0] : '';
