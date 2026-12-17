@@ -70,7 +70,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   let m = c.match(/^🐾 Os patudos de cada signo quando (.+?)…/); if (m) return ['pquando', m[1]];
   m = c.match(/^😂 Os signos quando (.+?)…/); if (m) return ['quando', m[1]];
   m = c.match(/^🏆 Os signos, do mais (.+?) ao menos/); if (m) return ['ordem', m[1]];
-  m = c.match(/^(?:🇵🇹|🎄) Os signos (.+)$/m); if (m && c.indexOf(m[0]) === 0) return ['como', m[1].trim()];
+  m = c.match(/^(?:🇵🇹|🎄|❄️) Os signos (.+)$/m); if (m && c.indexOf(m[0]) === 0) return ['como', m[1].trim()];
   if (/^🍀 Os 3 signos/.test(c)) return ['sorte', ''];
   if (/^💞 /.test(c)) return ['par', ''];
   if (/^🃏 Escolhe|^🃏 Tarot: qual destas/.test(c)) return ['escolhe', ''];
@@ -166,7 +166,7 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
@@ -193,7 +193,7 @@ async function decide(themes, ev) {
   if (fresh.length) { kind = fresh[Math.floor(Math.random() * fresh.length)]; why = 'a experimentar um formato com poucos dados'; }
   else if (Math.random() < 0.25) { kind = pool[Math.floor(Math.random() * pool.length)]; why = 'exploração (25% das vezes experimenta outro)'; }
   else { kind = pool.reduce((a, b) => (avg(b) > avg(a) ? b : a)); why = 'o que está a resultar melhor'; }
-  const month = process.env.BOT_MONTH ? +process.env.BOT_MONTH : now0.getMonth() + 1, season = Object.keys(themes._season || {}).filter(t => themes._season[t].includes(month));
+  const month = process.env.BOT_MONTH ? +process.env.BOT_MONTH : now0.getMonth() + 1, season = Object.keys(themes._season || {}).filter(t => themes._season[t].includes(month)).filter(t => !(month === 12 && dom > 25 && /Natal|presentes|amigo secreto/.test(t)) && !(month === 12 && dom < 20 && /passagem de ano|2027|meia-noite/.test(t)) && !(month === 1 && /Reis|Blue Monday|regresso/.test(t))); // datas certas: estes saem nos dias especiais
   const seasonUsed = new Set(posts.filter(x => x.f[0] === 'como').slice(0, 30).map(x => x.f[1])), seasonFree = season.filter(t => !seasonUsed.has(t)), lastComo = posts.findIndex(x => x.f[0] === 'como');
   if (seasonFree.length && (lastComo === -1 || lastComo >= 4) && last !== 'como') { const t = seasonFree[Math.floor(Math.random() * seasonFree.length)]; console.log(`🎄 Tema da época: ${t}`); return { kind: 'como', theme: t }; }
   let theme = '';
