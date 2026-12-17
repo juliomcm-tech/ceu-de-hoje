@@ -87,7 +87,9 @@ async function igStats() {
       let wt = 0; try { const w = await graph(`/${x.id}/insights`, { metric: 'ig_reels_avg_watch_time' }, 'GET'); const d = (w.data || [])[0]; wt = ((d && (d.values ? d.values[0].value : d.total_value && d.total_value.value)) || 0) / 1000; } catch (e) { }
       (stats[x.f[0]] = stats[x.f[0]] || []).push(((v.likes || 0) + (v.comments || 0) + 3 * (v.saved || 0) + 4 * (v.shares || 0)) / Math.max(v.reach || 0, 50) * 100 + Math.min(wt, 15)); } catch (e) { }
   }
-  const avg = f => stats[f] && stats[f].length ? stats[f].reduce((a, b) => a + b, 0) / stats[f].length : null;
+  // nota de cada formato: mediana (não se deixa levar por um dia de sorte) puxada para a mediana geral quando há poucas publicações (encolhimento, k = 3)
+  const med = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }, all = Object.values(stats).flat(), G = all.length ? med(all) : 0;
+  const avg = f => stats[f] && stats[f].length ? (stats[f].length * med(stats[f]) + 3 * G) / (stats[f].length + 3) : null;
   return { posts, stats, avg };
 }
 // publicações da página: o feed e também os reels (que nem sempre aparecem no feed)
@@ -192,9 +194,9 @@ async function decide(themes, ev) {
   try { const me = await graph(`/${IG_ID}`, { fields: 'followers_count,media_count' }, 'GET'); console.log(`👥 Seguidores no Instagram: ${me.followers_count} · publicações: ${me.media_count}`); } catch (e) { }
   console.log('🧠 Resultados por formato (pontos por 100 pessoas alcançadas):'); CANDIDATOS.forEach(f => console.log(`   ${f}: ${avg(f) === null ? 'ainda sem dados' : avg(f).toFixed(2) + ` (${stats[f].length} ${stats[f].length === 1 ? "publicação" : "publicações"})`}`));
   const lastTarde = posts.find(x => CANDIDATOS.includes(x.f[0])), last = lastTarde ? lastTarde.f[0] : '';
-  const pool = CANDIDATOS.filter(f => f !== last), fresh = pool.filter(f => !stats[f] || stats[f].length < 2);
+  const pool = CANDIDATOS.filter(f => f !== last), fresh = pool.filter(f => !stats[f] || stats[f].length < 3);
   let kind, why;
-  if (fresh.length) { kind = fresh[Math.floor(Math.random() * fresh.length)]; why = 'a experimentar um formato com poucos dados'; }
+  if (fresh.length) { kind = fresh[Math.floor(Math.random() * fresh.length)]; why = 'a experimentar um formato com menos de 3 publicações'; }
   else if (Math.random() < 0.25) { kind = pool[Math.floor(Math.random() * pool.length)]; why = 'exploração (25% das vezes experimenta outro)'; }
   else { kind = pool.reduce((a, b) => (avg(b) > avg(a) ? b : a)); why = 'o que está a resultar melhor'; }
   const month = process.env.BOT_MONTH ? +process.env.BOT_MONTH : now0.getMonth() + 1, season = Object.keys(themes._season || {}).filter(t => themes._season[t].includes(month)).filter(t => !(month === 12 && dom > 25 && /Natal|presentes|amigo secreto/.test(t)) && !(month === 12 && dom < 20 && /passagem de ano|2027|meia-noite/.test(t)) && !(month === 1 && /Reis|Blue Monday|regresso/.test(t))); // datas certas: estes saem nos dias especiais
