@@ -188,6 +188,7 @@ async function botMake(kind, opt = {}) {
     if (top.length && opt.prev) { const st = await dilemaStory(opt.prev, top); if (st) { const b = new Uint8Array(await st.blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < b.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); story = btoa(s2); } } }
   else if (kind === 'advento') { o = await advPromo(); imgs = []; name = 'advento-' + todayStr(); }
   else if (kind === 'natal' || kind === 'ano') { o = await fesReel(kind); imgs = []; name = kind + '-' + todayStr(); }
+  else if (kind === 'amanha') { const A = await amanhaReel(opt.date); const r = await recordAnim(A.draw, A.dur, 1080, 1920, null, ''); o = r ? { r, cap: A.cap } : null; imgs = []; name = 'amanha-' + todayStr(); }
   else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }
   else if (kind === 'top' || kind === 'patudos') { ST.type = 'top'; ST.mode = 'dia'; ST.pets = kind === 'patudos'; o = await buildTopReel(null); name = kind + '-' + todayStr(); if (o) o.cap = topReelCap(); const k = ST.fmt; ST.fmt = 'feed'; computeTop(); imgs = [0, 1, 2].map(i => drawSign(ST.rank[i], i)); ST.fmt = k; ST.pets = false; }
   else { const type = kind === 'plano' ? POST_PLAN[wdOf(todayStr())][0] : kind; fmt = type; const post = await drawPost(type, { theme: opt.theme }); theme = post.theme || ''; name = type + '-' + todayStr();

@@ -49,6 +49,7 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
+  if (/^🌙 O céu de amanhã/.test(c)) return ['amanha', ''];
   if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
   if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
   if (/^🎨 A cor de cada signo|^✨ O ritual de cada signo/.test(c)) return ['como', ''];
@@ -75,7 +76,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🃏 Escolhe|^🃏 Tarot: qual destas/.test(c)) return ['escolhe', ''];
   return ['outro', ''];
 };
-const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par', 'enigma', 'encontra', 'intruso'];
+const CANDIDATOS = ['quando', 'ordem', 'pquando', 'como', 'patudos', 'sorte', 'par', 'enigma', 'encontra', 'intruso', 'amanha'];
 { const _n = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Lisbon' })), _m = +process.env.BOT_MONTH || _n.getMonth() + 1, _dd = +process.env.BOT_DOM || _n.getDate(); if (_m === 12 && _dd <= 24) CANDIDATOS.push('advento'); } // dezembro: o Céu do Advento entra na roda
 async function igStats() {
   const L = await graph(`/${IG_ID}/media`, { fields: 'id,caption,timestamp', limit: '40' }, 'GET');
