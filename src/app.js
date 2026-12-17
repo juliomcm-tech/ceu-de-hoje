@@ -340,7 +340,7 @@ function drawPairsTop(P) {
   });
   const w = P.worst; ctx.textAlign = 'center'; ctx.fillStyle = '#a9a9d6'; ctx.font = `600 ${S ? 27 : 24}px Manrope, ${SYMF}`;
   ctx.fillText(`Paciência hoje: ${SIGNS[w.a].g}${VS} ${SIGNS[w.a].n} + ${SIGNS[w.b].g}${VS} ${SIGNS[w.b].n} (${w.score}%)`, W / 2, y + (S ? 40 : 26));
-  footer(ctx, W, H, S, 'Marca o teu par 💞  ·  Segue ' + brand());
+  footer(ctx, W, H, S, 'Combinam mesmo? 💞  ·  Segue ' + brand());
   return c;
 }
 function drawPairsList(P) {
@@ -360,7 +360,7 @@ function drawPairsList(P) {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffb3c9'; ctx.font = `800 ${S ? 30 : 26}px Manrope`; ctx.fillText(p.score + '%', W - 84, cy);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   });
-  footer(ctx, W, H, S, 'Marca o teu par 💞  ·  Segue ' + brand());
+  footer(ctx, W, H, S, 'Combinam mesmo? 💞  ·  Segue ' + brand());
   return c;
 }
 function capPairs(P) {
@@ -368,7 +368,7 @@ function capPairs(P) {
   P.top.forEach((p, i) => L.push(`${MEDAL[i]} ${SIGNS[p.a].g} ${SIGNS[p.a].n} + ${SIGNS[p.b].g} ${SIGNS[p.b].n} — ${p.score}% · ${PAIR_TXT[p.k]}`));
   L.push(`⚠️ Paciência: ${SIGNS[P.worst.a].n} + ${SIGNS[P.worst.b].n} (${P.worst.score}%)`, '', '❤️ O PAR IDEAL DE CADA SIGNO HOJE');
   P.best.forEach((p, i) => { const o = p.a === i ? p.b : p.a; L.push(`${SIGNS[i].g} ${SIGNS[i].n} → ${SIGNS[o].g} ${SIGNS[o].n} (${p.score}%)`); });
-  L.push('', '👇 Marca o teu par nos comentários e diz-nos se bate certo!', `👉 Segue ${brand()} para o teu horóscopo todos os dias.`, '', '#compatibilidade #signos #amor #astrologia #horoscopo');
+  L.push('', '👇 Bate certo convosco? 💞', `👉 Segue ${brand()} para o teu horóscopo todos os dias.`, '', '#compatibilidade #signos #amor #astrologia #horoscopo');
   return L.join('\n');
 }
 
@@ -522,12 +522,12 @@ function drawBirthday() {
     ctx.fillStyle = '#ececfb'; ctx.font = `500 ${S ? 26 : 24}px Manrope`; wrap(ctx, plainEmoji(t), 88, y + 66, W - 176, 30, 1);
     y += h;
   }
-  footer(ctx, W, H, S, 'Marca quem faz anos hoje 🎂  ·  Segue ' + brand());
+  footer(ctx, W, H, S, 'Parabéns a quem faz anos hoje 🎂  ·  Segue ' + brand());
   return c;
 }
 function capBirthday() {
   const B = birthday(ST.date, ST.modern), sg = SIGNS[B.si];
-  return [`🎂 SE FAZES ANOS HOJE (${niceDate(ST.date)})`, `Parabéns, ${sg.n} ${sg.g}! O teu novo ano astral começa hoje, com o Sol a ${B.deg}° de ${sg.n}.`, '', `✨ ${B.headline}`, ...B.lines, '', '🎁 Marca nos comentários quem faz anos hoje e oferece-lhe esta previsão!', `👉 Segue ${brand()}`, '', `#parabens #aniversario #${sg.tag} #signos #astrologia`].join('\n');
+  return [`🎂 SE FAZES ANOS HOJE (${niceDate(ST.date)})`, `Parabéns, ${sg.n} ${sg.g}! O teu novo ano astral começa hoje, com o Sol a ${B.deg}° de ${sg.n}.`, '', `✨ ${B.headline}`, ...B.lines, '', '🎁 Conheces alguém que faz anos hoje? Esta previsão é para essa pessoa.', `👉 Segue ${brand()}`, '', `#parabens #aniversario #${sg.tag} #signos #astrologia`].join('\n');
 }
 
 // ---------- HORAS ----------

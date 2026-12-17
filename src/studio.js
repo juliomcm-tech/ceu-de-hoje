@@ -111,7 +111,7 @@ async function drawPost(type, opt = {}) {
   let y = postHead(ctx, W, '⚠️ Alerta do céu', e.t, 110); ctx.textAlign = 'center'; ctx.font = `200px ${/[☿♀♂♃♄]/.test(e.ic) ? SYMF : EMOJI_F}`; ctx.fillStyle = '#f7e08a'; ctx.fillText(e.ic + (/[☿♀♂♃♄]/.test(e.ic) ? VS : ''), W / 2, y + 220);
   ctx.fillStyle = '#ffe9a8'; ctx.font = '700 44px Manrope'; ctx.fillText(cap1(when), W / 2, y + 320); y += 400;
   SKY_TIPS[k].forEach(tp => { ctx.textAlign = 'left'; ctx.fillStyle = '#f2c76e'; ctx.font = `40px ${EMOJI_F}`; ctx.fillText('✦', 130, y); ctx.fillStyle = '#fff'; ctx.font = '500 36px Manrope'; wrap(ctx, tp, 190, y, W - 300, 44, 2, 'left'); y += 95; });
-  brandFoot(ctx, W, H); return { c, cap: `${e.ic} ${e.t}: ${when}!\n\n${SKY_TIPS[k].map(x => '✦ ' + x).join('\n')}\n\nGuarda este post e partilha com quem precisa de saber 🔔\n\n${TAGS}` };
+  brandFoot(ctx, W, H); return { c, cap: `${e.ic} ${e.t}: ${when}!\n\n${SKY_TIPS[k].map(x => '✦ ' + x).join('\n')}\n\nGuarda este post para não te esqueceres 🔔\n\n${TAGS}` };
 }
 const STU_TH = { quando: QUANDO, pquando: PQUANDO, ordem: ORDEM, como: COMO };
 function openStudio(type) {

@@ -398,11 +398,11 @@ function drawPairCard(D, fmt) {
   y += 10; ctx.font = '600 27px Manrope';
   ctx.fillStyle = '#7ee0a6'; ctx.fillText('✓ ' + D.force.join(' · '), 110, y); y += 44;
   ctx.fillStyle = '#ffb36b'; ctx.fillText('! ' + D.chal.join(' · '), 110, y);
-  footer(ctx, W, H, S, 'Marca o teu par 💞  ·  Segue ' + brand());
+  footer(ctx, W, H, S, 'Combinam mesmo? 💞  ·  Segue ' + brand());
   return c;
 }
 function capPair(D) {
-  return [`💞 ${D.A.n} ${D.A.g} + ${D.B.n} ${D.B.g} · ${D.today}% hoje`, `${D.elLbl}: ${D.el}`, '', `❤️ Amor ${D.areas.amor}% · 🤝 Amizade ${D.areas.amizade}% · 💼 Trabalho ${D.areas.trabalho}% · 🔥 Paixão ${D.areas.paixao}% · 💬 Comunicação ${D.areas.comunicacao}%`, '', `✅ ${D.force.join(' · ')}`, `⚠️ ${D.chal.join(' · ')}`, '', `🌙 ${D.sky[0]}`, `💡 ${D.advice}`, '', `👇 Marca o teu par! · Segue ${brand()}`, '#compatibilidade #signos #amor'].join('\n');
+  return [`💞 ${D.A.n} ${D.A.g} + ${D.B.n} ${D.B.g} · ${D.today}% hoje`, `${D.elLbl}: ${D.el}`, '', `❤️ Amor ${D.areas.amor}% · 🤝 Amizade ${D.areas.amizade}% · 💼 Trabalho ${D.areas.trabalho}% · 🔥 Paixão ${D.areas.paixao}% · 💬 Comunicação ${D.areas.comunicacao}%`, '', `✅ ${D.force.join(' · ')}`, `⚠️ ${D.chal.join(' · ')}`, '', `🌙 ${D.sky[0]}`, `💡 ${D.advice}`, '', `👇 Combinam? 💞 · Segue ${brand()}`, '#compatibilidade #signos #amor'].join('\n');
 }
 
 // ---------- Guia lunar (tradição) ----------

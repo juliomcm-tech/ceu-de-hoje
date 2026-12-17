@@ -54,8 +54,8 @@ async function surpresaMake(sub, ds) {
         const em = sub === 'animais' ? (L[i].match(/^(\S+)\s/) || [])[1] : '', txt = em ? L[i].slice(em.length).trim() : L[i];
         if (em) { F(ctx, `60px ${EMOJI_F}`); ctx.fillText(em, x + cw / 2, y + 128); }
         ctx.fillStyle = '#fff'; F(ctx, "600 31px Manrope, sans-serif"); wrap(ctx, txt, x + cw / 2, y + (em ? 182 : 102), cw - 30, 37, em ? 3 : 5, 'center'); ctx.restore(); }
-      foot(ctx, t, T0 + 12 * STEP + 1.2, sub === 'confissoes' ? 'Qual é a tua? Confessa 👇' : 'Qual é o teu? Comenta 👇'); brandFoot(ctx, W, H); };
-    cap = `${S.cap}\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${L[i]}`).join('\n')}\n\n${sub === 'confissoes' ? 'Qual é a tua? Confessa nos comentários 🙊' : 'Acertámos no teu? Comenta 👇'}\n\n✨ ceudehoje.com\n#signos #astrologia #humor #ceudehoje`;
+      foot(ctx, t, T0 + 12 * STEP + 1.2, sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Qual é o teu? 👇'); brandFoot(ctx, W, H); };
+    cap = `${S.cap}\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${L[i]}`).join('\n')}\n\n${sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Acertámos no teu? 👇'}\n\n✨ ceudehoje.com\n#signos #astrologia #humor #ceudehoje`;
   } else if (sub === 'sorteio') { // roleta de signos que abranda até parar no signo da sorte
     const k = Math.floor(r() * 12), T1 = 1.6, T2 = 6.4; dur = 13.5;
     draw = (ctx, t) => { ctx.drawImage(bgc, 0, 0); head(ctx, t, 'O UNIVERSO ESCOLHEU', 'um signo à sorte 🎲');
@@ -63,9 +63,9 @@ async function surpresaMake(sub, ds) {
       ctx.save(); ctx.textAlign = 'center'; ctx.globalAlpha = fade(t, .6); ctx.fillStyle = done ? 'rgba(242,199,110,.16)' : 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(W / 2, 820, 260, 0, 7); ctx.fill(); ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 6; ctx.stroke();
       ctx.translate(W / 2, 820); ctx.scale(pop, pop); ctx.fillStyle = '#f2c76e'; F(ctx, '230px "Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif'); ctx.fillText(SIGNS[cur].g + '\uFE0E', 0, 80); ctx.restore();
       ctx.save(); ctx.textAlign = 'center'; ctx.globalAlpha = done ? fade(t, T2, .5) : fade(t, .6) * .7; ctx.fillStyle = '#fff'; F(ctx, '800 84px Manrope'); ctx.fillText(SIGNS[cur].n, W / 2, 1200);
-      if (done) { ctx.globalAlpha = fade(t, T2 + .6, .6); F(ctx, '600 44px Manrope'); ctx.fillStyle = '#f2c76e'; ctx.fillText('tem o dia mais bonito de hoje 🍀', W / 2, 1290); ctx.fillStyle = 'rgba(255,255,255,.85)'; F(ctx, '500 36px Manrope'); wrap(ctx, 'Não saíste? Comenta o teu signo: o universo está a ver 👀', W / 2, 1420, 880, 48, 2, 'center'); }
-      ctx.restore(); foot(ctx, t, T2 + 2.4, 'Marca alguém deste signo 💛'); brandFoot(ctx, W, H); };
-    cap = `${S.cap}: hoje o universo tirou um signo à sorte e calhou a… ${SIGNS[k].g} ${SIGNS[k].n}! 🍀\n\nNão saíste? Comenta o teu signo: amanhã pode ser o teu dia 👀\nMarca alguém de ${SIGNS[k].n} 💛\n\n✨ ceudehoje.com\n#signos #astrologia #sorte #ceudehoje`;
+      if (done) { ctx.globalAlpha = fade(t, T2 + .6, .6); F(ctx, '600 44px Manrope'); ctx.fillStyle = '#f2c76e'; ctx.fillText('tem o dia mais bonito de hoje 🍀', W / 2, 1290); ctx.fillStyle = 'rgba(255,255,255,.85)'; F(ctx, '500 36px Manrope'); wrap(ctx, 'Não saíste? Amanhã pode ser o teu dia 👀', W / 2, 1420, 880, 48, 2, 'center'); }
+      ctx.restore(); foot(ctx, t, T2 + 2.4, 'Qual é o teu signo? 💛'); brandFoot(ctx, W, H); };
+    cap = `${S.cap}: hoje o universo tirou um signo à sorte e calhou a… ${SIGNS[k].g} ${SIGNS[k].n}! 🍀\n\nNão saíste? Amanhã pode ser o teu dia 👀\nConheces alguém de ${SIGNS[k].n}? Hoje é o dia dessa pessoa 💛\n\n✨ ceudehoje.com\n#signos #astrologia #sorte #ceudehoje`;
   } else { // cartão único: comunicado ou curiosidade
     const it = S.items[Math.floor(r() * S.items.length)], cur = sub === 'curiosidade'; dur = 12;
     const mc = document.createElement('canvas').getContext('2d'), nl = (txt, f) => { mc.font = f; let n = 1, line = ''; for (const w of txt.split(' ')) { const tt = line ? line + ' ' + w : w; if (mc.measureText(tt).width > 840 && line) { n++; line = w; } else line = tt; } return n; }, BH = 110 + nl(it[1], '800 56px Manrope, sans-serif') * 66 + 50 + nl(it[2], '500 44px Manrope, sans-serif') * 58 + 40;
@@ -73,8 +73,8 @@ async function surpresaMake(sub, ds) {
       const a = fade(t, .9, .7), bob = Math.sin(t * 1.6) * 10; ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; F(ctx, `200px ${EMOJI_F}`); ctx.fillText(it[0], W / 2, 760 + bob); ctx.restore();
       ctx.save(); ctx.globalAlpha = fade(t, 1.8, .7); ctx.fillStyle = 'rgba(12,10,34,.82)'; rr(ctx, 80, 880, 920, BH, 40); ctx.fill(); ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 3; rr(ctx, 80, 880, 920, BH, 40); ctx.stroke();
       ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; F(ctx, "800 56px Manrope, sans-serif"); const yb = wrap(ctx, it[1], W / 2, 990, 840, 66, 3, 'center'); ctx.globalAlpha = fade(t, 3, .8); ctx.fillStyle = '#fff'; F(ctx, "500 44px Manrope, sans-serif"); wrap(ctx, it[2], W / 2, yb + 50, 840, 58, 6, 'center'); ctx.restore();
-      foot(ctx, t, 8, cur ? 'Sabias? Comenta 👇' : 'Partilha com quem precisa 😂'); brandFoot(ctx, W, H); };
-    cap = `${S.cap} ${it[1]}${cur ? '' : ':'}\n\n${it[2]}\n\n${cur ? 'Sabias? Conta nos comentários 👇' : 'Marca quem precisa de ler isto 😂'}\n\n✨ ceudehoje.com\n#astrologia #signos #${cur ? 'curiosidades' : 'humor'} #ceudehoje`;
+      foot(ctx, t, 8, cur ? 'Já sabias? 🤯' : 'Já te aconteceu? 😂'); brandFoot(ctx, W, H); };
+    cap = `${S.cap} ${it[1]}${cur ? '' : ':'}\n\n${it[2]}\n\n${cur ? 'Já sabias? 🤯' : 'Já te aconteceu? 😂'}\n\n✨ ceudehoje.com\n#astrologia #signos #${cur ? 'curiosidades' : 'humor'} #ceudehoje`;
   }
   const rec = await recordAnim(draw, dur, W, H, null, ''); if (!rec) return null;
   const still = document.createElement('canvas'); still.width = W; still.height = H; draw(still.getContext('2d'), dur - .5);
