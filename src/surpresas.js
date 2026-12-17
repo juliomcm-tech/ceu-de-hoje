@@ -49,8 +49,11 @@ async function surpresaMake(sub, ds) {
     draw = (ctx, t) => { ctx.drawImage(bgc, 0, 0); head(ctx, t, S.kick, S.title);
       for (let i = 0; i < 12; i++) { const a = fade(t, T0 + i * STEP, .5); if (a <= 0) continue; const x = x0 + (i % 3) * (cw + gx), y = y0 + Math.floor(i / 3) * (chh + 22) + (1 - a) * 24;
         ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,10,34,.78)'; rr(ctx, x, y, cw, chh, 28); ctx.fill(); ctx.strokeStyle = 'rgba(242,199,110,.45)'; ctx.lineWidth = 2; rr(ctx, x, y, cw, chh, 28); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; F(ctx, '44px "Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif'); ctx.fillText(SIGNS[i].g + '\uFE0E', x + cw / 2, y + 60); F(ctx, '700 26px Cinzel'); ctx.fillText(SIGNS[i].n.toUpperCase(), x + cw / 2, y + 100);
-        ctx.fillStyle = '#fff'; F(ctx, "500 27px Manrope, sans-serif"); wrap(ctx, L[i], x + cw / 2, y + 145, cw - 34, 34, 4, 'center'); ctx.restore(); }
+        // signo numa só linha; nos animais, o animal em grande; texto maior para se ler bem no telemóvel
+        ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; F(ctx, '700 28px Cinzel'); const nm = SIGNS[i].n.toUpperCase(), nw = ctx.measureText(nm).width; ctx.fillText(nm, x + cw / 2 + 17, y + 50); F(ctx, '34px "Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif'); ctx.fillText(SIGNS[i].g + '\uFE0E', x + cw / 2 - nw / 2 - 8, y + 52);
+        const em = sub === 'animais' ? (L[i].match(/^(\S+)\s/) || [])[1] : '', txt = em ? L[i].slice(em.length).trim() : L[i];
+        if (em) { F(ctx, `60px ${EMOJI_F}`); ctx.fillText(em, x + cw / 2, y + 128); }
+        ctx.fillStyle = '#fff'; F(ctx, "600 31px Manrope, sans-serif"); wrap(ctx, txt, x + cw / 2, y + (em ? 182 : 102), cw - 30, 37, em ? 3 : 5, 'center'); ctx.restore(); }
       foot(ctx, t, T0 + 12 * STEP + 1.2, sub === 'confissoes' ? 'Qual é a tua? Confessa 👇' : 'Qual é o teu? Comenta 👇'); brandFoot(ctx, W, H); };
     cap = `${S.cap}\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${L[i]}`).join('\n')}\n\n${sub === 'confissoes' ? 'Qual é a tua? Confessa nos comentários 🙊' : 'Acertámos no teu? Comenta 👇'}\n\n✨ ceudehoje.com\n#signos #astrologia #humor #ceudehoje`;
   } else if (sub === 'sorteio') { // roleta de signos que abranda até parar no signo da sorte
