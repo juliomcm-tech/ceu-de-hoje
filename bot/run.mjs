@@ -243,7 +243,10 @@ async function publishFacebook(buf, cap, imgs) {
     return 'fotos ' + p.id;
   }
 }
+// no Instagram os endereços na legenda não abrem: aponta para o link da bio (a primeira linha fica igual, para o robô reconhecer o formato)
+const igCap = cap => { const c = String(cap || ''); if (/link na bio/i.test(c)) return c; const i = c.search(/ceudehoje\.com(?![\/\w])/); if (i > c.indexOf('\n') && i >= 0) return c.slice(0, i) + 'ceudehoje.com (🔗 link na bio)' + c.slice(i + 'ceudehoje.com'.length); const k = c.search(/\n\s*#/); return k > 0 ? c.slice(0, k) + '\n\n🔗 App grátis: link na bio' + c.slice(k) : c + '\n\n🔗 App grátis: link na bio'; };
 async function publishInstagram(buf, cap) {
+  cap = igCap(cap);
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
   const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
   await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
@@ -270,7 +273,7 @@ async function fotoEspecial(page) {
   const E = ESPECIAIS[hojeYMD()], F = E && E.foto, h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
   if (!F || (h < F.desde && !process.env.BOT_YMD)) return; const cap = await page.evaluate(F.cap); const dia = Date.now() - 20 * 3600e3;
   if ((process.env.ONDE || 'ambos') !== 'facebook' && IG_ID) { const M = await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET'); if ((M.data || []).some(x => Date.parse(x.timestamp) > dia && (x.caption || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Instagram.');
-    else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Instagram'); else { const c = await graph(`/${IG_ID}/media`, { image_url: F.url, caption: cap }); for (let i = 0; i < 10; i++) { const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') break; await sleep(+process.env.BOT_POLL_MS || 5000); } console.log('📌 Instagram: foto especial ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); } }
+    else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Instagram'); else { const c = await graph(`/${IG_ID}/media`, { image_url: F.url, caption: igCap(cap) }); for (let i = 0; i < 10; i++) { const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') break; await sleep(+process.env.BOT_POLL_MS || 5000); } console.log('📌 Instagram: foto especial ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); } }
   if ((process.env.ONDE || 'ambos') !== 'instagram') { const P = await fbPosts(8); if (P.some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Facebook.');
     else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Facebook'); else console.log('📌 Facebook: foto especial ' + (await graph(`/${PAGE_ID}/photos`, { url: F.url, caption: cap }, 'POST', PTOKEN)).id); }
 }
