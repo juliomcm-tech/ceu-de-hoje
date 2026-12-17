@@ -7827,7 +7827,17 @@ function soulTodayHtml(o) { // a secção "Hoje" dentro da carta
 }
 
 // ===== App de telemóvel =====
-const APP_VERSION = '17.12.2026 14:00';
+const CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
+function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma
+  try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
+    const ref = document.referrer || '', ua = navigator.userAgent || '';
+    const s = /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
+    const novo = !localStorage.getItem('ceu_visto'); if (novo) localStorage.setItem('ceu_visto', '1');
+    const body = JSON.stringify({ s, n: novo ? 1 : 0, a: CNT_ALMA ? 1 : 0 });
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
+  } catch (e) { }
+}
+const APP_VERSION = '17.12.2026 14:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -8531,6 +8541,7 @@ async function init() {
   ST.pets = false; // começa sempre em Pessoas
   document.querySelectorAll('#who button').forEach(b => b.onclick = () => { ST.pets = b.dataset.w === 'a'; store.set('ceu_pets_mode', ST.pets ? '1' : '0'); render(); });
   document.querySelectorAll('.installBtn').forEach(b => { b.onclick = doInstall; b.hidden = isStandalone(); });
+  countVisit();
   $('#installHelp').innerHTML = isIOS() ? '<p><b>iPhone:</b> abre no Safari ou no Chrome, toca em <b>Partilhar</b> (□↑) e escolhe <b>«Adicionar ao ecrã principal»</b>.</p>' : '<p><b>Android (Chrome):</b> toca nos <b>⋮</b> em cima à direita e escolhe <b>«Instalar app»</b> ou <b>«Adicionar ao ecrã principal»</b>.</p>';
   if (!isStandalone() && !store.get('ceu_inst_hide')) { $('#instBanner').hidden = false; if ($('#instHow')) $('#instHow').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No Safari: Partilhar ⬆️ → «Adicionar ao ecrã principal».' : 'Fica no ecrã do telemóvel, como uma app.'; $('#instClose').onclick = () => { $('#instBanner').hidden = true; store.set('ceu_inst_hide', '1'); }; $('#instGo').onclick = doInstall; }
   $('#sheetShare').onclick = sheetShareMenu;
