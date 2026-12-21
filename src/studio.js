@@ -188,6 +188,7 @@ async function botMake(kind, opt = {}) {
     if (top.length && opt.prev) { const st = await dilemaStory(opt.prev, top); if (st) { const b = new Uint8Array(await st.blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < b.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); story = btoa(s2); } } }
   else if (kind === 'advento') { o = await advPromo(); imgs = []; name = 'advento-' + todayStr(); }
   else if (kind === 'natal' || kind === 'ano') { o = await fesReel(kind); imgs = []; name = kind + '-' + todayStr(); }
+  else if (kind === 'postal' || kind === 'postalano') { o = await fesPromo(kind === 'postalano' ? 'ano' : 'natal'); imgs = []; name = kind + '-' + todayStr(); }
   else if (kind === 'surpresa' || /^surpresa:/.test(kind)) { const sub = kind.split(':')[1] || opt.theme || SURP_K[Math.floor(Math.random() * SURP_K.length)]; o = await surpresaMake(sub); imgs = o ? o.imgs : []; name = 'surpresa-' + sub + '-' + todayStr(); fmt = 'surpresa'; theme = sub; }
   else if (kind === 'amanha') { const A = await amanhaReel(opt.date); const r = await recordAnim(A.draw, A.dur, 1080, 1920, null, ''); o = r ? { r, cap: A.cap } : null; imgs = []; name = 'amanha-' + todayStr(); }
   else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }

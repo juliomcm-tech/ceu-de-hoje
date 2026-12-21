@@ -52,6 +52,8 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   { const SU = [['animais', /^🐾 Os signos como animais/], ['cao', /^🐶 O horóscopo de hoje, escrito pelo cão/], ['gato', /^🐈 O horóscopo de hoje, escrito pelo gato/], ['confissoes', /^🙊 Confissões dos signos/], ['aviso', /^⚠️ Comunicado do céu/], ['curiosidade', /^🤯 Sabias que/], ['sorteio', /^🎲 Sorteio do universo/]].find(([, re]) => re.test(c)); if (SU) return ['surpresa', SU[0]]; }
   if (/^🌙 O céu de amanhã/.test(c)) return ['amanha', ''];
   if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
+  if (/^🎁 Postais de Natal grátis/.test(c)) return ['postal', ''];
+  if (/^🥂 Postais de Ano Novo grátis/.test(c)) return ['postalano', ''];
   if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
   if (/^🎨 A cor de cada signo|^✨ O ritual de cada signo/.test(c)) return ['como', ''];
   if (/^🎄 Céu do Advento/.test(c)) return ['advento', ''];
@@ -169,7 +171,7 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();

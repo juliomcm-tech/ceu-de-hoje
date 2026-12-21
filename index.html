@@ -5023,6 +5023,7 @@ async function botMake(kind, opt = {}) {
     if (top.length && opt.prev) { const st = await dilemaStory(opt.prev, top); if (st) { const b = new Uint8Array(await st.blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < b.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); story = btoa(s2); } } }
   else if (kind === 'advento') { o = await advPromo(); imgs = []; name = 'advento-' + todayStr(); }
   else if (kind === 'natal' || kind === 'ano') { o = await fesReel(kind); imgs = []; name = kind + '-' + todayStr(); }
+  else if (kind === 'postal' || kind === 'postalano') { o = await fesPromo(kind === 'postalano' ? 'ano' : 'natal'); imgs = []; name = kind + '-' + todayStr(); }
   else if (kind === 'surpresa' || /^surpresa:/.test(kind)) { const sub = kind.split(':')[1] || opt.theme || SURP_K[Math.floor(Math.random() * SURP_K.length)]; o = await surpresaMake(sub); imgs = o ? o.imgs : []; name = 'surpresa-' + sub + '-' + todayStr(); fmt = 'surpresa'; theme = sub; }
   else if (kind === 'amanha') { const A = await amanhaReel(opt.date); const r = await recordAnim(A.draw, A.dur, 1080, 1920, null, ''); o = r ? { r, cap: A.cap } : null; imgs = []; name = 'amanha-' + todayStr(); }
   else if (DES_T.includes(kind)) { o = await desafioMake(kind, opt); imgs = o ? o.imgs : []; name = kind + '-' + todayStr(); }
@@ -6426,6 +6427,38 @@ async function fesReel(kind) {
   const r = await recordAnim(draw, Tend + 6, 1080, 1920, null, '');
   const cap = kind === 'ano' ? `🥂 Feliz ${fesYear()}!\n\nAs cores de ${fesYear()} são o Aqua Splash (a cor Pantone do ano) e o laranja, e cada signo tem a sua:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\n💌 Faz um postal de Ano Novo com o signo de quem gostas: ceudehoje.com\n\n#anonovo #signos #astrologia #reveillon #portugal`
     : `🎄 Feliz Natal! ✨\n\nCada signo tem a sua constelação no céu de Natal. Encontraste a tua?\n\n💌 Envia um postal de Natal com a constelação do signo de quem gostas, grátis: ceudehoje.com\n\n#natal #feliznatal #signos #astrologia #portugal`;
+  return r ? { r, cap } : null;
+}
+// reel do robô a mostrar como se faz um postal na app (3 passos, devagar)
+async function fesPromo(kind) {
+  await fontsReady(); await fesImgs(); const ano = kind === 'ano', W = 1080, H = 1920, T0 = 3.8, ST = 5.2, Tend = T0 + 3 * ST;
+  const card = document.createElement('canvas'); card.width = W; card.height = H; const cx = card.getContext('2d');
+  const msgs = fesMsgs(ano ? 'ano' : 'natal', -1), sw = [-1, 4, 10, 2];
+  const steps = ano ? [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sensíveis'], ['3', 'Envia em vídeo pelo WhatsApp', 'com música de Ano Novo 🎷']]
+    : [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sensíveis'], ['3', 'Envia em vídeo pelo WhatsApp', 'com neve, música e tudo 🎄']];
+  const draw = (x, t) => {
+    // fundo: o próprio postal, escurecido
+    if (ano) fesFogo(x, 0, { si: -1, raw: 1 }); else fesNoiteBg(x, t, 0, 0, true); x.fillStyle = 'rgba(6,8,26,.62)'; x.fillRect(0, 0, W, H);
+    x.save(); x.textAlign = 'center';
+    if (t < T0) { const a = Math.min(fesE(t, .2, 1), 1 - fesE(t, T0 - .6, T0)); x.globalAlpha = a; x.fillStyle = '#ffe9a8'; x.font = 'italic 700 104px "Cormorant Garamond"'; x.fillText(ano ? 'Postal de Ano Novo' : 'Postal de Natal', 540, 820); x.fillStyle = '#fff'; x.font = '600 52px Manrope'; x.fillText('feito por ti, em 1 minuto', 540, 910); x.fillStyle = '#f2c76e'; x.font = '700 44px Manrope'; x.fillText('grátis 🎁', 540, 990); x.restore(); brandFoot(x, W, H); return; }
+    if (t < Tend) { const k = Math.min(2, Math.floor((t - T0) / ST)), lt = t - T0 - k * ST, a = Math.min(fesE(lt, 0, .6), 1 - fesE(lt, ST - .5, ST)), S = steps[k];
+      // número e texto do passo
+      x.globalAlpha = a; x.fillStyle = '#f2c76e'; x.beginPath(); x.arc(540, 190, 52, 0, 6.283); x.fill(); x.fillStyle = '#1a1206'; x.font = '800 60px Manrope'; x.fillText(S[0], 540, 211);
+      x.fillStyle = '#fff'; x.font = '800 54px Manrope'; x.fillText(S[1], 540, 320); x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '500 40px Manrope'; x.fillText(S[2], 540, 378);
+      // o postal, em pequeno, dentro de uma moldura de telemóvel
+      const si = k === 0 ? sw[Math.min(3, Math.floor(lt / 1.3))] : k === 1 ? -1 : 4, mi = k === 1 ? Math.min(3, Math.floor(lt / 1.25)) : 0, o = { si, to: k === 2 ? 'Mãe' : '', msg: si >= 0 && k !== 1 ? fesMsgs(ano ? 'ano' : 'natal', si)[0] : msgs[mi], de: k === 2 ? 'Rita' : '' };
+      if (ano) fesFogo(cx, 6 + lt, o); else (k === 2 ? fesBola : fesNoite)(cx, 5 + lt, o);
+      const sc = .58, cw = W * sc, ch = H * sc, px = (W - cw) / 2, py = 450 + (1 - a) * 30; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.fillStyle = '#0b0b18'; rr(x, px - 18, py - 18, cw + 36, ch + 36, 54); x.fill(); x.shadowBlur = 0;
+      x.save(); rr(x, px, py, cw, ch, 40); x.clip(); x.drawImage(card, px, py, cw, ch); x.restore(); x.strokeStyle = 'rgba(242,199,110,.7)'; x.lineWidth = 3; rr(x, px - 18, py - 18, cw + 36, ch + 36, 54); x.stroke();
+      x.restore(); brandFoot(x, W, H); return; }
+    // fecho
+    const a = fesE(t, Tend, Tend + .7); x.globalAlpha = a; x.fillStyle = 'rgba(8,10,30,.88)'; rr(x, 70, 640, 940, 560, 44); x.fill(); x.strokeStyle = 'rgba(242,199,110,.8)'; x.lineWidth = 3; rr(x, 70, 640, 940, 560, 44); x.stroke();
+    x.fillStyle = '#fff'; x.font = '800 56px Manrope'; x.fillText(ano ? 'Faz o teu postal' : 'Faz o teu postal', 540, 760); x.fillText('de ' + (ano ? 'Ano Novo 🥂' : 'Natal 🎄'), 540, 830);
+    x.fillStyle = '#f2c76e'; x.font = '700 60px Cinzel'; x.fillText('ceudehoje.com', 540, 960); x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '500 38px Manrope'; x.fillText(`toca no ${ano ? '🥂' : '🎁'} no topo da app`, 540, 1040); x.fillText('grátis, sem registo', 540, 1100);
+    x.restore(); brandFoot(x, W, H); };
+  const dur = Tend + 6.5, r = await recordAnim(draw, dur, W, H, null, '');
+  const cap = ano ? `🥂 Postais de Ano Novo grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sensíveis\n3️⃣ Envia em vídeo, com música, pelo WhatsApp\n\nEm ceudehoje.com, no botão 🥂 no topo. Sem registo 💌\n\n#anonovo #postal #signos #portugal`
+    : `🎁 Postais de Natal grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sensíveis\n3️⃣ Envia em vídeo, com neve e música, pelo WhatsApp\n\nEm ceudehoje.com, no botão 🎁 no topo. Sem registo 💌\n\n#natal #postaldenatal #feliznatal #signos #portugal`;
   return r ? { r, cap } : null;
 }
 // grelhas para o robô: a cor de cada signo e o ritual de cada signo (estrutura das cartas a virar)
@@ -7857,7 +7890,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 00:05';
+const APP_VERSION = '22.12.2026 00:20';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
