@@ -34,7 +34,9 @@ const SURP = {
     ['⭐', 'A Estrela Polar não é a mais brilhante', 'A mais brilhante do céu noturno é Sírius. A Polar é famosa por estar quase parada sobre o norte.'],
     ['🌋', 'Marte tem o maior vulcão conhecido', 'O Monte Olimpo tem mais do dobro da altura do Evereste.']] },
   sorteio: { cap: '🎲 Sorteio do universo', pal: ['#c29a2a', '#1a1206'] } };
-const SURP_K = Object.keys(SURP);
+// escola de magia: aproveita a estreia da série (só ideias nossas: sem nomes de personagens, casas, feitiços nem imagens da marca)
+SURP.magia = { cap: '🪄 Cada signo numa escola de magia', kick: 'CADA SIGNO NUMA', title: 'escola de magia 🪄', pal: ['#5a3a9a', '#0c0820'], q: 'E tu, que aluno eras? 🪄', extra: () => `📺 A série de Harry Potter já estreou! Já viste? Guarda-a na tua estante do Céu de Hoje: no fim de ${(new Date()).getFullYear() + ((new Date()).getMonth() === 11 ? 1 : 0)}, entra no resumo do teu ano, com os teus livros e viagens.\n\n(Brincadeira de fãs, sem ligação à série.)`, tags: '#harrypotter #hbomax #signos #astrologia #ceudehoje', sets: [['Partiu a varinha no primeiro dia. Foi sem querer.', 'Só foi pela comida do banquete.', 'Fala com os quadros nos corredores.', 'Já escreveu três cartas para casa.', 'Fez um feitiço só para ter mais luz.', 'Decorou o manual antes de as aulas começarem.', 'Demorou uma hora a escolher a varinha.', 'Encontrou a sala secreta. Não conta a ninguém.', 'Perdeu-se na floresta. Adorou.', 'Quer ser diretor até março.', 'Inventou um feitiço. Explodiu.', 'Adotou uma coruja e chora com ela.']] };
+const SURP_K = Object.keys(SURP).filter(k => k !== 'magia');
 
 async function surpresaMake(sub, ds) {
   await fontsReady(); ds = ds || todayStr(); const S = SURP[sub] || SURP.aviso, r = seeded('surp' + sub + ds), W = 1080, H = 1920;
@@ -54,8 +56,8 @@ async function surpresaMake(sub, ds) {
         const em = sub === 'animais' ? (L[i].match(/^(\S+)\s/) || [])[1] : '', txt = em ? L[i].slice(em.length).trim() : L[i];
         if (em) { F(ctx, `60px ${EMOJI_F}`); ctx.fillText(em, x + cw / 2, y + 128); }
         ctx.fillStyle = '#fff'; F(ctx, "600 31px Manrope, sans-serif"); wrap(ctx, txt, x + cw / 2, y + (em ? 182 : 102), cw - 30, 37, em ? 3 : 5, 'center'); ctx.restore(); }
-      foot(ctx, t, T0 + 12 * STEP + 1.2, sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Qual é o teu? 👇'); brandFoot(ctx, W, H); };
-    cap = `${S.cap}\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${L[i]}`).join('\n')}\n\n${sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Acertámos no teu? 👇'}\n\n✨ ceudehoje.com\n#signos #astrologia #humor #ceudehoje`;
+      foot(ctx, t, T0 + 12 * STEP + 1.2, S.q || (sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Qual é o teu? 👇')); brandFoot(ctx, W, H); };
+    cap = `${S.cap}\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${L[i]}`).join('\n')}\n\n${S.q || (sub === 'confissoes' ? 'Qual é a tua? 🙊' : 'Acertámos no teu? 👇')}\n\n${S.extra ? S.extra() + '\n\n' : ''}✨ ceudehoje.com\n${S.tags || '#signos #astrologia #humor #ceudehoje'}`;
   } else if (sub === 'sorteio') { // roleta de signos que abranda até parar no signo da sorte
     const k = Math.floor(r() * 12), T1 = 1.6, T2 = 6.4; dur = 13.5;
     draw = (ctx, t) => { ctx.drawImage(bgc, 0, 0); head(ctx, t, 'O UNIVERSO ESCOLHEU', 'um signo à sorte 🎲');

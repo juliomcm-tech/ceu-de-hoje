@@ -49,7 +49,7 @@ async function make() {
 // reconhece o formato pela legenda e escolhe o formato da tarde: quase sempre o que está a resultar melhor, às vezes experimenta outro.
 const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
-  { const SU = [['animais', /^🐾 Os signos como animais/], ['cao', /^🐶 O horóscopo de hoje, escrito pelo cão/], ['gato', /^🐈 O horóscopo de hoje, escrito pelo gato/], ['confissoes', /^🙊 Confissões dos signos/], ['aviso', /^⚠️ Comunicado do céu/], ['curiosidade', /^🤯 Sabias que/], ['sorteio', /^🎲 Sorteio do universo/]].find(([, re]) => re.test(c)); if (SU) return ['surpresa', SU[0]]; }
+  { const SU = [['animais', /^🐾 Os signos como animais/], ['cao', /^🐶 O horóscopo de hoje, escrito pelo cão/], ['gato', /^🐈 O horóscopo de hoje, escrito pelo gato/], ['confissoes', /^🙊 Confissões dos signos/], ['magia', /^🪄 Cada signo numa escola de magia/], ['aviso', /^⚠️ Comunicado do céu/], ['curiosidade', /^🤯 Sabias que/], ['sorteio', /^🎲 Sorteio do universo/]].find(([, re]) => re.test(c)); if (SU) return ['surpresa', SU[0]]; }
   if (/^🌙 O céu de amanhã/.test(c)) return ['amanha', ''];
   if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
   if (/^🎁 Postais de Natal grátis/.test(c)) return ['postal', ''];
@@ -172,12 +172,12 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-27': { foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' }, foto: { lembrete: 'https://ceudehoje.com/social/cores-2027', desde: 10, cap: 'fesHojeCap()', prefixo: '⏰ É hoje à meia-noite', original: '💫 Prepara-te para 2027' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-26': { plano: { espera: true, kind: 'surpresa', theme: 'magia' } }, '2026-12-27': { foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' }, foto: { lembrete: 'https://ceudehoje.com/social/cores-2027', desde: 10, cap: 'fesHojeCap()', prefixo: '⏰ É hoje à meia-noite', original: '💫 Prepara-te para 2027' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
   const LUA = ['cabelo', 'unhas', 'pele', 'depilacao', 'fertilidade', 'romance', 'horta']; // 1.ª semana do mês: o calendário lunar para cada tipo de negócio
-  { const E = ESPECIAIS[hojeYMD()]; if (E && E.plano) { console.log('📌 Dia especial: ' + E.plano.kind + ' · ' + E.plano.theme); return E.plano; } }
+  { const E = ESPECIAIS[hojeYMD()]; if (E && E.plano && !E.plano.espera) { console.log('📌 Dia especial: ' + E.plano.kind + ' · ' + E.plano.theme); return E.plano; } }
   if (ev && ev.big) return { kind: 'evento', theme: '' };   // eclipse, Mercúrio retrógrado/direto, solstício ou equinócio
   if (dom <= 7) return { kind: 'lua:' + LUA[dom - 1], theme: '' };
   if (ev) return { kind: 'evento', theme: '' };               // Lua Cheia/Nova, entrada do Sol num signo, outro retrógrado
@@ -274,23 +274,23 @@ function musica() {
   return `aevalsrc='0.05*${env}*(${voice(0)}+0.8*${voice(1)}+0.6*${voice(2)})+0.018*sin(2*PI*(${freq(0)})/2*t)':s=48000:c=stereo:d=90`;
 }
 // ---------- Respostas a comentários (corre de 3 em 3 horas) ----------
-// álbum «Prepara-te para o ano»: Facebook = capa + 12 signos (cada foto com o seu texto, para se partilhar sozinha); Instagram = carrossel de 7 (capa + 6 pares, o máximo são 10)
+// álbum «Prepara-te para o ano»: Facebook = capa + azul-água + 12 signos (cada foto com o seu texto, para se partilhar sozinha); Instagram = carrossel de 8 (capa + azul-água + 6 pares, o máximo são 10)
 async function albumEspecial(page, F) {
   const cap = await page.evaluate(F.cap), leg = await page.evaluate(F.legendas), dia = Date.now() - 20 * 3600e3, ens = DRY, onde = process.env.ONDE || 'ambos', pares = [1, 2, 3, 4, 5, 6].map(i => `par-${i}`);
-  const signos = await page.evaluate(() => CAL_SLUG.map((n, i) => String(i + 1).padStart(2, '0') + '-' + n)), u = n => `${F.album}/${n}.jpg`;
+  const agua = await page.evaluate('fesPostLegAgua()'), signos = await page.evaluate(() => CAL_SLUG.map((n, i) => String(i + 1).padStart(2, '0') + '-' + n)), u = n => `${F.album}/${n}.jpg`;
   if (onde !== 'instagram') try {
     /* lê o feed diretamente: se a leitura falhar, não publica (evita repetidos) */ if (((await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '12' }, 'GET', PTOKEN)).data || []).some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) console.log('📌 Álbum já publicado no Facebook.');
-    else if (ens) console.log('🧪 Ensaio: publicaria no Facebook ' + (signos.length + 1) + ' imagens');
+    else if (ens) console.log('🧪 Ensaio: publicaria no Facebook ' + (signos.length + 2) + ' imagens');
     else { const junta = async L => { const P = { message: cap }; for (const [i, [n, t]] of L.entries()) { const r = await graph(`/${PAGE_ID}/photos`, { url: u(n), published: 'false', ...(t ? { caption: t } : {}) }, 'POST', PTOKEN); P[`attached_media[${i}]`] = JSON.stringify({ media_fbid: r.id }); } return (await graph(`/${PAGE_ID}/feed`, P, 'POST', PTOKEN)).id; };
-      let id; try { id = await junta([['00-capa', ''], ...signos.map((n, i) => [n, leg[i]])]); } catch (e) { console.log('ℹ️ 13 imagens recusadas (' + safe(e.message).slice(0, 120) + '): vou com 7'); id = await junta([['00-capa', ''], ...pares.map(n => [n, ''])]); }
+      let id; try { id = await junta([['00-capa', ''], ['00-azul-agua', agua], ...signos.map((n, i) => [n, leg[i]])]); } catch (e) { console.log('ℹ️ 14 imagens recusadas (' + safe(e.message).slice(0, 120) + '): vou com 8'); id = await junta([['00-capa', ''], ['00-azul-agua', agua], ...pares.map(n => [n, ''])]); }
       console.log('📌 Facebook: álbum ' + id); }
   } catch (e) { console.log('ℹ️ Álbum no Facebook: ' + safe(e.message).slice(0, 160)); }
   if (onde !== 'facebook' && IG_ID) try {
     const pronto = async id => { for (let i = 0; i < 20; i++) { const st = await graph(`/${id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') return; if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error('imagem recusada: ' + st.status_code); await sleep(+process.env.BOT_POLL_MS || 4000); } throw new Error('demorou demasiado'); };
     const M = await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET');
     if ((M.data || []).some(x => Date.parse(x.timestamp) > dia && (x.caption || '').startsWith(F.prefixo))) console.log('📌 Álbum já publicado no Instagram.');
-    else if (ens) console.log('🧪 Ensaio: publicaria no Instagram um carrossel de 7 imagens');
-    else { const ids = []; for (const n of ['00-capa', ...pares]) { const c = await graph(`/${IG_ID}/media`, { image_url: u(n), is_carousel_item: 'true' }); await pronto(c.id); ids.push(c.id); }
+    else if (ens) console.log('🧪 Ensaio: publicaria no Instagram um carrossel de 8 imagens');
+    else { const ids = []; for (const n of ['00-capa', '00-azul-agua', ...pares]) { const c = await graph(`/${IG_ID}/media`, { image_url: u(n), is_carousel_item: 'true' }); await pronto(c.id); ids.push(c.id); }
       const c = await graph(`/${IG_ID}/media`, { media_type: 'CAROUSEL', children: ids.join(','), caption: igCap(cap) }); await pronto(c.id); console.log('📌 Instagram: carrossel ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); }
   } catch (e) { console.log('ℹ️ Carrossel no Instagram: ' + safe(e.message).slice(0, 160)); }
 }
