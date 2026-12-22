@@ -1,15 +1,15 @@
 // ===== App de telemóvel =====
-const CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
+const CNT_POSTAL = /^#postal/.test(location.hash), CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
 function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma
   try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
     const ref = document.referrer || '', ua = navigator.userAgent || '';
-    const s = /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
+    const s = CNT_POSTAL ? 'postal' : /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
     const novo = !localStorage.getItem('ceu_visto'); if (novo) localStorage.setItem('ceu_visto', '1');
     const body = JSON.stringify({ s, n: novo ? 1 : 0, a: CNT_ALMA ? 1 : 0 });
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 00:20';
+const APP_VERSION = '22.12.2026 00:35';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -739,7 +739,7 @@ async function init() {
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go != null) routeQS(String(e.data.go), true); }); } catch (e) { } // toque num aviso com a app aberta
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
-  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez vê primeiro a Carta da Alma; o Advento abre na visita seguinte */ }, 600);
+  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (fesLink()) setTimeout(() => openFesta(fesLink(true)), 400); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez vê primeiro a Carta da Alma; o Advento abre na visita seguinte */ }, 600);
   try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); advRing(); } } catch (e) { } fesBtnInit();
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
