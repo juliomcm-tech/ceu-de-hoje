@@ -185,7 +185,7 @@ function momForm(m, who) {
   $('#mPh').onchange = async e => { const f = e.target.files[0]; if (!f) return; photo = await fileToJpeg(f); if (photo) $('#mPhP').innerHTML = `<img src="${photo}" alt="" class="mphp">`; };
   $('#mSave').onclick = async () => { const ti = $('#mTi').value.trim(); if (!ti) { toast('Escreve o que aconteceu'); return; } const L = MOM.all(), id = m ? m.id : 'm' + Date.now().toString(36), o = { id, who: $('#mWho').value, title: ti, d: $('#mD').value || todayStr(), t: $('#mT').value, txt: $('#mTx').value.trim(), ph: m ? m.ph || '' : '' };
     if (photo) { try { await PHDB.put('mom-' + id, photo); o.ph = 'mom-' + id; } catch (er) { toast('Não consegui guardar a foto'); } }
-    const j = L.findIndex(x => x.id === id); if (j >= 0) L[j] = o; else L.push(o); MOM.save(L); $('#infoDlg').close(); toast('Momento guardado 💛'); render(); };
+    const j = L.findIndex(x => x.id === id); if (j >= 0) L[j] = o; else L.push(o); MOM.save(L); $('#infoDlg').close(); toast(`Momento guardado 💛 Já entra no teu livro e vídeo de ${o.d.slice(0, 4)}`); render(); };
   if ($('#mDel')) $('#mDel').onclick = async () => { if (!confirmBox('Apagar este momento?')) return; MOM.save(MOM.all().filter(x => x.id !== m.id)); if (m.ph) try { await PHDB.del(m.ph); } catch (e) { } $('#infoDlg').close(); render(); };
   $('#infoDlg').scrollTop = 0; if (!$('#infoDlg').open) $('#infoDlg').showModal();
 }

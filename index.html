@@ -3255,8 +3255,8 @@ function anoGet(y) { try { return JSON.parse(store.get('ceu_ano_' + y) || '{}');
 function anoSet(y, o) { store.set('ceu_ano_' + y, JSON.stringify(o)); }
 function yearCard() {
   const y = anoYear(), A = anoGet(y), m = +todayStr().slice(5, 7), hot = m >= 11 || m === 1;
-  if (!hot) return `<button class="yrow" id="anoGo">📖 <span>${A.done ? `O meu livro de ${y}` : `Criar o meu livro de ${y}`}</span><i>›</i></button>`;
-  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'O teu livro do ano está pronto. Abre, partilha ou exporta em PDF.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button><button class="btn" id="anoWr" style="margin-top:8px">🎬 O meu ${y} em vídeo</button>${A.done ? '<button class="btn" id="anoPr" style="margin-top:8px">🖨️ Descarregar para imprimir (PDF)</button>' : ''}</div></div>`;
+  if (!hot) return `<button class="yrow" id="anoGo">📖 <span>${A.done ? `O meu livro de ${y}` : `Criar o meu livro de ${y}`}</span><i>›</i></button><button class="yrow" id="anoWr">🎬 <span>O meu ${y} em vídeo, até agora</span><i>›</i></button>`;
+  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'A app juntou sozinha o que foste guardando: livros, viagens, séries, momentos e notas. Partilha ou imprime, e guarda um por ano.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button><button class="btn" id="anoWr" style="margin-top:8px">🎬 O meu ${y} em vídeo</button>${A.done ? '<button class="btn" id="anoPr" style="margin-top:8px">🖨️ Descarregar para imprimir (PDF)</button>' : ''}</div></div>`;
 }
 function lowFirst(s) { s = String(s || '').trim().replace(/[.!]+$/, ''); return s ? s[0].toLowerCase() + s.slice(1) : ''; }
 function yearData(y) {
@@ -4077,7 +4077,7 @@ function momForm(m, who) {
   $('#mPh').onchange = async e => { const f = e.target.files[0]; if (!f) return; photo = await fileToJpeg(f); if (photo) $('#mPhP').innerHTML = `<img src="${photo}" alt="" class="mphp">`; };
   $('#mSave').onclick = async () => { const ti = $('#mTi').value.trim(); if (!ti) { toast('Escreve o que aconteceu'); return; } const L = MOM.all(), id = m ? m.id : 'm' + Date.now().toString(36), o = { id, who: $('#mWho').value, title: ti, d: $('#mD').value || todayStr(), t: $('#mT').value, txt: $('#mTx').value.trim(), ph: m ? m.ph || '' : '' };
     if (photo) { try { await PHDB.put('mom-' + id, photo); o.ph = 'mom-' + id; } catch (er) { toast('Não consegui guardar a foto'); } }
-    const j = L.findIndex(x => x.id === id); if (j >= 0) L[j] = o; else L.push(o); MOM.save(L); $('#infoDlg').close(); toast('Momento guardado 💛'); render(); };
+    const j = L.findIndex(x => x.id === id); if (j >= 0) L[j] = o; else L.push(o); MOM.save(L); $('#infoDlg').close(); toast(`Momento guardado 💛 Já entra no teu livro e vídeo de ${o.d.slice(0, 4)}`); render(); };
   if ($('#mDel')) $('#mDel').onclick = async () => { if (!confirmBox('Apagar este momento?')) return; MOM.save(MOM.all().filter(x => x.id !== m.id)); if (m.ph) try { await PHDB.del(m.ph); } catch (e) { } $('#infoDlg').close(); render(); };
   $('#infoDlg').scrollTop = 0; if (!$('#infoDlg').open) $('#infoDlg').showModal();
 }
@@ -5028,8 +5028,8 @@ function botReplyFor(text, id = '', ctx = {}) {
 function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; if (ST.pets) return `🐾 Horóscopo dos animais, ${periodLabel()}: o Top dos patudos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu patudo está no pódio? 🐾\nO dia do teu animal, grátis, em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo`; return `✨ Horóscopo de hoje, ${periodLabel()}: o Top dos signos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu signo ficou bem ou mal hoje? 👀\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
 // robô de publicações: gera o vídeo e a legenda sem tocar no ecrã.
 // kind: 'top' (Top do dia), 'patudos' (Top dos patudos), 'plano' (plano da semana) ou um tipo do estúdio (sorte, quando, pquando, ordem, par, ceu, escolhe, revela); opt.theme escolhe o tema
-const meuAnoCap = y => `🎬 E se o teu ${y} coubesse num minuto?\n\nLivros, séries, viagens… e aqueles momentos que só tu sabes: um beijo à chuva, uma flor de uma desconhecida 🌷\n\nÉ isto que o Céu de Hoje faz com o que vais guardando na app: um vídeo e um livro do teu ano, prontos para partilhar ou imprimir. Fica tudo no teu telemóvel 🔒\n\n👉 https://ceudehoje.com (grátis, sem registo). Começa hoje a guardar ${y + 1} 💛\n\n(A Inês é inventada; o vídeo foi feito com a app.)\n\n#anonovo #retrospetiva #livros #viagens #diario`;
-const livroAnoCap = y => `📖 E se o teu ${y} fosse um livro?\n\nEste é o da Inês: o que leu, por onde andou, quem a marcou e os momentos que não quer esquecer. No fim, uma carta para ${y + 1} 💌\n\nO Céu de Hoje escreve o teu com o que vais guardando na app. Podes descarregar em PDF, imprimir e juntar um todos os anos 💛\n\n👉 https://ceudehoje.com (grátis, sem registo)\n\nQue momento do teu ${y} tinha de ficar no livro?\n\n(A Inês é inventada; o livro foi feito com a app.)\n\n#anonovo #livros #memorias #diario #portugal`;
+const meuAnoCap = y => `🎬 E se o teu ${y} coubesse num minuto?\n\nLivros, séries, viagens… e aqueles momentos que só tu sabes: um beijo à chuva, uma flor de uma desconhecida 🌷\n\n✨ Ninguém montou isto à mão. A Inês só foi usando a app: um livro aqui, uma viagem ali, uma nota num dia especial. O Céu de Hoje juntou tudo sozinho e fez o vídeo e um livro para imprimir.\n\nPodes fazer o teu em qualquer altura do ano. Fica tudo no teu telemóvel 🔒\n\n👉 https://ceudehoje.com (grátis, sem registo). Começa hoje a guardar ${y + 1} 💛\n\n(A Inês é inventada; o vídeo foi feito com a app.)\n\n#anonovo #retrospetiva #livros #viagens #diario`;
+const livroAnoCap = y => `📖 E se o teu ${y} fosse um livro?\n\nEste é o da Inês: o que leu, por onde andou, quem a marcou e os momentos que não quer esquecer. No fim, uma carta para ${y + 1} 💌\n\n✨ E ninguém o escreveu: a app fez o livro sozinha, com o que a Inês foi guardando ao longo do ano. Tu vais usando, e no fim (ou quando quiseres) descarregas o teu em PDF. Imprime e junta um todos os anos 💛\n\n👉 https://ceudehoje.com (grátis, sem registo)\n\nQue momento do teu ${y} tinha de ficar no livro?\n\n(A Inês é inventada; o livro foi feito com a app.)\n\n#anonovo #livros #memorias #diario #portugal`;
 async function botMake(kind, opt = {}) {
   await fontsReady(); let o = null, name = '', theme = '', fmt = kind;
   let imgs = [], story = '';
@@ -5041,7 +5041,7 @@ async function botMake(kind, opt = {}) {
     o = r ? { r, cap: S.cap } : null; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(bgc, 0, 0); S.frame(x, 99, true); brandFoot(x, 1080, 1920); imgs = [c]; name = 'dilema-' + todayStr();
     if (top.length && opt.prev) { const st = await dilemaStory(opt.prev, top); if (st) { const b = new Uint8Array(await st.blob.arrayBuffer()); let s2 = ''; for (let i = 0; i < b.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); story = btoa(s2); } } }
   else if (kind === 'meuano') { // exemplo do «O meu ano em vídeo», com uma pessoa inventada (bot/pessoa-ines.json); é o mesmo código que a app usa
-    for (const k in opt.pessoa || {}) if (/^ceu_/.test(k)) store.set(k, JSON.stringify(opt.pessoa[k])); const y = opt.ano || anoYear(), S = wrapSlides(y).filter(s => s.on); await wrapPrep(S); const f = wrapFilm(S);
+    for (const k in opt.pessoa || {}) if (/^ceu_/.test(k)) store.set(k, JSON.stringify(opt.pessoa[k])); const y = opt.ano || anoYear(), S = wrapSlides(y).filter(s => s.on); S.push({ k: 'como', t: 'como', on: true, dur: 8, c: ['#1f8f9a', '#0b1030'] }); await wrapPrep(S); const f = wrapFilm(S);
     const r = await recordAnim((x, t) => { f(x, t); if (t < S[0].dur) { x.globalAlpha = .85; x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 34px Manrope'; x.fillText('Exemplo com uma pessoa inventada', 540, 1620); x.globalAlpha = 1; } }, wrapDur(S), 1080, 1920, null, ''); o = r ? { r, cap: meuAnoCap(y) } : null; imgs = []; name = 'meuano-' + todayStr(); }
   else if (kind === 'advento') { o = await advPromo(); imgs = []; name = 'advento-' + todayStr(); }
   else if (kind === 'natal' || kind === 'ano') { o = await fesReel(kind); imgs = []; name = kind + '-' + todayStr(); }
@@ -6894,7 +6894,7 @@ function wrapSlides(y) {
   try { for (let jd = noonJd(y + '-01-01'); jd <= noonJd(end); jd++) { const i = dailyCard({ ...me }, dayStr(jd)).i; cnt[i] = (cnt[i] || 0) + 1; } } catch (e) { }
   const topCard = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], dm = d => niceDate(d).replace(/^[^,]+, /, '');
   const lista = (k, lab, ic, n, tit, sub, L, c, um, mais) => { const it = L.slice(0, 5); S.push({ k, lab, on: true, pr: 9, dur: 3.4 + it.length * .55, c, t: 'lista', ic, n, tit, sub, it, more: L.length > 5 ? `e mais ${L.length - 5} ${pl(L.length - 5, um, mais)}` : '' }); };
-  S.push({ k: 'intro', dur: 4.4, on: true, fixo: true, pr: 10, c: ['#5b34c9', '#0f0a2e'], t: 'intro', y, first, si: Y.si, word: A.word || '' });
+  const ate = String(y) === t.slice(0, 4) && t.slice(5) < '12-15'; /* a meio do ano: «até agora» */ S.push({ k: 'intro', ate, dur: 4.4, on: true, fixo: true, pr: 10, c: ['#5b34c9', '#0f0a2e'], t: 'intro', y, first, si: Y.si, word: A.word || '' });
   if (Y.read.length) lista('livros', '📚 Livros', '📚', Y.read.length, pl(Y.read.length, 'livro lido', 'livros lidos'), Y.pages ? `${Y.pages.toLocaleString('pt-PT')} páginas viradas` : '', best(Y.read).map(x => [x.title, x.rating || 0]), ['#1f8a63', '#06231b'], 'livro', 'livros');
   if (Y.shows.length) lista('series', '🍿 Séries e filmes', '🍿', Y.shows.length, pl(Y.shows.length, 'série ou filme', 'séries e filmes'), 'no sofá, com manta', best(Y.shows).map(x => [x.title, x.rating || 0]), ['#c2356f', '#2a0718'], 'título', 'títulos');
   if (Y.trips.length) { const dr = (Y.dreamsY || []).map(x => x.title); lista('viagens', '✈️ Viagens', Y.countries.length ? Y.countries.slice(0, 6).map(c => flagOf(c[1])).join(' ') : '✈️', Y.trips.length, pl(Y.trips.length, 'viagem', 'viagens'), dr.length ? `✨ Sonho realizado: ${dr.slice(0, 2).join(' e ')}` : Y.countries.length > 1 ? `por ${Y.countries.length} países` : '', Y.trips.map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]), ['#1f6fc4', '#071a36'], 'viagem', 'viagens'); if (Y.trips.length > 5) { const s = S[S.length - 1], top = new Set(best(Y.trips).slice(0, 5).map(x => x.id)); s.it = Y.trips.filter(x => top.has(x.id)).map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]); } }
@@ -6926,6 +6926,14 @@ async function wrapPrep(S) {
     if (s.ph && !s.im) { try { s.im = await loadImg(await PHDB.get(s.ph)); } catch (e) { } }
   }
 }
+// «Como se faz?»: explica que o resumo é automático (fim do reel e última imagem da publicação)
+const ANO_COMO = [['✍️', 'Vais guardando', 'livros, séries, viagens, momentos e notas'], ['✨', 'A app junta tudo sozinha', 'sem montagens nem trabalho'], ['🎁', 'Sai um vídeo e um livro', 'quando quiseres, para partilhar ou imprimir']];
+function wrapComo(x, W, H, t) {
+  const E = (a, d = .7) => { const v = Math.max(0, Math.min(1, (t - a) / d)); return 1 - Math.pow(1 - v, 3); }, y0 = H > 1500 ? 330 : 130; x.textAlign = 'center'; const T = (s, y, f, c, a) => { x.globalAlpha = a; x.fillStyle = c; x.font = f; x.fillText(s, W / 2, y); };
+  T('Isto foi feito', y0, 'italic 600 100px "Cormorant Garamond"', '#fff', E(.1)); T('automaticamente', y0 + 105, 'italic 600 100px "Cormorant Garamond"', '#ffe08a', E(.3));
+  ANO_COMO.forEach(([e, h, s], i) => { const a = E(.9 + i * .9), y = y0 + 185 + i * 262; if (a <= 0) return; x.globalAlpha = a; x.fillStyle = 'rgba(0,0,0,.28)'; rr(x, 80, y, W - 160, 232, 40); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `96px ${EMOJI_F}`; x.fillText(e, 185, y + 150); x.textAlign = 'left'; x.font = '800 48px Manrope'; let z = 48; while (x.measureText(h).width > W - 410 && z > 30) { z -= 2; x.font = `800 ${z}px Manrope`; } x.fillText(h, 275, y + 100); x.fillStyle = 'rgba(255,255,255,.88)'; x.font = '600 36px Manrope'; linesOf(x, s, W - 400).slice(0, 2).forEach((l, k) => x.fillText(l, 275, y + 150 + k * 44)); x.textAlign = 'center'; });
+  const yb = y0 + 185 + 3 * 262 + 70; T('Começa hoje, é grátis', yb, '700 52px Manrope', '#fff', E(3.8)); T('ceudehoje.com', yb + 76, '700 58px Manrope', '#ffe08a', E(4)); x.globalAlpha = 1;
+}
 function wrapDraw(x, W, H, s, t) {
   const E = (a, d = .7) => { const v = Math.max(0, Math.min(1, (t - a) / d)); return 1 - Math.pow(1 - v, 3); }, F = f => { x.font = f; }, IT = z => `italic 600 ${z}px "Cormorant Garamond"`, out = Math.max(0, Math.min(1, (s.dur - t) / .35)), GOLD = '#ffe08a';
   const txt = (str, y, f, col, a = 1, max = W - 140) => { x.globalAlpha = a * out; x.fillStyle = col; let z = f[1]; do { F(f[0](z)); z -= 2; } while (x.measureText(str).width > max && z > 24); x.fillText(str, W / 2, y); };
@@ -6934,7 +6942,7 @@ function wrapDraw(x, W, H, s, t) {
   x.__noTheme = true; x.globalAlpha = 1; x.drawImage(s.bg, 0, 0, W, H); drawSparkles(x, W, H, t, 16, 'ws' + s.k); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   if (s.t === 'intro') {
     if (s.si != null) { x.save(); fesConst(x, s.si, W / 2, 500, 460, t, .2, 2); x.restore(); x.textAlign = 'center'; }
-    txt(String(s.y), 1010, [cz, 300], '#fff', E(.3)); txt(s.nos ? 'o nosso ano' : s.first ? `o meu ano, ${s.first}` : 'o meu ano', 1130, [IT, 92], GOLD, E(.9));
+    txt(String(s.y), 1010, [cz, 300], '#fff', E(.3)); txt(s.nos ? 'o nosso ano' : s.ate ? 'o meu ano, até agora' : s.first ? `o meu ano, ${s.first}` : 'o meu ano', 1130, [IT, 92], GOLD, E(.9));
     if (s.nos) txt(s.nos, 1290, [IT, 110], '#fff', E(1.6)); else if (s.word) { txt('NUMA PALAVRA', 1310, [cz, 34], 'rgba(255,255,255,.8)', E(1.6)); txt(s.word, 1430, [IT, 130], '#fff', E(1.9)); }
   } else if (s.t === 'lista') {
     txt(s.ic, 380, [em, 118], '#fff', E(.1)); txt(String(Math.round(s.n * E(.2, 1.1))), 660, [cz, 270], '#fff', E(.2)); txt(s.tit, 755, [mr, 62], GOLD, E(.5)); if (s.sub) txt(s.sub, 830, [IT, 54], 'rgba(255,255,255,.92)', E(.8));
@@ -6956,6 +6964,7 @@ function wrapDraw(x, W, H, s, t) {
     const y = 610 + (s.ppl.length > 5 ? Math.ceil(s.ppl.length / 2) : s.ppl.length) * 118; if (s.more) txt(`e mais ${s.more}`, y + 50, [IT, 48], '#fff', E(2)); if (s.pets.length) { txt(s.pets.map(p => p[0]).join(' '), Math.max(y + 190, 1330), [em, 120], '#fff', E(1.8)); txt(s.pets.map(p => p[1]).join(' e ').replace(/ e (?=.* e )/g, ', '), Math.max(y + 280, 1420), [mr, 48], GOLD, E(2)); }
   } else if (s.t === 'novo') {
     txt(s.e, 700, [em, 260], '#fff', E(.1)); txt(s.tit, 880, [IT, 96], '#fff', E(.5)); if (s.wish) { txt('O MEU DESEJO', 1050, [cz, 38], GOLD, E(1.1)); par(`«${s.wish}»`, 1150, 82, 46, 4, IT, '#fff', E(1.4)); } else txt('Que venha um ano ainda mais bonito 🌟', 1010, [mr, 44], GOLD, E(1.1));
+  } else if (s.t === 'como') { wrapComo(x, W, H, t);
   } else if (s.t === 'fim') {
     txt(s.nos ? s.nos.toUpperCase() : s.first ? s.first.toUpperCase() : 'O MEU ANO', 330, [cz, 56], GOLD, E(.1)); txt(String(s.y), 560, [cz, 230], '#fff', E(.2)); if (s.nos) txt('o nosso ano', 680, [IT, 104], GOLD, E(.5)); else if (s.word) txt(s.word, 680, [IT, 104], GOLD, E(.5));
     const ST_ = s.nos ? s.stNos : s.st, n = ST_.length, cols = n === 1 ? 1 : 2; ST_.forEach(([v, l, e], i) => { const a = E(.8 + i * .22), last = n % 2 && i === n - 1, cx = cols === 1 || last ? W / 2 : i % 2 ? 775 : 305, y = 750 + Math.floor(i / 2) * 218; x.globalAlpha = a * out; x.fillStyle = 'rgba(0,0,0,.24)'; rr(x, cx - 220, y, 440, 196, 34); x.fill(); x.fillStyle = '#fff'; F(cz(92)); x.fillText(String(v), cx + 45, y + 108); F(em(62)); x.fillText(e, cx - 110, y + 100); F(mm(36)); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText(l, cx, y + 164); });
@@ -8049,7 +8058,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 12:45';
+const APP_VERSION = '22.12.2026 13:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

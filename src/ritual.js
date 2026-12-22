@@ -87,7 +87,7 @@ function wrapSlides(y) {
   try { for (let jd = noonJd(y + '-01-01'); jd <= noonJd(end); jd++) { const i = dailyCard({ ...me }, dayStr(jd)).i; cnt[i] = (cnt[i] || 0) + 1; } } catch (e) { }
   const topCard = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], dm = d => niceDate(d).replace(/^[^,]+, /, '');
   const lista = (k, lab, ic, n, tit, sub, L, c, um, mais) => { const it = L.slice(0, 5); S.push({ k, lab, on: true, pr: 9, dur: 3.4 + it.length * .55, c, t: 'lista', ic, n, tit, sub, it, more: L.length > 5 ? `e mais ${L.length - 5} ${pl(L.length - 5, um, mais)}` : '' }); };
-  S.push({ k: 'intro', dur: 4.4, on: true, fixo: true, pr: 10, c: ['#5b34c9', '#0f0a2e'], t: 'intro', y, first, si: Y.si, word: A.word || '' });
+  const ate = String(y) === t.slice(0, 4) && t.slice(5) < '12-15'; /* a meio do ano: «até agora» */ S.push({ k: 'intro', ate, dur: 4.4, on: true, fixo: true, pr: 10, c: ['#5b34c9', '#0f0a2e'], t: 'intro', y, first, si: Y.si, word: A.word || '' });
   if (Y.read.length) lista('livros', '📚 Livros', '📚', Y.read.length, pl(Y.read.length, 'livro lido', 'livros lidos'), Y.pages ? `${Y.pages.toLocaleString('pt-PT')} páginas viradas` : '', best(Y.read).map(x => [x.title, x.rating || 0]), ['#1f8a63', '#06231b'], 'livro', 'livros');
   if (Y.shows.length) lista('series', '🍿 Séries e filmes', '🍿', Y.shows.length, pl(Y.shows.length, 'série ou filme', 'séries e filmes'), 'no sofá, com manta', best(Y.shows).map(x => [x.title, x.rating || 0]), ['#c2356f', '#2a0718'], 'título', 'títulos');
   if (Y.trips.length) { const dr = (Y.dreamsY || []).map(x => x.title); lista('viagens', '✈️ Viagens', Y.countries.length ? Y.countries.slice(0, 6).map(c => flagOf(c[1])).join(' ') : '✈️', Y.trips.length, pl(Y.trips.length, 'viagem', 'viagens'), dr.length ? `✨ Sonho realizado: ${dr.slice(0, 2).join(' e ')}` : Y.countries.length > 1 ? `por ${Y.countries.length} países` : '', Y.trips.map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]), ['#1f6fc4', '#071a36'], 'viagem', 'viagens'); if (Y.trips.length > 5) { const s = S[S.length - 1], top = new Set(best(Y.trips).slice(0, 5).map(x => x.id)); s.it = Y.trips.filter(x => top.has(x.id)).map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]); } }
@@ -119,6 +119,14 @@ async function wrapPrep(S) {
     if (s.ph && !s.im) { try { s.im = await loadImg(await PHDB.get(s.ph)); } catch (e) { } }
   }
 }
+// «Como se faz?»: explica que o resumo é automático (fim do reel e última imagem da publicação)
+const ANO_COMO = [['✍️', 'Vais guardando', 'livros, séries, viagens, momentos e notas'], ['✨', 'A app junta tudo sozinha', 'sem montagens nem trabalho'], ['🎁', 'Sai um vídeo e um livro', 'quando quiseres, para partilhar ou imprimir']];
+function wrapComo(x, W, H, t) {
+  const E = (a, d = .7) => { const v = Math.max(0, Math.min(1, (t - a) / d)); return 1 - Math.pow(1 - v, 3); }, y0 = H > 1500 ? 330 : 130; x.textAlign = 'center'; const T = (s, y, f, c, a) => { x.globalAlpha = a; x.fillStyle = c; x.font = f; x.fillText(s, W / 2, y); };
+  T('Isto foi feito', y0, 'italic 600 100px "Cormorant Garamond"', '#fff', E(.1)); T('automaticamente', y0 + 105, 'italic 600 100px "Cormorant Garamond"', '#ffe08a', E(.3));
+  ANO_COMO.forEach(([e, h, s], i) => { const a = E(.9 + i * .9), y = y0 + 185 + i * 262; if (a <= 0) return; x.globalAlpha = a; x.fillStyle = 'rgba(0,0,0,.28)'; rr(x, 80, y, W - 160, 232, 40); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `96px ${EMOJI_F}`; x.fillText(e, 185, y + 150); x.textAlign = 'left'; x.font = '800 48px Manrope'; let z = 48; while (x.measureText(h).width > W - 410 && z > 30) { z -= 2; x.font = `800 ${z}px Manrope`; } x.fillText(h, 275, y + 100); x.fillStyle = 'rgba(255,255,255,.88)'; x.font = '600 36px Manrope'; linesOf(x, s, W - 400).slice(0, 2).forEach((l, k) => x.fillText(l, 275, y + 150 + k * 44)); x.textAlign = 'center'; });
+  const yb = y0 + 185 + 3 * 262 + 70; T('Começa hoje, é grátis', yb, '700 52px Manrope', '#fff', E(3.8)); T('ceudehoje.com', yb + 76, '700 58px Manrope', '#ffe08a', E(4)); x.globalAlpha = 1;
+}
 function wrapDraw(x, W, H, s, t) {
   const E = (a, d = .7) => { const v = Math.max(0, Math.min(1, (t - a) / d)); return 1 - Math.pow(1 - v, 3); }, F = f => { x.font = f; }, IT = z => `italic 600 ${z}px "Cormorant Garamond"`, out = Math.max(0, Math.min(1, (s.dur - t) / .35)), GOLD = '#ffe08a';
   const txt = (str, y, f, col, a = 1, max = W - 140) => { x.globalAlpha = a * out; x.fillStyle = col; let z = f[1]; do { F(f[0](z)); z -= 2; } while (x.measureText(str).width > max && z > 24); x.fillText(str, W / 2, y); };
@@ -127,7 +135,7 @@ function wrapDraw(x, W, H, s, t) {
   x.__noTheme = true; x.globalAlpha = 1; x.drawImage(s.bg, 0, 0, W, H); drawSparkles(x, W, H, t, 16, 'ws' + s.k); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   if (s.t === 'intro') {
     if (s.si != null) { x.save(); fesConst(x, s.si, W / 2, 500, 460, t, .2, 2); x.restore(); x.textAlign = 'center'; }
-    txt(String(s.y), 1010, [cz, 300], '#fff', E(.3)); txt(s.nos ? 'o nosso ano' : s.first ? `o meu ano, ${s.first}` : 'o meu ano', 1130, [IT, 92], GOLD, E(.9));
+    txt(String(s.y), 1010, [cz, 300], '#fff', E(.3)); txt(s.nos ? 'o nosso ano' : s.ate ? 'o meu ano, até agora' : s.first ? `o meu ano, ${s.first}` : 'o meu ano', 1130, [IT, 92], GOLD, E(.9));
     if (s.nos) txt(s.nos, 1290, [IT, 110], '#fff', E(1.6)); else if (s.word) { txt('NUMA PALAVRA', 1310, [cz, 34], 'rgba(255,255,255,.8)', E(1.6)); txt(s.word, 1430, [IT, 130], '#fff', E(1.9)); }
   } else if (s.t === 'lista') {
     txt(s.ic, 380, [em, 118], '#fff', E(.1)); txt(String(Math.round(s.n * E(.2, 1.1))), 660, [cz, 270], '#fff', E(.2)); txt(s.tit, 755, [mr, 62], GOLD, E(.5)); if (s.sub) txt(s.sub, 830, [IT, 54], 'rgba(255,255,255,.92)', E(.8));
@@ -149,6 +157,7 @@ function wrapDraw(x, W, H, s, t) {
     const y = 610 + (s.ppl.length > 5 ? Math.ceil(s.ppl.length / 2) : s.ppl.length) * 118; if (s.more) txt(`e mais ${s.more}`, y + 50, [IT, 48], '#fff', E(2)); if (s.pets.length) { txt(s.pets.map(p => p[0]).join(' '), Math.max(y + 190, 1330), [em, 120], '#fff', E(1.8)); txt(s.pets.map(p => p[1]).join(' e ').replace(/ e (?=.* e )/g, ', '), Math.max(y + 280, 1420), [mr, 48], GOLD, E(2)); }
   } else if (s.t === 'novo') {
     txt(s.e, 700, [em, 260], '#fff', E(.1)); txt(s.tit, 880, [IT, 96], '#fff', E(.5)); if (s.wish) { txt('O MEU DESEJO', 1050, [cz, 38], GOLD, E(1.1)); par(`«${s.wish}»`, 1150, 82, 46, 4, IT, '#fff', E(1.4)); } else txt('Que venha um ano ainda mais bonito 🌟', 1010, [mr, 44], GOLD, E(1.1));
+  } else if (s.t === 'como') { wrapComo(x, W, H, t);
   } else if (s.t === 'fim') {
     txt(s.nos ? s.nos.toUpperCase() : s.first ? s.first.toUpperCase() : 'O MEU ANO', 330, [cz, 56], GOLD, E(.1)); txt(String(s.y), 560, [cz, 230], '#fff', E(.2)); if (s.nos) txt('o nosso ano', 680, [IT, 104], GOLD, E(.5)); else if (s.word) txt(s.word, 680, [IT, 104], GOLD, E(.5));
     const ST_ = s.nos ? s.stNos : s.st, n = ST_.length, cols = n === 1 ? 1 : 2; ST_.forEach(([v, l, e], i) => { const a = E(.8 + i * .22), last = n % 2 && i === n - 1, cx = cols === 1 || last ? W / 2 : i % 2 ? 775 : 305, y = 750 + Math.floor(i / 2) * 218; x.globalAlpha = a * out; x.fillStyle = 'rgba(0,0,0,.24)'; rr(x, cx - 220, y, 440, 196, 34); x.fill(); x.fillStyle = '#fff'; F(cz(92)); x.fillText(String(v), cx + 45, y + 108); F(em(62)); x.fillText(e, cx - 110, y + 100); F(mm(36)); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText(l, cx, y + 164); });
