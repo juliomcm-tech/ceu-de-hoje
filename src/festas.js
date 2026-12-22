@@ -154,34 +154,59 @@ function fesMsgs(kind, si) { const P = FES_MSGS[kind === 'ano' ? 'ano' : 'natal'
 // postal livre: uma estrela grande no lugar da constelação do signo
 function fesBigStar(x, cx, cy, t, t0, col) { const a = fesE(t, t0, t0 + 1.2); if (!a) return; const pul = 1 + .05 * Math.sin(t * 2.4); x.save(); x.globalAlpha = a; const g = x.createRadialGradient(cx, cy, 0, cx, cy, 260); g.addColorStop(0, 'rgba(255,236,180,.55)'); g.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 260, 0, 6.283); x.fill();
   x.translate(cx, cy); x.scale(pul, pul); x.fillStyle = col || '#fff6d8'; x.shadowColor = '#ffd98a'; x.shadowBlur = 40; x.beginPath(); for (let k = 0; k < 16; k++) { const r = k % 2 ? 16 : (k % 4 ? 70 : 120), an = k / 16 * 6.283 - 1.5708; x.lineTo(Math.cos(an) * r, Math.sin(an) * r); } x.closePath(); x.fill(); x.restore(); }
-const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 17], ['bola', '🎄 Bola de Natal', fesBola, 16]], ano: [['fogo', '🎆 Fogo de artifício', fesFogo, 19]] };
+// 4) «A minha cor de 2027»: cartão sobre a própria pessoa, para o estado do WhatsApp ou a story (si < 0: as cores do ano, para todos)
+const fesClaro = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 140; };
+function fesCor(x, t, o) { const W = 1080, H = 1920, IMG = FES_IMG.fogo, yr = fesYear(), S = o.si >= 0 ? SIGNS[o.si] : null, A = S ? FES_ANO[o.si] : ['', '#f2c76e', '', 'À meia-noite, fecha os olhos, pede um desejo e abraça quem está ao teu lado.'], nome = (o.de || '').trim();
+  if (IMG) x.drawImage(IMG, 0, 0, W, H); else fesSky(x, W, H, '#07091f', '#1b1840', 70, t); x.fillStyle = 'rgba(6,8,28,.66)'; x.fillRect(0, 0, W, H);
+  const halo = x.createRadialGradient(540, 470, 40, 540, 470, 620); halo.addColorStop(0, A[1] + '55'); halo.addColorStop(1, A[1] + '00'); x.fillStyle = halo; x.fillRect(0, 0, W, 1150);
+  // poeira das três cores a subir devagar
+  const cols = S ? [FES_AQUA, FES_LARANJA, A[1]] : [FES_AQUA, FES_LARANJA]; for (let k = 0; k < 44; k++) { const p = ((k * .137 + t * (.018 + (k % 5) * .004)) % 1), px = (k * 271) % W + Math.sin(t * .8 + k) * 18, a = .55 * Math.sin(Math.PI * p); x.globalAlpha = a; x.fillStyle = cols[k % cols.length]; x.beginPath(); x.arc(px, H - p * H, 3 + (k % 4) * 1.6, 0, 6.283); x.fill(); } x.globalAlpha = 1;
+  x.save(); x.textAlign = 'center'; const vis = (a, b) => fesEase(fesE(t, a, b));
+  x.globalAlpha = vis(.1, .8); x.fillStyle = '#ffd98a'; x.font = '700 36px Cinzel'; x.fillText(S ? `A MINHA COR DE ${yr}` : `AS CORES DE ${yr}`, 540, 150); x.globalAlpha = 1;
+  if (S) fesConst(x, o.si, 540, 445, 470, t, .5, 2.2); else fesBigStar(x, 540, 445, t, .5);
+  if (S) { x.globalAlpha = vis(2.2, 2.9); x.fillStyle = '#ffd98a'; x.font = `44px ${SYMF}`; x.fillText(S.g + '︎', 540, 750); x.font = '700 36px Cinzel'; x.fillText(S.n.toUpperCase(), 540, 805); }
+  // frase e cor
+  x.globalAlpha = vis(2.8, 3.6); x.fillStyle = '#fff'; let f = 72; const fr = S ? (nome ? `${nome} entra em ${yr} de` : `Entro em ${yr} de`) : (nome ? `${nome} deseja-te um ${yr}` : `Entra em ${yr}`); do { x.font = `italic 700 ${f}px "Cormorant Garamond"`; f -= 3; } while (x.measureText(fr).width > 940 && f > 36); x.fillText(fr, 540, 920);
+  if (S) { const pop = vis(3.4, 4.2); x.globalAlpha = pop; x.font = '800 78px Manrope'; const w = x.measureText(A[0]).width + 110; x.shadowColor = A[1]; x.shadowBlur = 40; x.fillStyle = A[1]; rr(x, 540 - w / 2, 965, w, 126, 63); x.fill(); x.shadowBlur = 0; x.fillStyle = fesClaro(A[1]) ? '#1a1430' : '#fff'; x.fillText(A[0], 540, 1055); }
+  else { x.globalAlpha = vis(3.4, 4.2); x.fillStyle = '#ffe9a8'; x.font = 'italic 700 92px "Cormorant Garamond"'; x.fillText('cheio de cor', 540, 1040); }
+  // as cores do ano
+  const orb = (cx, col, lab, t0) => { const a = vis(t0, t0 + .7); if (!a) return; x.globalAlpha = a; const g = x.createRadialGradient(cx - 20, 1195, 6, cx, 1215, 62); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, col); g.addColorStop(1, col); x.fillStyle = g; x.beginPath(); x.arc(cx, 1215, 56 + 2 * Math.sin(t * 2 + cx), 0, 6.283); x.fill(); x.fillStyle = '#fff'; x.font = '600 32px Manrope'; x.fillText(lab, cx, 1318); };
+  if (S) { orb(270, FES_AQUA, 'Aqua Splash', 4.4); orb(540, FES_LARANJA, 'Laranja', 4.8); orb(810, A[1], 'A minha', 5.2); } else { orb(380, FES_AQUA, 'Aqua Splash', 4.4); orb(700, FES_LARANJA, 'Laranja', 4.8); }
+  // ritual
+  const ra = vis(6, 6.9); if (ra) { x.globalAlpha = ra; x.fillStyle = 'rgba(255,255,255,.09)'; rr(x, 70, 1375, 940, 228, 36); x.fill(); x.fillStyle = '#ffd98a'; x.font = '800 30px Manrope'; x.fillText(S ? '✨ O MEU RITUAL DA MEIA-NOITE' : '✨ RITUAL DA MEIA-NOITE', 540, 1432); x.fillStyle = '#fff'; x.font = '600 48px "Cormorant Garamond"'; linesOf(x, A[3], 860).slice(0, 3).forEach((l, i, L) => x.fillText(l, 540, (L.length > 2 ? 1485 : 1500) + i * 50)); }
+  const qa = vis(8, 8.8); if (qa) { x.globalAlpha = qa; x.fillStyle = '#fff'; x.font = '800 50px Manrope'; x.fillText('E tu, qual é a tua cor?', 540, 1690); x.fillStyle = '#ffd98a'; x.font = '700 40px Manrope'; x.fillText('ceudehoje.com/postal', 540, 1752); }
+  x.restore();
+}
+const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 17], ['bola', '🎄 Bola de Natal', fesBola, 16]], ano: [['fogo', '🎆 Enviar um postal', fesFogo, 19], ['cor', '🎨 A minha cor', fesCor, 15]] };
 function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si]; }
 function fesCap(kind, si) { if (si < 0) return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ✨\n\n💌 Faz o teu postal de Ano Novo em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal em ${APP_URL}postal`; return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de Aqua Splash e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}postal`; }
+function fesCorCap(si) { const yr = fesYear(); return si >= 0 ? `🎨 ${SIGNS[si].g} ${SIGNS[si].n}: entro em ${yr} de ${FES_ANO[si][0]}, com um toque de Aqua Splash e laranja.\n\nQual é a tua cor? ${APP_URL}postal` : `🎨 As cores de ${yr}: Aqua Splash e laranja.\n\nVê a cor do teu signo: ${APP_URL}postal`; }
 // janela do postal
 function openFesta(kind) {
   kind = kind || fesKind() || 'natal'; fesImgs().then(() => { try { upd(); } catch (e) { } }); let dlg = $('#fesDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'fesDlg'; dlg.className = 'advdlg fesdlg'; document.body.appendChild(dlg); }
   const me = P.get() || {}, mySi = me.d ? profSign(me) : -1, D = FES_DES[kind]; let st = { si: mySi, des: D[0][0], to: '', de: (me.name || '').split(' ')[0] || '', mi: 0, auto: true }; st.msg = fesMsgs(kind, st.si)[0];
   dlg.innerHTML = `<canvas class="advsnow"></canvas><div class="advwrap"><div class="advhead"><h2>${kind === 'ano' ? `🥂 Postal de Ano Novo` : '🎁 Postal de Natal'}</h2><button class="icon" data-x aria-label="Fechar">✕</button></div>
     <p class="advt">${kind === 'ano' ? `Escolhe o signo de quem vai receber: leva a cor e o ritual do signo para entrar em ${fesYear()}.` : 'Escolhe o signo de quem vai receber: a constelação e a mensagem são só desse signo.'} Não sabes o signo? Escolhe ✨ Livre.</p>
-    <div class="fessig"><button class="fchip fesfree${st.si < 0 ? ' on' : ''}" data-si="-1" aria-label="Livre, sem signo">✨<small>Livre · sem signo</small></button>${SIGNS.map((s, i) => `<button class="fchip${i === st.si ? ' on' : ''}" data-si="${i}" aria-label="${s.n}">${s.g}︎<small>${s.n}</small></button>`).join('')}</div>
-    ${D.length > 1 ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}
-    <label class="fesl">Para (opcional)<input id="fesTo" maxlength="24" placeholder="Ex.: Mãe, Rita, Avó…"></label>
-    <label class="fesl">Mensagem<textarea id="fesMsg" rows="4" maxlength="240"></textarea></label><button class="btn fesnext" id="fesNext" type="button">🎲 Outra mensagem</button>
-    <label class="fesl">De<input id="fesDe" maxlength="24" placeholder="O teu nome (opcional)"></label>
+    ${kind === 'ano' ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}<div class="fessig"><button class="fchip fesfree${st.si < 0 ? ' on' : ''}" data-si="-1" aria-label="Livre, sem signo">✨<small>Livre · sem signo</small></button>${SIGNS.map((s, i) => `<button class="fchip${i === st.si ? ' on' : ''}" data-si="${i}" aria-label="${s.n}">${s.g}︎<small>${s.n}</small></button>`).join('')}</div>
+    ${D.length > 1 && kind !== 'ano' ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}
+    <label class="fesl fesmsg">Para (opcional)<input id="fesTo" maxlength="24" placeholder="Ex.: Mãe, Rita, Avó…"></label>
+    <label class="fesl fesmsg">Mensagem<textarea id="fesMsg" rows="4" maxlength="240"></textarea></label><button class="btn fesnext fesmsg" id="fesNext" type="button">🎲 Outra mensagem</button>
+    <label class="fesl"><span id="fesDeL">De</span><input id="fesDe" maxlength="24" placeholder="O teu nome (opcional)"></label>
     <img id="fesPrev" class="advprev" alt="Pré-visualização do postal">
     <div class="drow"><button class="btn main" id="fesVid">🎬 Enviar vídeo</button><button class="btn" id="fesImg">🖼️ Enviar imagem</button></div>
     <p class="note">Dica: no WhatsApp, carrega em «HD» antes de enviar para o vídeo ficar nítido.</p></div>`;
   $('#fesMsg').value = st.msg; $('#fesDe').value = st.de;
+  const cor = () => st.des === 'cor', modo = () => { dlg.querySelectorAll('.fesmsg').forEach(e => { e.style.display = cor() ? 'none' : ''; }); $('#fesDeL').textContent = cor() ? 'O teu nome (opcional)' : 'De'; const p = dlg.querySelector('.advt'); if (!p.dataset.o) p.dataset.o = p.textContent; p.textContent = cor() ? `Um cartão sobre ti, para o estado do WhatsApp ou a story: a tua cor e o teu ritual para ${fesYear()}. Escolhe o teu signo.` : p.dataset.o; };
   const des = () => D.find(d => d[0] === st.des) || D[0];
   let tm = 0; const upd = () => { clearTimeout(tm); tm = setTimeout(async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); $('#fesPrev').src = c.toDataURL('image/jpeg', .82); }, 150); };
   const setMsg = () => { const L = fesMsgs(kind, st.si); st.mi = st.mi % L.length; st.msg = L[st.mi]; $('#fesMsg').value = st.msg; st.auto = true; };
   $('#fesNext').onclick = () => { st.mi++; setMsg(); upd(); };
   dlg.querySelectorAll('[data-si]').forEach(b => b.onclick = () => { const was = st.auto; st.si = +b.dataset.si; if (was) { st.mi = 0; setMsg(); } dlg.querySelectorAll('[data-si]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
-  dlg.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { st.des = b.dataset.des; dlg.querySelectorAll('[data-des]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
+  dlg.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { st.des = b.dataset.des; modo(); dlg.querySelectorAll('[data-des]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
   $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; st.auto = false; upd(); };
   dlg.querySelector('[data-x]').onclick = () => dlg.close();
-  $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], fesCap(kind, st.si)); };
-  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, fesCap(kind, st.si), kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
+  $('#fesImg').onclick = async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); await shareCanvases([{ c, name: cor() ? 'a-minha-cor' : kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal' }], cor() ? fesCorCap(st.si) : fesCap(kind, st.si)); };
+  $('#fesVid').onclick = async () => { const b = reelBusy(); try { await fontsReady(); const d = des(), r = await recordAnim((x, t) => d[2](x, t, st), d[3], 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : kind === 'ano' ? 'musica/ano-novo.mp3' : 'musica/natal.mp3'); if (r) showReel(r, cor() ? fesCorCap(st.si) : fesCap(kind, st.si), cor() ? 'a-minha-cor' : kind === 'ano' ? 'postal-ano-novo' : 'postal-de-natal'); } finally { b.remove(); } };
   if (!dlg.open) dlg.showModal(); upd(); advSnow(dlg);
 }
 // botão no topo (ao lado da árvore): 🎁 no Natal, 🥂 no Ano Novo
