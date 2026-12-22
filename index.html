@@ -5025,7 +5025,7 @@ function botReplyFor(text, id = '', ctx = {}) {
   return '';
 }
 // legenda curta para reels (o Instagram aceita no máximo 2200 caracteres)
-function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; if (ST.pets) return `🐾 Horóscopo dos animais, ${periodLabel()}: o Top dos patudos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu patudo está no pódio? 🐾\nO dia do teu animal, grátis, em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo`; return `✨ Horóscopo de hoje, ${periodLabel()}: o Top dos signos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu signo ficou bem ou mal hoje? 👀\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
+function topReelCap() { computeTop(); const R = ST.rank, md = ['🥇', '🥈', '🥉']; if (ST.pets) return `🐾 Horóscopo dos animais, ${lowFirst(periodLabel())}: o Top dos patudos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu patudo está no pódio? 🐾\nO dia do teu animal, grátis, em ceudehoje.com 🌙\n\n#caes #gatos #animaisdeestimacao #signos #horoscopo`; return `✨ Horóscopo de hoje, ${lowFirst(periodLabel())}: o Top dos signos\n\n${R.slice(0, 3).map((r, i) => `${md[i]} ${r.sign.n}`).join('\n')}\n…\n12º ${R[11].sign.n}\n\nO teu signo ficou bem ou mal hoje? 👀\nA leitura completa do teu signo, grátis, em ceudehoje.com 🌙\n\n#horoscopo #signos #astrologia #horoscopododia #zodiaco`; }
 // robô de publicações: gera o vídeo e a legenda sem tocar no ecrã.
 // kind: 'top' (Top do dia), 'patudos' (Top dos patudos), 'plano' (plano da semana) ou um tipo do estúdio (sorte, quando, pquando, ordem, par, ceu, escolhe, revela); opt.theme escolhe o tema
 const meuAnoCap = y => `🎬 E se o teu ${y} coubesse num minuto?\n\nLivros, séries, viagens… e aqueles momentos que só tu sabes: um beijo à chuva, uma flor de uma desconhecida 🌷\n\n✨ Ninguém montou isto à mão. A Inês só foi usando a app: um livro aqui, uma viagem ali, uma nota num dia especial. O Céu de Hoje juntou tudo sozinho e fez o vídeo e um livro para imprimir.\n\nPodes fazer o teu em qualquer altura do ano. Fica tudo no teu telemóvel 🔒\n\n👉 https://ceudehoje.com (grátis, sem registo). Começa hoje a guardar ${y + 1} 💛\n\n(A Inês é inventada; o vídeo foi feito com a app.)\n\n#anonovo #retrospetiva #livros #viagens #diario`;
@@ -6479,8 +6479,8 @@ const fesPostLeg = i => `${SIGNS[i].g} ${SIGNS[i].n}, entra em ${fesYear()} com 
 const fesPostLegAgua = () => `🌊 Azul-água, a cor do ano ${fesYear()} para todos\n\n${FES_IDEIA_AGUA.map(([e, h, t]) => `${e} ${h}: ${t}`).join('\n')}`;
 const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 17], ['bola', '🎄 Bola de Natal', fesBola, 16]], ano: [['fogo', '🎆 Enviar um postal', fesFogo, 19], ['cor', '🎨 A minha cor', fesCor, 15]] };
 function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si]; }
-function fesCap(kind, si) { if (si < 0) return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ✨\n\n💌 Faz o teu postal de Ano Novo em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal em ${APP_URL}postal`; return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de Aqua Splash e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}postal`; }
-function fesCorCap(si) { const yr = fesYear(); return si >= 0 ? `🎨 ${SIGNS[si].g} ${SIGNS[si].n}: vou entrar em ${yr} com algo ${FES_ANO[si][0]}, que chama ${FES_CHAMA[si]}. ✨\n\nQual é a tua cor? ${APP_URL}postal` : `🎨 As cores de ${yr}: Aqua Splash e laranja.\n\nVê a cor do teu signo: ${APP_URL}postal`; }
+function fesCap(kind, si) { if (si < 0) return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ✨\n\n💌 Faz o teu postal de Ano Novo em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal em ${APP_URL}postal`; return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de azul-água e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}postal`; }
+function fesCorCap(si) { const yr = fesYear(); return si >= 0 ? `🎨 ${SIGNS[si].g} ${SIGNS[si].n}: vou entrar em ${yr} com algo ${FES_ANO[si][0]}, que chama ${FES_CHAMA[si]}. ✨\n\nQual é a tua cor? ${APP_URL}postal` : `🎨 As cores de ${yr}: azul-água e laranja.\n\nVê a cor do teu signo: ${APP_URL}postal`; }
 // janela do postal
 function openFesta(kind) {
   kind = kind || fesKind() || 'natal'; fesImgs().then(() => { try { upd(); } catch (e) { } }); let dlg = $('#fesDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'fesDlg'; dlg.className = 'advdlg fesdlg'; document.body.appendChild(dlg); }
@@ -6529,7 +6529,7 @@ async function fesReel(kind) {
       (kind === 'ano' ? ['Cada signo tem a sua cor', 'e o seu ritual para a meia-noite 🥂'] : ['Envia um postal com a constelação', 'do signo de quem gostas 💌']).forEach((l, i) => x.fillText(l, 540, 1410 + i * 66)); x.fillStyle = '#ffd98a'; x.font = '700 36px Manrope'; x.fillText('Grátis em ceudehoje.com', 540, 1580); x.restore(); }
     brandFoot(x, 1080, 1920); drawHook(x, t, kind === 'ano' ? 'Qual é a cor do\nteu signo para 2027? 🥂' : 'A tua constelação\nde Natal ✨'); };
   const r = await recordAnim(draw, Tend + 6, 1080, 1920, null, '');
-  const cap = kind === 'ano' ? `🥂 Feliz ${fesYear()}!\n\nAs cores de ${fesYear()} são o Aqua Splash (a cor Pantone do ano) e o laranja, e cada signo tem a sua:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\n💌 Faz um postal de Ano Novo com o signo de quem gostas: ceudehoje.com\n\n#anonovo #signos #astrologia #reveillon #portugal`
+  const cap = kind === 'ano' ? `🥂 Feliz ${fesYear()}!\n\nAs cores de ${fesYear()} são o azul-água (Aqua Splash, a cor Pantone do ano) e o laranja, e cada signo tem a sua:\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][0]}`).join('\n')}\n\n💌 Faz um postal de Ano Novo com o signo de quem gostas: ceudehoje.com\n\n#anonovo #signos #astrologia #reveillon #portugal`
     : `🎄 Feliz Natal! ✨\n\nCada signo tem a sua constelação no céu de Natal. Encontraste a tua?\n\n💌 Envia um postal de Natal com a constelação do signo de quem gostas, grátis: ceudehoje.com\n\n#natal #feliznatal #signos #astrologia #portugal`;
   return r ? { r, cap } : null;
 }
@@ -6567,7 +6567,7 @@ async function fesPromo(kind) {
 }
 // grelhas para o robô: a cor de cada signo e o ritual de cada signo (estrutura das cartas a virar)
 const FES_COR_TH = 'e a cor para entrar em 2027', FES_RIT_TH = 'e o ritual da meia-noite';
-function fesGridCap(th) { return th === FES_COR_TH ? `🎨 A cor de cada signo para entrar em ${fesYear()}\n\nUsa algo da cor do teu signo à meia-noite: uma peça de roupa, um brinco, até umas meias 😉\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: algo ${FES_ANO[i][0]}, chama ${FES_CHAMA[i]}`).join('\n')}\n\nE para todos: Aqua Splash (a cor Pantone de 2027) e laranja. É tradição e brincadeira, mas fica bonito ✨\n\nJá tens a roupa da passagem de ano? 🥂\n\n#anonovo #signos #astrologia #corDoAno #portugal`
+function fesGridCap(th) { return th === FES_COR_TH ? `🎨 A cor de cada signo para entrar em ${fesYear()}\n\nUsa algo da cor do teu signo à meia-noite: uma peça de roupa, um brinco, até umas meias 😉\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: algo ${FES_ANO[i][0]}, chama ${FES_CHAMA[i]}`).join('\n')}\n\nE para todos: azul-água (Aqua Splash, a cor Pantone de 2027) e laranja. É tradição e brincadeira, mas fica bonito ✨\n\nJá tens a roupa da passagem de ano? 🥂\n\n#anonovo #signos #astrologia #corDoAno #portugal`
   : `✨ O ritual de cada signo para a meia-noite\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_ANO[i][3]}`).join('\n')}\n\nGuarda para a passagem de ano 🥂\n\n#anonovo #signos #astrologia #reveillon #portugal`; }
 
 // ===== Reel «O céu de amanhã»: o céu real por cima de Lisboa, do amanhecer à meia-noite, com os momentos do dia em linguagem simples =====
@@ -8058,7 +8058,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 13:00';
+const APP_VERSION = '22.12.2026 13:20';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
