@@ -177,25 +177,26 @@ function alertEvents() {
 // ---------- O meu mês (resumo) ----------
 function monthData(ym) {
   const inM = d => (d || '').startsWith(ym), books = intList('livros'), read = books.filter(x => x.status === 2 && inM(x.ed)), readDays = new Set(books.flatMap(x => x.log || []).filter(inM));
-  const shows = intList('series'), seen = shows.filter(x => x.status === 2 && inM(x.ed)), eps = shows.reduce((a, x) => a + (x.eplog || []).filter(inM).length, 0);
+  const shows = intList('series'), seen = shows.filter(x => x.status === 2 && inM(x.ed)), come = shows.filter(x => x.status === 1 && inM(x.sd)), eps = shows.reduce((a, x) => a + (x.eplog || []).filter(inM).length, 0);
   const trips = intList('viagens').filter(x => x.status >= 1 && inM(x.sd)), dreams = intList('viagens').filter(x => x.realized && inM(x.realized.d));
   const notes = DIA.all().filter(x => inM(x.d)), avgM = notes.length ? notes.reduce((a, x) => a + x.mood, 0) / notes.length : 0, tags = {}; notes.forEach(x => (x.tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1)); const topTag = Object.entries(tags).sort((a, b) => b[1] - a[1])[0];
   const moms = MOM.all().filter(x => inM(x.d)).sort((a, b) => a.d.localeCompare(b.d)); let cards = []; try { cards = [...new Set(JSON.parse(store.get('ceu_bdlog') || '[]').filter(b => inM(b.d)).map(b => b.n))]; } catch (e) { }
   const care = P.list('ceu_pets').reduce((a, p) => a + petCare(p).filter(c => inM(c.d)).length, 0), quotes = books.reduce((a, x) => a + (x.quotes || []).filter(q => inM(q.d)).length, 0);
   const [y, m] = ym.split('-').map(Number), lunations = eventsBetween(`${ym}-01`, dayStr(noonJd(`${ym}-01`) + new Date(y, m, 0).getDate() - 1), false, true).filter(e => e.type === 'lua' && (e.kind === 'cheia' || e.kind === 'nova'));
-  return { ym, y, m, read, pages: read.reduce((a, x) => a + (+x.pages || 0), 0), readDays: readDays.size, seen, eps, trips, dreams, notes, avgM, topTag, moms, cards, care, quotes, lunations };
+  return { ym, y, m, read, pages: read.reduce((a, x) => a + (+x.pages || 0), 0), readDays: readDays.size, seen, come, eps, trips, dreams, notes, avgM, topTag, moms, cards, care, quotes, lunations };
 }
 function monthHtml(D) {
   const mm = D.avgM ? MOARK(D.avgM) : null, nm = MESES[D.m - 1], items = [];
   if (D.read.length || D.readDays) items.push(`📚 <b>${D.read.length}</b> livro${D.read.length === 1 ? '' : 's'} lido${D.read.length === 1 ? '' : 's'}${D.pages ? ` · ${D.pages.toLocaleString('pt-PT')} páginas` : ''}${D.readDays ? ` · ${D.readDays} dias a ler` : ''}`);
-  if (D.quotes) items.push(`✍️ <b>${D.quotes}</b> citação${D.quotes > 1 ? 'ões' : ''} guardada${D.quotes > 1 ? 's' : ''}`);
-  if (D.seen.length || D.eps) items.push(`📺 <b>${D.seen.length}</b> série${D.seen.length === 1 ? '' : 's'} ou filme${D.seen.length === 1 ? '' : 's'} vistos${D.eps ? ` · ${D.eps} episódios` : ''}`);
+  if (D.quotes) items.push(`✍️ <b>${D.quotes}</b> cita${D.quotes > 1 ? 'ções' : 'ção'} guardada${D.quotes > 1 ? 's' : ''}`);
+  if (D.come.length) items.push(`▶️ Começaste a ver <b>${D.come.slice(0, 3).map(x => esc(x.title)).join(', ')}</b>${D.come.length > 3 ? ' e mais' : ''}`);
+  if (D.seen.length || D.eps) items.push(`📺 <b>${D.seen.length}</b> série${D.seen.length === 1 ? '' : 's'} ou filme${D.seen.length === 1 ? '' : 's'} visto${D.seen.length === 1 ? '' : 's'}${D.eps ? ` · ${D.eps} episódios` : ''}`);
   if (D.trips.length) items.push(`✈️ <b>${D.trips.length}</b> viage${D.trips.length > 1 ? 'ns' : 'm'}: ${D.trips.map(x => esc(x.title)).join(', ')}`);
   if (D.dreams.length) items.push(`✨ Sonho realizado: <b>${D.dreams.map(x => esc(x.title)).join(', ')}</b>`);
   if (D.moms.length) items.push(`📸 <b>${D.moms.length}</b> momento${D.moms.length > 1 ? 's' : ''}: ${D.moms.slice(0, 3).map(x => esc(x.title)).join(', ')}${D.moms.length > 3 ? '…' : ''}`);
   if (D.cards.length) items.push(`🎂 Deste os parabéns a <b>${D.cards.slice(0, 4).map(esc).join(', ')}</b>${D.cards.length > 4 ? ' e mais' : ''}`);
   if (D.care) items.push(`🐾 <b>${D.care}</b> registo${D.care > 1 ? 's' : ''} na caderneta dos patudos`);
-  if (D.notes.length) items.push(`📔 <b>${D.notes.length}</b> nota${D.notes.length > 1 ? 's' : ''} no diário · humor ${mm[1]} ${mm[2].toLowerCase()}${D.topTag ? ` · falaste muito de ${D.topTag[0].toLowerCase()}` : ''}`);
+  if (D.notes.length) items.push(`📔 <b>${D.notes.length}</b> nota${D.notes.length > 1 ? 's' : ''} no diário · humor ${mm[1]} ${mm[2].toLowerCase()}${D.topTag && D.topTag[1] > 1 ? ` · falaste muito de ${D.topTag[0].toLowerCase()}` : ''}`);
   const sky = D.lunations.map(e => `${e.kind === 'cheia' ? '🌕 Lua Cheia' : '🌑 Lua Nova'} a ${+dayStr(e.jd).slice(8)}${e.eclipse ? ' (eclipse!)' : ''}`).join(' · ');
   return `<div class="mhead"><button class="arrow" data-mm="-1">‹</button><b>${nm[0].toUpperCase() + nm.slice(1)} ${D.y}</b>${`${D.y}-${String(D.m).padStart(2, '0')}` >= todayStr().slice(0, 7) ? '<span class="arrow" style="opacity:.25" aria-hidden="true">›</span>' : '<button class="arrow" data-mm="1" aria-label="Mês seguinte">›</button>'}</div>${items.length ? `<div class="box mlist">${items.map(i => `<p>${i}</p>`).join('')}</div>` : `<div class="box"><p>Ainda não há nada registado em ${nm}. Livros, séries, momentos e diário aparecem aqui sozinhos.</p></div>`}${sky ? `<div class="box"><h3>🌙 O céu do mês</h3><p>${sky}</p></div>` : ''}${items.length ? '<button class="btn main" id="mShare" style="width:100%">📤 Partilhar o meu mês</button>' : ''}`;
 }

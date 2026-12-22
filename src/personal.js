@@ -1,3 +1,4 @@
+const daPl = p => (p === 'sun' ? 'do Sol' : p === 'moon' ? 'da Lua' : 'de ' + PL[p].n); // «hora do Sol», «hora da Lua», «hora de Vénus»
 // ===== Animais, perfil, numerologia, oráculo, parabéns, instalação =====
 
 // ---------- ANIMAIS ----------
@@ -104,7 +105,7 @@ function oracle(q, prof) {
     const PH = planetaryHours(todayStr(), city()), now = Date.now(), cur = PH && PH.hours.find(h => now >= h.start && now < h.end);
     const want = area === 'amor' ? 'venus' : area === 'dinheiro' ? 'jupiter' : area === 'trabalho' ? 'mercury' : null;
     const nx = want && PH ? PH.hours.find(h => h.p === want && h.end > now) : null;
-    return `⏳ ${cur ? `Agora é a hora de ${PL[cur.p].n} (boa para ${HOUR_USE[cur.p]}) até às ${fmtHM(cur.end, city()[3])}.` : ''} ${nx ? `Para ${area}, espera pela hora de ${PL[want].n}: ${fmtHM(nx.start, city()[3])}.` : ''}`;
+    return `⏳ ${cur ? `Agora é a hora ${daPl(cur.p)} (boa para ${HOUR_USE[cur.p]}) até às ${fmtHM(cur.end, city()[3])}.` : ''} ${nx ? `Para ${area}, espera pela hora ${daPl(want)}: ${fmtHM(nx.start, city()[3])}.` : ''}`;
   }
   if (has(/numerolog|numero da vida|caminho de vida/) && prof && prof.d) {
     const lp = lifePath(prof.d), py = personalYear(prof.d, +todayStr().slice(0, 4)), pd = numDay(prof.d, todayStr());
@@ -196,7 +197,7 @@ async function audioBuf(url) { try { if (!url || !('AudioEncoder' in window)) re
 async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
   if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
   const fps = 30; let cfg = null;
-  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: 12e6, framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
+  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: dur > 30 ? 5e6 : 12e6, /* vídeos longos (o meu ano): mais leves de enviar */ framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
   if (!cfg || !(await loadMuxer())) return null;
   let err = null, AB = await audioBuf(audUrl), acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
   let acod = 'aac'; if (AB) { try { if (!(await AudioEncoder.isConfigSupported(acfg)).supported) { acfg = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }; acod = 'opus'; if (!(await AudioEncoder.isConfigSupported(acfg)).supported) AB = null; } } catch (e) { AB = null; } }

@@ -33,7 +33,7 @@ function openNight() {
   dlg.innerHTML = `<button class="tx" id="tarX" aria-label="Fechar">✕</button><div class="night"><div class="nmoon"><img src="${moonImg(s.phase.elong, 90)}" alt=""></div><h2>Boa noite${me.name ? ', ' + esc(me.name.split(' ')[0]) : ''}</h2><p>${moonEmoji(s.phase.elong)} ${moonPhaseName(s.phase.elong)} em ${SIGNS[s.moon.sign].n}, ${Math.round(s.phase.illum * 100)}% iluminada.</p>
     <div class="nstep" id="nBreath"><div class="bcirc" id="bC"><span id="bT">Toca para respirar</span></div><small>4 respirações lentas, com voz e música</small></div><div class="nmix" onclick="event.stopPropagation()"><label>🎵 Música<input type="range" id="nMv" min="0.04" max="0.5" step="0.02" value="${store.get('ceu_mvol') || .16}"></label><label>🗣️ Voz<input type="range" id="nVv" min="0.2" max="1" step="0.05" value="${store.get('ceu_vvol') || .7}"></label></div>
     <div class="nstep"><h3>🙏 Três coisas boas de hoje</h3>${[1, 2, 3].map(i => `<input type="text" id="g${i}" maxlength="80" placeholder="${['Uma coisa que me fez sorrir…', 'Alguém por quem sou grato(a)…', 'Algo que correu bem…'][i - 1]}">`).join('')}<button class="btn main" id="gSave" style="width:100%">Guardar no diário</button></div>
-    <div class="nstep"><h3>🌙 Amanhã</h3><p>A Lua passa a estar em ${SIGNS[tm.moon.sign].n}: ${{ fogo: 'acorda com energia para começar coisas', terra: 'bom dia para pôr ordem e ser prático(a)', ar: 'dia de conversas e ideias', agua: 'dia de emoções e intuição: vai com calma' }[SIGNS[tm.moon.sign].el]}.</p></div>
+    <div class="nstep"><h3>🌙 Amanhã</h3><p>A Lua ${s.moon.sign === tm.moon.sign ? 'continua' : 'passa a estar'} em ${SIGNS[tm.moon.sign].n}: ${{ fogo: 'acorda com energia para começar coisas', terra: 'bom dia para pôr ordem e ser prático(a)', ar: 'dia de conversas e ideias', agua: 'dia de emoções e intuição: vai com calma' }[SIGNS[tm.moon.sign].el]}.</p></div>
     <label class="chk nal"><input type="checkbox" id="nAl"${store.get('ceu_night_alert') === '1' ? ' checked' : ''}> Lembrar-me do ritual ao fim do dia</label></div>`;
   if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
   $('#tarX').onclick = () => { stopBreath(); dlg.close(); };
@@ -78,51 +78,100 @@ async function shareCoupleMap(x) {
   brandFoot(ctx, W, H); shareCanvases([{ name: 'o-nosso-mapa', c }], `💑 O nosso mapa do amor: ${Y.sc}%\n♀ Vénus e ♂ Marte de ${nA} e ${nB}\n\nVê o vosso em ${APP_URL}`);
 }
 
-// ---------- «O meu ano» (estilo Wrapped) ----------
+// ---------- «O meu ano» em vídeo ----------
+// cada ecrã: { k: chave, lab: nome para escolher, on: entra ou não, pr: prioridade se o vídeo ficar longo, dur: segundos, c: [cor, cor], t: tipo, … }
+const WRAP_MAX = 58; // segundos: cabe numa story e continua leve para o WhatsApp
 function wrapSlides(y) {
-  const Y = yearData(y), me = P.get() || {}, first = (me.name || '').split(' ')[0], S = [];
+  const Y = yearData(y), A = anoGet(y), me = P.get() || {}, first = (me.name || '').split(' ')[0], S = [], pl = (n, a, b) => (n === 1 ? a : b), best = L => [...L].sort((a, b) => (b.rating || 0) - (a.rating || 0));
   const t = todayStr(), end = String(y) === t.slice(0, 4) ? t : y + '-12-31', cnt = {};
   try { for (let jd = noonJd(y + '-01-01'); jd <= noonJd(end); jd++) { const i = dailyCard({ ...me }, dayStr(jd)).i; cnt[i] = (cnt[i] || 0) + 1; } } catch (e) { }
-  const topCard = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-  S.push({ c: '#6a2fd1', big: String(y), t: `O ano de ${first || 'ti'}`, s: 'Vamos ver o que viveste ✨' });
-  if (Y.read.length) S.push({ c: '#1f7a5c', big: String(Y.read.length), t: Y.read.length === 1 ? 'livro lido' : 'livros lidos', s: `${Y.pages ? Y.pages.toLocaleString('pt-PT') + ' páginas' : ''}${Y.favB ? `${Y.pages ? ' · ' : ''}o favorito: «${Y.favB.title}»` : ''}` });
-  if (Y.shows.length) S.push({ c: '#b0306a', big: String(Y.shows.length), t: Y.shows.length === 1 ? 'série ou filme' : 'séries e filmes', s: Y.favS ? `O que mais adoraste: «${Y.favS.title}»` : '' });
-  if (Y.trips.length) S.push({ c: '#1f5fa8', big: String(Y.trips.length), t: Y.trips.length === 1 ? 'viagem' : 'viagens', s: Y.countries.length ? Y.countries.map(c => flagOf(c[1]) + ' ' + (CNAME[c[1]] || cap1(c[0]))).join(', ') : '' });
-  if (Y.dreamsY && Y.dreamsY.length) S.push({ c: '#c4741d', big: '✨', t: `${Y.dreamsY.length} ${Y.dreamsY.length === 1 ? 'sonho realizado' : 'sonhos realizados'}`, s: Y.dreamsY.map(x => x.title).join(', ') });
-  if (Y.notes.length) S.push({ c: '#8a2fd1', big: String(Y.notes.length), t: Y.notes.length === 1 ? 'nota no diário' : 'notas no diário', s: Y.bestM ? `O teu mês mais feliz: ${MESES[Y.bestM[0] - 1]} 💛` : '' });
-  if (topCard) S.push({ c: TCOL[+topCard[0]][0], card: +topCard[0], t: 'A carta que mais te saiu', s: `${TAROT[+topCard[0]][0]}, ${topCard[1]} vezes. ${TDAY[+topCard[0]][3]}` });
-  const bd = Y.cards.length; if (Y.ppl.length) S.push({ c: '#d14a7a', big: String(Y.ppl.length), t: 'pessoas especiais na agenda', s: bd ? `Criaste ${bd} cartaz${bd > 1 ? 'es' : ''} de parabéns 🎂` : 'Ninguém ficou sem parabéns 🎂' });
-  if (Y.pets.length) S.push({ c: '#2a8a6a', big: Y.pets.map(p => spOf(p)[1]).join(''), t: Y.pets.length === 1 ? 'o teu patudo' : 'os teus patudos', s: Y.pets.map(p => p.name).join(', ') });
-  S.push({ c: '#3a2a8a', big: Y.cnNext.e, t: `${y + 1} é o ano ${/^(Cabra|Serpente)$/.test(Y.cnNext.n) ? 'da' : 'do'} ${Y.cnNext.n}`, s: 'Que venha um ano ainda mais bonito 🌟' });
+  const topCard = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], dm = d => niceDate(d).replace(/^[^,]+, /, '');
+  const lista = (k, lab, ic, n, tit, sub, L, c, um, mais) => { const it = L.slice(0, 5); S.push({ k, lab, on: true, pr: 9, dur: 3.4 + it.length * .55, c, t: 'lista', ic, n, tit, sub, it, more: L.length > 5 ? `e mais ${L.length - 5} ${pl(L.length - 5, um, mais)}` : '' }); };
+  S.push({ k: 'intro', dur: 4.4, on: true, fixo: true, pr: 10, c: ['#5b34c9', '#0f0a2e'], t: 'intro', y, first, si: Y.si, word: A.word || '' });
+  if (Y.read.length) lista('livros', '📚 Livros', '📚', Y.read.length, pl(Y.read.length, 'livro lido', 'livros lidos'), Y.pages ? `${Y.pages.toLocaleString('pt-PT')} páginas viradas` : '', best(Y.read).map(x => [x.title, x.rating || 0]), ['#1f8a63', '#06231b'], 'livro', 'livros');
+  if (Y.shows.length) lista('series', '🍿 Séries e filmes', '🍿', Y.shows.length, pl(Y.shows.length, 'série ou filme', 'séries e filmes'), 'no sofá, com manta', best(Y.shows).map(x => [x.title, x.rating || 0]), ['#c2356f', '#2a0718'], 'título', 'títulos');
+  if (Y.trips.length) { const dr = (Y.dreamsY || []).map(x => x.title); lista('viagens', '✈️ Viagens', Y.countries.length ? Y.countries.slice(0, 6).map(c => flagOf(c[1])).join(' ') : '✈️', Y.trips.length, pl(Y.trips.length, 'viagem', 'viagens'), dr.length ? `✨ Sonho realizado: ${dr.slice(0, 2).join(' e ')}` : Y.countries.length > 1 ? `por ${Y.countries.length} países` : '', Y.trips.map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]), ['#1f6fc4', '#071a36'], 'viagem', 'viagens'); if (Y.trips.length > 5) { const s = S[S.length - 1], top = new Set(best(Y.trips).slice(0, 5).map(x => x.id)); s.it = Y.trips.filter(x => top.has(x.id)).map(x => [x.title, 0, MESES[+x.sd.slice(5, 7) - 1]]); } }
+  // momentos: por defeito os 3 mais completos (com foto, texto, hora ou alguém), pela ordem do ano; os outros ficam para escolher
+  const mom = MOM.all().filter(m => (m.d || '').startsWith(String(y)) && m.title && !CRISIS.test(nrm(m.title + ' ' + (m.txt || '')))), pts = m => (m.ph ? 3 : 0) + (m.txt ? 2 : 0) + (m.who && m.who !== 'me' ? 1 : 0) + (m.t ? 1 : 0), M3 = new Set([...mom].sort((a, b) => pts(b) - pts(a)).slice(0, 3).map(m => m.id));
+  mom.sort((a, b) => (a.d + (a.t || '')).localeCompare(b.d + (b.t || ''))).forEach(m => { const w = whoOf(m.who || 'me'); S.push({ k: 'm' + m.id, lab: `${m.ph ? '📸' : '💛'} ${m.title}`, on: M3.has(m.id), pr: 8, dur: m.txt ? 5.6 : 4.8, c: [['#c9643a', '#2c0f0a'], ['#a03ab5', '#1f0830'], ['#d0506e', '#2b0a1c']][mom.indexOf(m) % 3], t: 'mom', ic: wrapIc(m), e: /^pet:/.test(m.who) ? w.e : '', kick: `${dm(m.d)}${m.t ? ' · ' + m.t : ''}`, big: m.title, sub: m.txt || '', lua: SIGNS[skyFor(m.d).moon.sign].n, ph: m.ph || '' }); });
+  // um dia bonito do diário: só entra se a pessoa o escolher
+  Y.happy.forEach(x => S.push({ k: 'd' + x.id, lab: `📔 ${dm(x.d)}: ${x.txt}`, on: false, pr: 7, dur: 5, c: ['#8a4bd1', '#170a33'], t: 'mom', ic: '📔', kick: dm(x.d), big: x.txt, sub: '', lua: SIGNS[skyFor(x.d).moon.sign].n }));
+  const Q = [['who', 'Quem me marcou'], ['proud', 'Do que me orgulho'], ['learn', 'O que aprendi'], ['song', 'A minha banda sonora']].filter(([k]) => A[k]).slice(0, 4); if (Q.length) S.push({ k: 'palavras', lab: '✍️ Nas minhas palavras', on: true, pr: 6, dur: 3 + Q.length * .9, c: ['#b8862f', '#241505'], t: 'palavras', q: Q.map(([k, l]) => [l, cap1(String(A[k]).trim())]) });
+  if (Y.notes.length) { const av = {}; Y.notes.forEach(n => { const k = +n.d.slice(5, 7); (av[k] = av[k] || []).push(n.mood); }); S.push({ k: 'diario', lab: '🌙 Os meus meses', on: Y.notes.length >= 3, pr: 4, dur: 4.6, c: ['#4a4fd0', '#0b0c30'], t: 'meses', n: Y.notes.length, av: Object.fromEntries(Object.entries(av).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length])), best: Y.bestM ? MESES[Y.bestM[0] - 1] : '' }); }
+  if (topCard) S.push({ k: 'carta', lab: '🃏 A carta do ano', on: true, pr: 3, dur: 4.4, c: [TCOL[+topCard[0]][0], '#0b0616'], t: 'carta', card: +topCard[0], tit: TAROT[+topCard[0]][0], n: topCard[1], sub: TDAY[+topCard[0]][3] });
+  if (Y.ppl.length || Y.pets.length) S.push({ k: 'pessoas', lab: '👥 As minhas pessoas', on: true, pr: 2, dur: 4.4, c: ['#c44a86', '#26081a'], t: 'pessoas', ppl: Y.ppl.map(p => p.name).slice(0, 8), more: Math.max(0, Y.ppl.length - 8), pets: Y.pets.slice(0, 4).map(p => [spOf(p)[1], p.name]) });
+  S.push({ k: 'novo', lab: `🌟 ${y + 1}`, on: true, pr: 5, dur: 4.6, c: ['#1f8f9a', '#04222a'], t: 'novo', e: Y.cnNext.e, tit: `${y + 1} é o ano ${cnDo(Y.cnNext.n)}`, wish: A.wish || '' });
+  const st = [[Y.read.length, pl(Y.read.length, 'livro', 'livros'), '📚'], [Y.shows.length, pl(Y.shows.length, 'série ou filme', 'séries e filmes'), '🍿'], [Y.trips.length, pl(Y.trips.length, 'viagem', 'viagens'), '✈️'], [Y.countries.length, pl(Y.countries.length, 'país', 'países'), '🌍'], [mom.length, pl(mom.length, 'momento', 'momentos'), '💛'], [Y.notes.length, pl(Y.notes.length, 'nota no diário', 'notas no diário'), '📔']].filter(s => s[0]);
+  S.push({ k: 'fim', on: true, fixo: true, pr: 10, dur: 5.6, c: ['#5b34c9', '#0f0a2e'], t: 'fim', y, first, word: A.word || '', st });
+  // se ficar comprido, deixa de fora o menos pessoal (continua disponível em «Escolher»)
+  while (wrapDur(S) > WRAP_MAX) { const c = S.filter(s => s.on && !s.fixo).sort((a, b) => a.pr - b.pr)[0]; if (!c) break; c.on = false; }
   return S;
 }
-async function drawWrapSlide(ctx, W, H, sl, p) {
-  bg(ctx, W, H, 'wr' + sl.t, [sl.c, '#07050f']); ctx.textAlign = 'center'; const e = v => 1 - Math.pow(1 - Math.max(0, Math.min(1, v)), 3), a = e(p * 2.2);
-  ctx.globalAlpha = a; if (sl.card != null) { const im = await cardImg(sl.card); if (im) { const w = 520 + 40 * e(p); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; drawCardOn(ctx, im, sl.card, W / 2 - w / 2, 330, w); ctx.restore(); } }
-  else { const big = sl.big; ctx.fillStyle = '#f7e08a'; ctx.font = /\p{Extended_Pictographic}/u.test(big) ? `${big.length > 4 ? 170 : 300}px ${EMOJI_F}` : `700 ${big.length > 4 ? 220 : 340}px Cinzel`; ctx.fillText(big, W / 2, 900 - 40 * (1 - e(p * 1.6))); }
-  ctx.fillStyle = '#fff'; ctx.font = '700 84px "Cormorant Garamond"'; wrap(ctx, sl.t, W / 2, sl.card != null ? 1300 : 1120, W - 140, 92, 2, 'center');
-  ctx.globalAlpha = e((p - .25) * 2); ctx.fillStyle = '#ffe9a8'; ctx.font = '500 44px Manrope'; wrap(ctx, sl.s || '', W / 2, sl.card != null ? 1480 : 1330, W - 160, 58, 3, 'center'); ctx.globalAlpha = 1;
-  drawSparkles(ctx, W, H, p * 5, 22, 'ws' + sl.t); brandFoot(ctx, W, H, H - 80);
+// um símbolo que combine com o momento
+const wrapIc = m => { const s = nrm(m.title); return ([[/beij/, '💋'], [/flor|rosa\b/, '🌷'], [/nascer do sol|por do sol/, '🌅'], [/contrato|emprego|trabalho|promo/, '💼'], [/cas(ei|amento|amos)|noiv/, '💍'], [/bebe|gravid|nasceu/, '👶'], [/casa nova|mud(ei|amos) de casa/, '🏡'], [/aviao|aeroporto|viagem/, '✈️'], [/exame|curso|licenciatura|diploma/, '🎓'], [/praia|mar\b/, '🌊'], [/concerto|musica/, '🎶'], [/carro|carta de conducao/, '🚗']].find(e => e[0].test(s)) || [0, /^p:/.test(m.who) ? '💞' : /^kid:/.test(m.who) ? '🧸' : '💛'])[1]; };
+const wrapDur = S => S.filter(s => s.on).reduce((a, s) => a + s.dur, 0);
+// prepara uma vez o que é pesado (fundos, carta, fotografias) para o vídeo se fazer depressa
+async function wrapPrep(S) {
+  await fontsReady();
+  for (const s of S) {
+    if (!s.bg) { const [c, x] = newCanvas(270, 480); x.__noTheme = true; const g = x.createLinearGradient(0, 0, 160, 480); g.addColorStop(0, s.c[0]); g.addColorStop(1, s.c[1]); x.fillStyle = g; x.fillRect(0, 0, 270, 480); const r = seeded('wr' + s.k); for (let i = 0; i < 6; i++) { const cx = r() * 270, cy = r() * 480, R = 50 + r() * 110, h = x.createRadialGradient(cx, cy, 0, cx, cy, R); h.addColorStop(0, 'rgba(255,255,255,.11)'); h.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = h; x.fillRect(0, 0, 270, 480); } s.bg = c; }
+    if (s.card != null && !s.spr) { const im = await cardImg(s.card); if (im) { const [c, x] = newCanvas(560, 940); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 30; drawCardOn(x, im, s.card, 30, 30, 500); s.spr = c; } }
+    if (s.ph && !s.im) { try { s.im = await loadImg(await PHDB.get(s.ph)); } catch (e) { } }
+  }
+}
+function wrapDraw(x, W, H, s, t) {
+  const E = (a, d = .7) => { const v = Math.max(0, Math.min(1, (t - a) / d)); return 1 - Math.pow(1 - v, 3); }, F = f => { x.font = f; }, IT = z => `italic 600 ${z}px "Cormorant Garamond"`, out = Math.max(0, Math.min(1, (s.dur - t) / .35)), GOLD = '#ffe08a';
+  const txt = (str, y, f, col, a = 1, max = W - 140) => { x.globalAlpha = a * out; x.fillStyle = col; let z = f[1]; do { F(f[0](z)); z -= 2; } while (x.measureText(str).width > max && z > 24); x.fillText(str, W / 2, y); };
+  const par = (str, y, z0, min, maxL, tpl, col, a) => { let z = z0, L; do { F(tpl(z)); L = linesOf(x, str, W - 190); z -= 3; } while (L.length > maxL && z > min); z += 3; L = L.slice(0, maxL); x.globalAlpha = a * out; x.fillStyle = col; L.forEach((l, i) => x.fillText(l, W / 2, y + i * z * 1.18)); return y + L.length * z * 1.18; };
+  const cz = z => `700 ${z}px Cinzel`, mr = z => `700 ${z}px Manrope`, mm = z => `600 ${z}px Manrope`, em = z => `${z}px ${EMOJI_F}`;
+  x.__noTheme = true; x.globalAlpha = 1; x.drawImage(s.bg, 0, 0, W, H); drawSparkles(x, W, H, t, 16, 'ws' + s.k); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  if (s.t === 'intro') {
+    if (s.si != null) { x.save(); fesConst(x, s.si, W / 2, 500, 460, t, .2, 2); x.restore(); x.textAlign = 'center'; }
+    txt(String(s.y), 1010, [cz, 300], '#fff', E(.3)); txt(s.first ? `o meu ano, ${s.first}` : 'o meu ano', 1130, [IT, 92], GOLD, E(.9));
+    if (s.word) { txt('NUMA PALAVRA', 1310, [cz, 34], 'rgba(255,255,255,.8)', E(1.6)); txt(s.word, 1430, [IT, 130], '#fff', E(1.9)); }
+  } else if (s.t === 'lista') {
+    txt(s.ic, 380, [em, 118], '#fff', E(.1)); txt(String(Math.round(s.n * E(.2, 1.1))), 660, [cz, 270], '#fff', E(.2)); txt(s.tit, 755, [mr, 62], GOLD, E(.5)); if (s.sub) txt(s.sub, 830, [IT, 54], 'rgba(255,255,255,.92)', E(.8));
+    s.it.forEach((it, i) => { const a = E(1.2 + i * .5), y = 890 + i * 122; if (a <= 0) return; x.globalAlpha = a * out; x.fillStyle = 'rgba(0,0,0,.26)'; rr(x, 90 + (1 - a) * 60, y, W - 180, 104, 30); x.fill(); const st = it[1] ? '★'.repeat(it[1]) : it[2] || ''; x.textAlign = 'right'; F(it[1] ? '34px Manrope' : mm(34)); x.fillStyle = GOLD; const sw = st ? x.measureText(st).width + 30 : 0; if (st) x.fillText(st, W - 124, y + 65); x.textAlign = 'left'; F(mr(42)); x.fillStyle = '#fff'; let z = 42; while (x.measureText(it[0]).width > W - 250 - sw && z > 30) { z -= 2; F(mr(z)); } let l = it[0]; while (x.measureText(l + (l === it[0] ? '' : '…')).width > W - 250 - sw && l.length > 4) l = l.slice(0, -1).trimEnd(); x.fillText(l === it[0] ? l : l + '…', 124, y + 67); x.textAlign = 'center'; });
+    if (s.more) txt(s.more, 890 + s.it.length * 122 + 58, [IT, 50], '#fff', E(1.3 + s.it.length * .5));
+  } else if (s.t === 'mom') {
+    let y = 640; if (s.im) { const a = E(.1), q = Math.min(s.im.width, s.im.height), sz = 620; x.save(); x.globalAlpha = a * out; x.translate(W / 2, 560); x.rotate(-.035); x.fillStyle = '#fffdf8'; x.fillRect(-sz / 2 - 28, -sz / 2 - 28, sz + 56, sz + 120); x.drawImage(s.im, (s.im.width - q) / 2, (s.im.height - q) / 2, q, q, -sz / 2, -sz / 2, sz, sz); x.restore(); x.textAlign = 'center'; y = 1080; } else txt(s.e || s.ic, 540, [em, 170 + 8 * Math.sin(t * 3)], '#fff', E(.1));
+    txt(s.kick.toUpperCase(), y + 30, [cz, 40], GOLD, E(.5)); y = par(`«${s.big.replace(/[«»]/g, m => (m === '«' ? '“' : '”'))}»`, y + 150, s.im ? 74 : 94, 46, s.im ? 4 : 6, IT, '#fff', E(.9, 1)); if (s.sub) y = par(s.sub, y + 34, 42, 32, 3, mm, 'rgba(255,255,255,.9)', E(1.9));
+    txt(`🌙 Com a Lua em ${s.lua}`, Math.max(y + 60, 1480), [mm, 36], 'rgba(255,255,255,.75)', E(2.4));
+  } else if (s.t === 'palavras') {
+    txt('✍️', 370, [em, 110], '#fff', E(.1)); txt('Nas minhas palavras', 510, [IT, 92], '#fff', E(.3)); let y = 640; const gap = Math.min(265, 1000 / s.q.length); s.q.forEach(([l, v], i) => { const a = E(.9 + i * .8); txt(l.toUpperCase(), y, [cz, 34], GOLD, a); par(v, y + 72, 62, 40, 2, IT, '#fff', a); y += gap; });
+  } else if (s.t === 'meses') {
+    txt('🌙', 370, [em, 110], '#fff', E(.1)); txt(String(Math.round(s.n * E(.2, 1.1))), 630, [cz, 240], '#fff', E(.2)); txt(s.n === 1 ? 'nota no diário' : 'notas no diário', 725, [mr, 58], GOLD, E(.5));
+    for (let i = 0; i < 12; i++) { const v = s.av[i + 1], cx = 180 + (i % 4) * 240, cy = 900 + Math.floor(i / 4) * 210, a = E(1 + i * .12); x.globalAlpha = a * out * (v ? 1 : .35); F(em(92)); x.fillStyle = '#fff'; x.fillText(v ? v >= 4.5 ? '😄' : v >= 3.5 ? '🙂' : v >= 2.5 ? '😐' : '😔' : '·', cx, cy); F(mm(32)); x.fillText(cap1(MESES[i].slice(0, 3)), cx, cy + 62); } if (s.best) txt(`O mês mais feliz: ${s.best} 💛`, 1525, [IT, 60], '#fff', E(2.7));
+  } else if (s.t === 'carta') {
+    txt('A CARTA QUE MAIS ME SAIU', 300, [cz, 42], GOLD, E(.1)); if (s.spr) { const a = E(.3), z = .92 + .08 * a; x.globalAlpha = a * out; x.drawImage(s.spr, W / 2 - 280 * z, 350 + (1 - a) * 40, 560 * z, 940 * z); } txt(s.tit, 1390, [IT, 100], '#fff', E(.9)); txt(`${s.n} vezes`, 1460, [mr, 42], GOLD, E(1.1)); par(s.sub, 1540, 44, 34, 2, mm, 'rgba(255,255,255,.92)', E(1.5));
+  } else if (s.t === 'pessoas') {
+    txt('💛', 390, [em, 120], '#fff', E(.1)); txt('As minhas pessoas', 540, [IT, 100], '#fff', E(.3)); s.ppl.forEach((n, i) => { const a = E(.8 + i * .22), two = s.ppl.length > 5, cx = two ? (i % 2 ? 775 : 305) : W / 2, y = 610 + (two ? Math.floor(i / 2) : i) * 118; x.globalAlpha = a * out; x.fillStyle = 'rgba(0,0,0,.24)'; const w = two ? 440 : 620; rr(x, cx - w / 2, y, w, 100, 50); x.fill(); x.fillStyle = '#fff'; let z = 46; do { F(mr(z)); z -= 2; } while (x.measureText(n).width > w - 50 && z > 26); x.fillText(n, cx, y + 66); });
+    const y = 610 + (s.ppl.length > 5 ? Math.ceil(s.ppl.length / 2) : s.ppl.length) * 118; if (s.more) txt(`e mais ${s.more}`, y + 50, [IT, 48], '#fff', E(2)); if (s.pets.length) { txt(s.pets.map(p => p[0]).join(' '), Math.max(y + 190, 1330), [em, 120], '#fff', E(1.8)); txt(s.pets.map(p => p[1]).join(' e ').replace(/ e (?=.* e )/g, ', '), Math.max(y + 280, 1420), [mr, 48], GOLD, E(2)); }
+  } else if (s.t === 'novo') {
+    txt(s.e, 700, [em, 260], '#fff', E(.1)); txt(s.tit, 880, [IT, 96], '#fff', E(.5)); if (s.wish) { txt('O MEU DESEJO', 1050, [cz, 38], GOLD, E(1.1)); par(`«${s.wish}»`, 1150, 82, 46, 4, IT, '#fff', E(1.4)); } else txt('Que venha um ano ainda mais bonito 🌟', 1010, [mr, 44], GOLD, E(1.1));
+  } else if (s.t === 'fim') {
+    txt(s.first ? s.first.toUpperCase() : 'O MEU ANO', 330, [cz, 56], GOLD, E(.1)); txt(String(s.y), 560, [cz, 230], '#fff', E(.2)); if (s.word) txt(s.word, 680, [IT, 104], GOLD, E(.5));
+    const n = s.st.length, cols = n === 1 ? 1 : 2; s.st.forEach(([v, l, e], i) => { const a = E(.8 + i * .22), last = n % 2 && i === n - 1, cx = cols === 1 || last ? W / 2 : i % 2 ? 775 : 305, y = 750 + Math.floor(i / 2) * 218; x.globalAlpha = a * out; x.fillStyle = 'rgba(0,0,0,.24)'; rr(x, cx - 220, y, 440, 196, 34); x.fill(); x.fillStyle = '#fff'; F(cz(92)); x.fillText(String(v), cx + 45, y + 108); F(em(62)); x.fillText(e, cx - 110, y + 100); F(mm(36)); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText(l, cx, y + 164); });
+    if (!n) par('Um ano que só eu sei contar.', 930, 84, 50, 3, IT, '#fff', E(.9)); txt('E o teu, como foi?', 1500, [mr, 56], '#fff', E(2.2)); txt(APP_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), 1580, [mr, 50], GOLD, E(2.5));
+  }
+  x.globalAlpha = 1; brandFoot(x, W, H, H - 80);
 }
 function openWrapped(y) {
-  y = y || +todayStr().slice(0, 4); const S = wrapSlides(y), dlg = $('#tarDlg'); let k = 0, t0 = 0, raf = 0;
-  dlg.innerHTML = `<button class="tx" id="tarX" aria-label="Fechar">✕</button><div class="wrap"><div class="wbars">${S.map(() => '<i><b></b></i>').join('')}</div><canvas id="wrC" width="1080" height="1920"></canvas><div class="wnav"><button id="wPrev" aria-label="Anterior"></button><button id="wNext" aria-label="Seguinte"></button></div><div class="drow wbtn"><button class="btn main" id="wVid">🎬 Vídeo para Stories</button><button class="btn" id="wImg">📤 Este ecrã</button></div></div>`;
-  if (!dlg.open) dlg.showModal(); const c = $('#wrC'), ctx = c.getContext('2d'), DUR = 4200;
-  const frame = async ts => { if (!dlg.open) return; if (!t0) t0 = ts; const p = Math.min(1, (ts - t0) / DUR); await drawWrapSlide(ctx, 1080, 1920, S[k], p); dlg.querySelectorAll('.wbars i').forEach((b, j) => b.firstChild.style.width = (j < k ? 100 : j === k ? p * 100 : 0) + '%'); if (p >= 1 && k < S.length - 1) { k++; t0 = 0; } raf = requestAnimationFrame(frame); };
+  y = y || anoYear(); /* em janeiro ainda é o ano que acabou */ const ALL = wrapSlides(y), dlg = $('#tarDlg'); let S = ALL.filter(s => s.on), k = 0, t0 = 0, raf = 0, pausa = true;
+  dlg.innerHTML = `<button class="tx" id="tarX" aria-label="Fechar">✕</button><div class="wrap"><div class="wbars"></div><div class="wcx"><canvas id="wrC" width="1080" height="1920"></canvas><div class="wnav"><button id="wPrev" aria-label="Anterior"></button><button id="wNext" aria-label="Seguinte"></button></div></div><div class="drow wbtn"><button class="btn main" id="wVid">🎬 Vídeo</button><button class="btn" id="wPick">✏️ Escolher</button><button class="btn" id="wImg">📤 Imagem</button></div></div>
+    <div class="wpan" id="wPan" hidden><h3>O que entra no teu ${y}?</h3><p class="note" id="wDur"></p><div class="wchips">${ALL.map((s, i) => s.fixo ? '' : `<button class="fchip${s.on ? ' on' : ''}" data-ws="${i}" aria-pressed="${s.on}">${esc(s.lab.length > 46 ? s.lab.slice(0, 44) + '…' : s.lab)}</button>`).join('')}</div>${ALL.some(s => s.t === 'mom') ? '' : '<p class="note">💡 Guarda um momento em «Eu → Momentos» (um beijo, uma frase, um dia que te marcou) e ele aparece aqui.</p>'}<p class="note">🔒 Fica tudo no teu telemóvel. Só sai daqui se partilhares: vê primeiro se queres mesmo mostrar os nomes e os momentos.</p><button class="btn main" id="wOk" style="width:100%">✓ Ver como fica</button></div>`;
+  if (!dlg.open) dlg.showModal(); const c = $('#wrC'), ctx = c.getContext('2d'), barras = () => { dlg.querySelector('.wbars').innerHTML = S.map(() => '<i><b></b></i>').join(''); }; barras();
+  const tempo = () => { const d = Math.round(wrapDur(ALL)); $('#wDur').textContent = `Vídeo de ${d} segundos${d > 60 ? ': fica comprido para uma story. Tira um ou dois.' : '.'}`; }; tempo();
+  wrapPrep(ALL).then(() => { pausa = false; });
+  const frame = ts => { if (!dlg.open || !c.isConnected) return; raf = requestAnimationFrame(frame); if (pausa) { t0 = 0; return; } if (!t0) t0 = ts; const s = S[k], t = Math.min((ts - t0) / 1000, k === S.length - 1 ? s.dur - .4 : s.dur); wrapDraw(ctx, 1080, 1920, s, t); dlg.querySelectorAll('.wbars i').forEach((b, j) => { b.firstChild.style.width = (j < k ? 100 : j === k ? t / s.dur * 100 : 0) + '%'; }); if (t >= s.dur && k < S.length - 1) { k++; t0 = 0; } };
   raf = requestAnimationFrame(frame);
   $('#tarX').onclick = () => { cancelAnimationFrame(raf); dlg.close(); };
   $('#wNext').onclick = () => { if (k < S.length - 1) { k++; t0 = 0; } }; $('#wPrev').onclick = () => { if (k > 0) k--; t0 = 0; };
-  $('#wImg').onclick = () => { const cc = document.createElement('canvas'); cc.width = 1080; cc.height = 1920; drawWrapSlide(cc.getContext('2d'), 1080, 1920, S[k], 1).then(() => shareCanvases([{ name: 'o-meu-ano-' + (k + 1), c: cc }], `✨ O meu ${y} no Céu de Hoje\n\nVê o teu em ${APP_URL}`)); };
-  $('#wVid').onclick = async e => { for (const s of S) if (s.card != null) await cardImg(s.card); const per = 3.2, tot = per * S.length; const r = await recordAnim((cx, t) => { const i = Math.min(S.length - 1, Math.floor(t / per)); /* desenho síncrono: as imagens já estão em cache */ drawWrapSlideSync(cx, 1080, 1920, S[i], (t - i * per) / per); }, tot, 1080, 1920, e.currentTarget, '🎬'); if (!r || !$('#tarDlg').open) return; const f = new File([r.blob], `o-meu-${y}.${r.ext}`, { type: r.blob.type }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `🎁 O meu ano no céu ✨\n\n${APP_URL}` }); return; } } catch (er) { if (er && er.name === 'AbortError') return; } saveBlob(r.blob, f.name); };
+  $('#wPick').onclick = () => { pausa = true; $('#wPan').hidden = false; }; $('#wOk').onclick = () => { S = ALL.filter(s => s.on); k = 0; t0 = 0; barras(); $('#wPan').hidden = true; pausa = false; };
+  dlg.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => { const s = ALL[+b.dataset.ws]; s.on = !s.on; b.classList.toggle('on', s.on); b.setAttribute('aria-pressed', s.on); tempo(); });
+  $('#wImg').onclick = async () => { await wrapPrep(ALL); const [cc, x] = newCanvas(1080, 1920); wrapDraw(x, 1080, 1920, S[k], S[k].dur - .4); shareCanvases([{ name: 'o-meu-ano-' + (k + 1), c: cc }], `✨ O meu ${y} no Céu de Hoje\n\nVê o teu em ${APP_URL}`); };
+  $('#wVid').onclick = async e => { const b = e.currentTarget, L = S.slice(), tot = wrapDur(L); pausa = true; $('#wPick').disabled = true; try { await wrapPrep(L); const r = await recordAnim(wrapFilm(L), tot, 1080, 1920, b, '🎬'); if (!r || !dlg.open) return; const f = new File([r.blob], `o-meu-${y}.${r.ext}`, { type: r.blob.type }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `🎁 O meu ano no céu ✨\n\n${APP_URL}` }); return; } } catch (er) { if (er && er.name === 'AbortError') return; } saveBlob(r.blob, f.name); } finally { pausa = false; if ($('#wPick')) $('#wPick').disabled = false; } };
 }
-const _cardSync = {}; // versão síncrona para o vídeo (usa as imagens já carregadas)
-function drawWrapSlideSync(ctx, W, H, sl, p) {
-  bg(ctx, W, H, 'wr' + sl.t, [sl.c, '#07050f']); ctx.textAlign = 'center'; const e = v => 1 - Math.pow(1 - Math.max(0, Math.min(1, v)), 3), a = e(p * 2.2); ctx.globalAlpha = a;
-  if (sl.card != null) { const im = _cardSync[sl.card]; if (im) { const w = 520 + 40 * e(p); drawCardOn(ctx, im, sl.card, W / 2 - w / 2, 330, w); } }
-  else { const big = sl.big; ctx.fillStyle = '#f7e08a'; ctx.font = /\p{Extended_Pictographic}/u.test(big) ? `${big.length > 4 ? 170 : 300}px ${EMOJI_F}` : `700 ${big.length > 4 ? 220 : 340}px Cinzel`; ctx.fillText(big, W / 2, 900 - 40 * (1 - e(p * 1.6))); }
-  ctx.fillStyle = '#fff'; ctx.font = '700 84px "Cormorant Garamond"'; wrap(ctx, sl.t, W / 2, sl.card != null ? 1300 : 1120, W - 140, 92, 2, 'center');
-  ctx.globalAlpha = e((p - .25) * 2); ctx.fillStyle = '#ffe9a8'; ctx.font = '500 44px Manrope'; wrap(ctx, sl.s || '', W / 2, sl.card != null ? 1480 : 1330, W - 160, 58, 3, 'center'); ctx.globalAlpha = 1;
-  drawSparkles(ctx, W, H, p * 5, 22, 'ws' + sl.t); brandFoot(ctx, W, H, H - 80);
-}
-const _ci0 = cardImg; cardImg = function (i, back) { const pr = _ci0(i, back); pr.then(im => { if (im && !back) _cardSync[i] = im; }); return pr; };
+// desenha o filme inteiro num instante t
+const wrapFilm = L => (x, t) => { let i = 0; while (i < L.length - 1 && t >= L[i].dur) { t -= L[i].dur; i++; } wrapDraw(x, 1080, 1920, L[i], i === L.length - 1 ? Math.min(t, L[i].dur - .4) : t); };
 function wrapAlerts() { const y = +todayStr().slice(0, 4), d = y + '-12-01'; return d >= todayStr() ? [{ d, t: `🎁 O teu ${y} em vídeo está pronto`, b: 'Os teus livros, viagens, a carta que mais te saiu… pronto para Stories.', tag: 'wrap-' + y, url: './?wrapped', h: 10 }] : []; }

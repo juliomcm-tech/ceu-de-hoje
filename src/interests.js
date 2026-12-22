@@ -15,7 +15,7 @@ function durTxt(a, b) {
   if (h < 24) { const hh = Math.max(1, Math.round(h)); return `${hh} hora${hh === 1 ? '' : 's'}`; }
   if (d < 14) return `${d} dia${d === 1 ? '' : 's'}`;
   const w = Math.floor(d / 7), rd = d % 7; if (d < 60) return `${w} semana${w > 1 ? 's' : ''}${rd ? ` e ${rd} dia${rd > 1 ? 's' : ''}` : ''} (${d} dias)`;
-  return `${Math.round(d / 30)} meses (${d} dias)`;
+  const mm = Math.round(d / 30.4 * 2) / 2; return `${Math.floor(mm)} meses${mm % 1 ? ' e meio' : ''} (${d} dias)`;
 }
 const dtJoin = (d, t) => d ? `${d}T${t || '12:00'}` : '';
 function intStats(t) {
@@ -170,7 +170,7 @@ function meLine(ds) {
   const me = P.get(); if (!me || !me.d) return '';
   const my = SIGNS[profSign(me)], s = skyFor(ds), m = SIGNS[s.moon.sign];
   if (s.moon.sign === profSign(me)) return `💫 A Lua estava no teu signo (${my.n}): foi um momento muito teu.`;
-  if (m.el === my.el) return `💫 A Lua em ${m.n} é do mesmo elemento que o teu ${my.n} (${my.el}): harmonia contigo.`;
+  if (m.el === my.el) return `💫 A Lua em ${m.n} é do mesmo elemento que o teu ${my.n} (${my.el === 'agua' ? 'água' : my.el}): harmonia contigo.`;
   return '';
 }
 function astroBox(t, x) {

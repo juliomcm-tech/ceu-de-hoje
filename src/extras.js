@@ -150,7 +150,7 @@ function personalDay(natal, ds, modern) {
       if (orb <= max) {
         const harm = name === 'tri' || name === 'sext' || (name === 'conj' && !['saturn', 'mars', 'pluto'].includes(t));
         const w = { moon: 1, sun: 2, mercury: 2, venus: 3, mars: 3, jupiter: 5, saturn: 5, uranus: 4, neptune: 4, pluto: 4 }[t] * (1 - orb / (max + 0.5)) * (np === 'sun' || np === 'asc' || np === 'moon' ? 1.3 : 1);
-        out.push({ t, np, asp: name, harm, w, txt: `${PL[t].g} ${PL[t].n} ${ASP_TXT[name][0]} ${lab}: ${harm ? PL[t].kw + ' favorece ' + theme : PL[t].kw + ' testa ' + theme}.` });
+        out.push({ t, np, asp: name, harm, w, txt: `${PL[t].g} ${PL[t].n} ${name === 'opo' ? 'em oposição ' + lab.replace(/^o /, 'ao ').replace(/^a /, 'à ') : ASP_TXT[name][0] + ' ' + lab}: ${PL[t].kw} ${/^(as|os) /.test(PL[t].kw) ? (harm ? 'favorecem' : 'testam') : (harm ? 'favorece' : 'testa')} ${theme}.` });
       }
     }
   }

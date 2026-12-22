@@ -26,6 +26,8 @@ const PL = {
   neptune: { n: 'Neptuno', g: '♆', cor: 'Azul-mar', hex: '#7c9cff', kw: 'os sonhos', f: 0 },
   pluto: { n: 'Plutão', g: '♇', cor: 'Grená', hex: '#b5527a', kw: 'a transformação', f: 0 }
 };
+// «As emoções unem-se ao amor.»: verbo no plural quando é preciso e «a + o» = «ao»
+function aspFrase(asp, s, o) { const pl = /^(as|os) /.test(s), v = { conj: ['une-se a', 'unem-se a'], sext: ['abre portas a', 'abrem portas a'], quad: ['choca com', 'chocam com'], tri: ['flui com', 'fluem com'], opo: ['confronta', 'confrontam'] }[asp][pl ? 1 : 0]; const f = / a$/.test(v) ? v.slice(0, -1) + o.replace(/^o /, 'ao ').replace(/^a /, 'à ').replace(/^os /, 'aos ').replace(/^as /, 'às ') : v + ' ' + o; return s[0].toUpperCase() + s.slice(1) + ' ' + f + '.'; }
 const ASP_TXT = { conj: ['em conjunção com', 'une-se a'], sext: ['em sextil com', 'abre portas a'], quad: ['em quadratura com', 'choca com'], tri: ['em trígono com', 'flui com'], opo: ['em oposição a', 'confronta'] };
 const ASP_G = { conj: '☌', sext: '⚹', quad: '□', tri: '△', opo: '☍' };
 const EL_COL = { fogo: ['#ff7a45', '#7a1f0f'], terra: ['#c9b458', '#2f3d1a'], ar: ['#6fd3ff', '#1b3a63'], agua: ['#8b7bff', '#1b1f5c'] };
@@ -247,5 +249,5 @@ function readAny(si, ds, mode, modern) { return mode === 'dia' ? readDay(si, ds,
 
 // ---------- Céu ----------
 function dayAspects(ds, modern) {
-  return periodEvents(ds, ds, modern).filter(e => e.type === 'aspeto').map(e => ({ ...e, txt: `${PL[e.p].n} ${ASP_TXT[e.asp][0]} ${PL[e.q].n}`, mean: `${PL[e.p].kw[0].toUpperCase() + PL[e.p].kw.slice(1)} ${ASP_TXT[e.asp][1]} ${PL[e.q].kw}.` }));
+  return periodEvents(ds, ds, modern).filter(e => e.type === 'aspeto').map(e => ({ ...e, txt: `${PL[e.p].n} ${ASP_TXT[e.asp][0]} ${PL[e.q].n}`, mean: `${aspFrase(e.asp, PL[e.p].kw, PL[e.q].kw)}` }));
 }

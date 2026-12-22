@@ -344,7 +344,7 @@ function yearAstral() {
 function openYearAstral() {
   const Y = yearAstral(); if (!Y) return; const party = isMyBday();
   $('#infoTitle').textContent = '✨ O meu ano astral';
-  $('#infoBody').innerHTML = `${party ? `<div class="party bigp">🎉 <b>Parabéns!</b> Hoje começa um ano novo só teu.</div>` : ''}<div class="box"><p class="note">De aniversário a aniversário: o teu ano dos ${Y.age} anos, desde ${niceDate(Y.from)} de ${Y.from.slice(0, 4)}.</p>
+  $('#infoBody').innerHTML = `${party ? `<div class="party bigp">🎉 <b>Parabéns!</b> Hoje começa um ano novo só teu.</div>` : ''}<div class="box"><p class="note">De aniversário a aniversário: o teu ano dos ${Y.age} anos, desde ${niceDate(Y.from).toLowerCase()} de ${Y.from.slice(0, 4)}.</p>
     <div class="tcrow">${cardHtml(Y.yc, 'tsm')}<div><small>A carta do teu ano</small><br><b class="tcn">${TAROT[Y.yc][0]}</b><p>${TDAY[Y.yc][0]}</p></div></div></div>
     <div class="box"><h3>🪐 Os planetas do teu ano</h3><p>♃ <b>Júpiter, o planeta da sorte</b>, estava em ${Y.jup[0]} no teu aniversário: o teu ano abre portas em <b>${Y.jup[1]}</b>.</p><p>♄ <b>Saturno, o professor</b>, estava em ${Y.sat[0]}: o trabalho e a lição do ano estão em <b>${Y.sat[1]}</b>.</p><p>🌙 A Lua estava em ${Y.moon}: o tom emocional do teu ano.</p></div>
     <div class="box"><h3>🔢 O teu ano pessoal: ${Y.py}</h3><p>${NUM_INFO && NUM_INFO.py && NUM_INFO.py[Y.py] ? NUM_INFO.py[Y.py] : (typeof DAY_MEAN !== 'undefined' ? cap1(DAY_MEAN[Y.py] || '') : '')}</p></div>

@@ -87,7 +87,7 @@ function bkAlerts() { // lembrete com a app fechada, no ritmo que a pessoa escol
 function bkCard() {
   if (!bkDue()) return '';
   const last = store.get('ceu_lastbk');
-  return `<div class="box bkc"><h3>💾 Faz uma cópia dos teus dados</h3><p>${last ? `A última foi a ${niceDate(last)}.` : 'Ainda não fizeste nenhuma.'} Tudo fica só neste telemóvel: se ele se perder, a cópia salva a tua Carta da Alma e ligações, os patudos, o diário, os aniversários e os livros.</p><div class="drow"><button class="btn main" id="bkNow">Guardar cópia</button><button class="btn" id="bkLater">Mais tarde</button></div></div>`;
+  return `<div class="box bkc"><h3>💾 Faz uma cópia dos teus dados</h3><p>${last ? `A última foi ${numDia(last)}.` : 'Ainda não fizeste nenhuma.'} Tudo fica só neste telemóvel: se ele se perder, a cópia salva a tua Carta da Alma e ligações, os patudos, o diário, os aniversários e os livros.</p><div class="drow"><button class="btn main" id="bkNow">Guardar cópia</button><button class="btn" id="bkLater">Mais tarde</button></div></div>`;
 }
 function menuBackupHtml() { const last = store.get('ceu_lastbk'), ev = String(bkEvery()); return `<p style="margin:0 0 8px">${last ? `Última cópia: <b>${niceDate(last)}</b>.` : 'Ainda não fizeste nenhuma cópia.'}</p><label>⏰ Lembrar-me de fazer cópia<select id="mBkEv">${BK_EVERY.map(o => `<option value="${o[0]}"${o[0] === ev ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label><div class="drow"><button class="btn main" id="mBk">💾 Guardar cópia</button><label class="btn" style="text-align:center">📥 Repor<input type="file" id="mRs" accept="application/json,.json" hidden></label></div><p class="note">Guarda o ficheiro no WhatsApp (envia para ti), no email ou no Drive. Num telemóvel novo, abre a app e carrega em «Repor». O PIN não vai na cópia.</p>`; }
 function bindBackupMenu() { const b = $('#bkMenu'); if (!b) return; b.innerHTML = menuBackupHtml(); $('#mBk').onclick = async () => { await doBackup(); b.innerHTML = menuBackupHtml(); bindBackupMenu(); }; $('#mRs').onchange = e => e.target.files[0] && doRestore(e.target.files[0]); $('#mBkEv').onchange = e => { store.set('ceu_bkevery', e.target.value); store.del ? store.del('ceu_bksnooze') : localStorage.removeItem('ceu_bksnooze'); try { syncAlertData(); } catch (x) { } toast(e.target.value === '0' ? 'Sem lembretes de cópia' : `⏰ Vou lembrar-te: ${BK_EVERY.find(o => o[0] === e.target.value)[1].toLowerCase()}`); }; }
@@ -121,7 +121,7 @@ async function drawItemCard(t, x) {
     if (x.rating) { stars(ctx, W / 2, y + 6, x.rating, 22, 'center'); y += 60; } else y += 16;
     const dur = durTxt(dtJoin(x.sd, x.st), dtJoin(x.ed, x.et)); ctx.font = '600 30px Manrope'; ctx.fillStyle = '#e8e2ff';
     const facts = [];
-    if (x.status === 2 && dur) facts.push(`⏱ ${C.done} em ${dur}`); else facts.push(C.verb[x.status]);
+    if (x.status === 2 && dur) facts.push(`⏱ ${C.done} ${C.key === 'ceu_trips' ? 'durante' : 'em'} ${dur}`); else facts.push(C.verb[x.status]);
     if (t === 'livros' && +x.pages) facts.push(`📖 ${x.pages} páginas`);
     ctx.fillText(facts.join('   ·   '), W / 2, y); y += 66;
     // céu + tarot
@@ -187,7 +187,7 @@ function bindQuotes(t, id) {
 // ---------- Empréstimos ----------
 const lentDays = x => x.lent ? Math.round(noonJd(todayStr()) - noonJd(x.lent.d)) : 0;
 function lendBox(x) {
-  if (x.lent) { const n = lentDays(x); return `<div class="box"><h3>🤝 Emprestado</h3><p>Está com <b>${esc(x.lent.to)}</b> desde ${niceDate(x.lent.d)}${n ? ` (há ${n} dia${n > 1 ? 's' : ''})` : ''}.</p>${n >= 30 ? '<p class="note">Já passou um mês: talvez seja altura de lembrar 😉</p>' : ''}<button class="btn main" id="lendBack" style="width:100%">✅ Já voltou</button></div>`; }
+  if (x.lent) { const n = lentDays(x); return `<div class="box"><h3>🤝 Emprestado</h3><p>Está com <b>${esc(x.lent.to)}</b> desde ${niceDate(x.lent.d).toLowerCase()}${n ? ` (há ${n} dia${n > 1 ? 's' : ''})` : ''}.</p>${n >= 30 ? '<p class="note">Já passou um mês: talvez seja altura de lembrar 😉</p>' : ''}<button class="btn main" id="lendBack" style="width:100%">✅ Já voltou</button></div>`; }
   return `<div class="box"><h3>🤝 Emprestar</h3><div class="drow"><input type="text" id="lendTo" maxlength="40" placeholder="A quem emprestaste?"><button class="btn" id="lendGo">Emprestar</button></div><p class="note">Avisamos-te passado um mês. Na estante, o livro fica meio fora da prateleira.</p></div>`;
 }
 function bindLend(t, id) {
@@ -274,7 +274,7 @@ function anoSet(y, o) { store.set('ceu_ano_' + y, JSON.stringify(o)); }
 function yearCard() {
   const y = anoYear(), A = anoGet(y), m = +todayStr().slice(5, 7), hot = m >= 11 || m === 1;
   if (!hot) return `<button class="yrow" id="anoGo">📖 <span>${A.done ? `O meu livro de ${y}` : `Criar o meu livro de ${y}`}</span><i>›</i></button>`;
-  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'O teu livro do ano está pronto. Abre, partilha ou exporta em PDF.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button></div></div>`;
+  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'O teu livro do ano está pronto. Abre, partilha ou exporta em PDF.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button><button class="btn" id="anoWr" style="margin-top:8px">🎬 O meu ${y} em vídeo</button></div></div>`;
 }
 function lowFirst(s) { s = String(s || '').trim().replace(/[.!]+$/, ''); return s ? s[0].toLowerCase() + s.slice(1) : ''; }
 function yearData(y) {
@@ -288,7 +288,7 @@ function yearData(y) {
   const quotes = books.flatMap(x => (x.quotes || []).filter(q => (q.d || '').startsWith(ys)).map(q => ({ ...q, b: x })));
   const shows = intList('series').filter(x => inY(x, 'ed') || inY(x, 'sd')), favS = [...shows].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
   const trips = intList('viagens').filter(x => x.status >= 1 && inY(x, 'sd') && (x.sd || '') <= todayStr()).sort((a, b) => a.sd.localeCompare(b.sd)), countries = []; trips.forEach(x => { const cc = countryOf(x); if (cc && !countries.find(c => c[1] === cc[1])) countries.push(cc); });
-  const favT = [...trips].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+  const tLen = x => (x.ed && x.sd ? noonJd(x.ed) - noonJd(x.sd) : 0), favT = [...trips].sort((a, b) => (b.rating || 0) - (a.rating || 0) || tLen(b) - tLen(a))[0]; // empate: a mais longa
   const ppl = P.list('ceu_bdays'), pets = P.list('ceu_pets'); let bdlog = []; try { bdlog = JSON.parse(store.get('ceu_bdlog') || '[]').filter(b => (b.d || '').startsWith(ys)); } catch (e) { }
   const cards = [...new Set(bdlog.map(b => b.n))];
   const notes = DIA.all().filter(x => (x.d || '').startsWith(ys)), avgM = notes.length ? notes.reduce((a, x) => a + x.mood, 0) / notes.length : 0;
@@ -318,14 +318,16 @@ function chapter(ctx, W, num, title, y = 170) {
 function ornament(ctx, W, H, yy, ic) { const free = H - 150 - yy; if (free < 260) return; const sz = Math.min(320, free * .7); ctx.save(); ctx.globalAlpha = .13; ctx.textAlign = 'center'; ctx.font = `${Math.round(sz)}px ${EMOJI_F}`; ctx.fillText(ic, W / 2, yy + free / 2 + sz * .35); ctx.restore(); }
 function pageNum(ctx, W, H, n) { ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.font = '600 26px "Cormorant Garamond"'; ctx.fillText(`— ${n} —`, W / 2, H - 82); ctx.textAlign = 'left'; }
 function para(ctx, text, x, y, w, size = 36, color = INK, align = 'left', maxLines = 30) { ctx.font = `500 ${size}px "Cormorant Garamond"`; ctx.fillStyle = color; const L = linesOf(ctx, text, w).slice(0, maxLines); ctx.textAlign = align; L.forEach((l, i) => ctx.fillText(l, align === 'center' ? x + w / 2 : x, y + i * size * 1.3)); ctx.textAlign = 'left'; return y + L.length * size * 1.3; }
-function bigStats(ctx, W, y, items) { const n = items.length, cw = (W - 200) / n; items.forEach(([v, l], i) => { const cx = 100 + cw * i + cw / 2; ctx.textAlign = 'center'; ctx.fillStyle = GOLD; fitFont(ctx, String(v), cw - 20, 76, 30, s => `700 ${s}px Cinzel`); ctx.fillText(String(v), cx, y); ctx.fillStyle = INK; ctx.font = '600 26px Manrope'; ctx.fillText(l, cx, y + 44); }); ctx.textAlign = 'left'; return y + 100; }
-function listLines(ctx, items, x, y, w, size = 32, max = 9) { ctx.font = `500 ${size}px "Cormorant Garamond"`; items.slice(0, max).forEach((t, i) => { ctx.fillStyle = GOLD; ctx.fillText('❧', x, y + i * size * 1.45); ctx.fillStyle = INK; let s = t; while (ctx.measureText(s).width > w - 50 && s.length > 3) s = s.slice(0, -2); ctx.fillText(s === t ? s : s + '…', x + 46, y + i * size * 1.45); }); return y + Math.min(items.length, max) * size * 1.45; }
+function bigStats(ctx, W, y, items) { const n = items.length, cw = (W - 200) / n; items.forEach(([v, l], i) => { const cx = 100 + cw * i + cw / 2; ctx.textAlign = 'center'; ctx.fillStyle = GOLD; fitFont(ctx, String(v), cw - 30, 76, 24, s => `700 ${s}px Cinzel`); ctx.fillText(String(v), cx, y); ctx.fillStyle = INK; ctx.font = '600 26px Manrope'; ctx.fillText(l, cx, y + 44); }); ctx.textAlign = 'left'; return y + 100; }
+let LL_REST = []; // o que não coube na última lista (o livro continua noutra página)
+function listLines(ctx, items, x, y, w, size = 32, max = 9, cont = false) { if (cont && items.length > max && items.length <= max * 1.3) { size = Math.floor(size * max / items.length); max = items.length; } LL_REST = cont ? items.slice(max) : []; ctx.font = `500 ${size}px "Cormorant Garamond"`; if (!cont && items.length > max) items = items.slice(0, max - 1).concat(`…e mais ${items.length - max + 1}`); items.slice(0, max).forEach((t, i) => { ctx.fillStyle = GOLD; ctx.fillText('❧', x, y + i * size * 1.45); ctx.fillStyle = INK; let s = t; while (ctx.measureText(s).width > w - 50 && s.length > 3) s = s.slice(0, -2); ctx.fillText(s === t ? s : s + '…', x + 46, y + i * size * 1.45); }); return y + Math.min(items.length, max) * size * 1.45; }
 async function buildYearBook(y) {
   await fontsReady();
   const D = yearData(y), A = anoGet(y), W = 1080, H = 1350, pages = [], first = (D.p.name || '').split(' ')[0];
   const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']; let ch = 0, pn = 1;
   const page = (fn, name) => { const [c, ctx] = newCanvas(W, H); fn(ctx); pages.push({ name: `${String(pages.length + 1).padStart(2, '0')}-${name}`, c }); };
   const sg = D.si != null ? SIGNS[D.si] : null, el = sg ? sg.el : 'agua';
+  const segue = (title, name, ic) => { while (LL_REST.length) { const L = LL_REST; page(ctx => { paper(ctx, W, H, 200 + pn); let yy = chapter(ctx, W, '', title, 150) + 20; yy = listLines(ctx, L, 140, yy, W - 280, 34, 18, true); try { ornament(ctx, W, H, yy, ic); } catch (e) { } pageNum(ctx, W, H, ++pn); }, name + '-mais'); } };
   // 1. Capa
   page(ctx => {
     bg(ctx, W, H, 'ano' + y + first, EL_COL[el]); wheel(ctx, W / 2, 560, 330, .35);
@@ -382,9 +384,9 @@ async function buildYearBook(y) {
     if (D.favB && D.favB.rating) yy = para(ctx, `O favorito: «${D.favB.title}»${D.favB.by ? ', de ' + D.favB.by : ''} ${'★'.repeat(D.favB.rating)}`, 140, yy, W - 280, 36) + 10;
     if (D.topA && D.topA[1] > 1) yy = para(ctx, `Autor(a) do ano: ${D.topA[0]} (${D.topA[1]} livros).`, 140, yy, W - 280, 34) + 6;
     if (D.fastest && D.read.length > 1) yy = para(ctx, `O mais rápido: «${D.fastest.x.title}», em ${D.fastest.d} dia${D.fastest.d > 1 ? 's' : ''}.`, 140, yy, W - 280, 34) + 6;
-    yy += 24; yy = listLines(ctx, D.read.map(x => x.title + (x.by ? ' — ' + x.by : '')), 140, yy, W - 280, 32, Math.max(3, Math.floor((H - 160 - yy) / 46)));
+    yy += 24; yy = listLines(ctx, D.read.map(x => x.title + (x.by ? ' — ' + x.by : '')), 140, yy, W - 280, 32, Math.max(3, Math.floor((H - 160 - yy) / 46)), true);
     try { ornament(ctx, W, H, Math.max(yy, 0), '📚'); } catch (e) { } pageNum(ctx, W, H, ++pn);
-  }, 'livros');
+  }, 'livros'); if (D.read.length) segue('Mais leituras', 'livros', '📚');
   // 4b. Citações
   if (D.quotes.length) page(ctx => {
     paper(ctx, W, H, 41); let yy = chapter(ctx, W, '', 'Frases que guardaste', 150);
@@ -395,20 +397,20 @@ async function buildYearBook(y) {
   if (D.trips.length) page(ctx => {
     paper(ctx, W, H, 5); let yy = chapter(ctx, W, roman[++ch], 'Os teus caminhos');
     if (D.dreamsY.length) { ctx.fillStyle = '#efe4cc'; rr(ctx, 120, yy - 10, W - 240, 120, 18); ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.font = '700 22px Cinzel'; ctx.fillText('✦ SONHO REALIZADO ✦', W / 2, yy + 28); ctx.fillStyle = INK; fitFont(ctx, `Finalmente: ${D.dreamsY.map(x => x.title).join(', ')}!`, W - 300, 40, 24, z => `italic 600 ${z}px "Cormorant Garamond"`); ctx.fillText(`Finalmente: ${D.dreamsY.map(x => x.title).join(', ')}!`, W / 2, yy + 82); ctx.textAlign = 'left'; yy += 140; }
-    if (D.countries.length) { const n = D.countries.length, sz = n <= 3 ? 150 : n <= 6 ? 110 : 80, per = Math.floor((W - 200) / (sz * 1.25)); ctx.textAlign = 'center'; ctx.font = `${sz}px ${EMOJI_F}`; D.countries.slice(0, per * 2).forEach((c, i) => { const row = Math.floor(i / per), inRow = Math.min(per, n - row * per), x = W / 2 + (i % per - (inRow - 1) / 2) * sz * 1.25; ctx.fillText(flagOf(c[1]), x, yy + sz + row * sz * 1.3); }); yy += sz * 1.3 * Math.ceil(Math.min(n, per * 2) / per) + 40; ctx.textAlign = 'left'; }
+    if (D.countries.length) { const n = D.countries.length, sz = n <= 3 ? (D.trips.length > 5 ? 110 : 150) : n <= 6 ? 96 : 72, per = Math.floor((W - 200) / (sz * 1.25)); ctx.textAlign = 'center'; ctx.font = `${sz}px ${EMOJI_F}`; D.countries.slice(0, per * 2).forEach((c, i) => { const row = Math.floor(i / per), inRow = Math.min(per, n - row * per), x = W / 2 + (i % per - (inRow - 1) / 2) * sz * 1.25; ctx.fillText(flagOf(c[1]), x, yy + sz + row * sz * 1.3); }); yy += sz * 1.3 * Math.ceil(Math.min(n, per * 2) / per) + 40; ctx.textAlign = 'left'; }
     yy = bigStats(ctx, W, yy + 30, [[D.trips.length, D.trips.length > 1 ? 'viagens' : 'viagem'], [D.countries.length, D.countries.length === 1 ? 'país' : 'países']]) + 10;
     if (D.favT) { const r = tripScore(D.favT.sd); yy = para(ctx, `A viagem do ano: ${D.favT.title}${D.favT.rating ? ' ' + '★'.repeat(D.favT.rating) : ''}. Partiste com a Lua em ${SIGNS[skyFor(D.favT.sd).moon.sign].n}: ${lowFirst(r.verdict[1])}.`, 140, yy, W - 280, 36) + 20; }
-    yy = listLines(ctx, D.trips.map(x => `${x.title} · ${niceDate(x.sd).replace(/^[^,]+, /, '')}`), 140, yy, W - 280, 32, Math.max(2, Math.floor((H - 160 - yy) / 46)));
+    yy = listLines(ctx, D.trips.map(x => `${x.title} · ${niceDate(x.sd).replace(/^[^,]+, /, '')}`), 140, yy, W - 280, 32, Math.max(2, Math.floor((H - 160 - yy) / 46)), true);
     try { ornament(ctx, W, H, Math.max(yy, 0), '🧭'); } catch (e) { } pageNum(ctx, W, H, ++pn);
-  }, 'viagens');
+  }, 'viagens'); if (D.trips.length) segue('Mais caminhos', 'viagens', '🧭');
   // 6. Séries
   if (D.shows.length) page(ctx => {
     paper(ctx, W, H, 6); let yy = chapter(ctx, W, roman[++ch], 'No sofá');
     yy = bigStats(ctx, W, yy + 40, [[D.shows.length, D.shows.length > 1 ? 'séries e filmes' : 'série ou filme']]) + 20;
     if (D.favS && D.favS.rating) yy = para(ctx, `A que mais gostaste: «${D.favS.title}» ${'★'.repeat(D.favS.rating)}`, 140, yy, W - 280, 38) + 20;
-    yy = listLines(ctx, D.shows.map(x => x.title + (x.rating ? '  ' + '★'.repeat(x.rating) : '')), 140, yy, W - 280, 34, Math.floor((H - 160 - yy) / 49));
+    yy = listLines(ctx, D.shows.map(x => x.title + (x.rating ? '  ' + '★'.repeat(x.rating) : '')), 140, yy, W - 280, 34, Math.floor((H - 160 - yy) / 49), true);
     try { ornament(ctx, W, H, Math.max(yy, 0), '🍿'); } catch (e) { } pageNum(ctx, W, H, ++pn);
-  }, 'series');
+  }, 'series'); if (D.shows.length) segue('Mais sofá', 'series', '🍿');
   // 7. Pessoas
   if (D.ppl.length || D.pets.length || D.cards.length || A.who) page(ctx => {
     paper(ctx, W, H, 7); let yy = chapter(ctx, W, roman[++ch], 'As tuas pessoas');
@@ -416,14 +418,14 @@ async function buildYearBook(y) {
     if (st.length) yy = bigStats(ctx, W, yy + 40, st) + 20;
     if (A.who) { ctx.textAlign = 'center'; ctx.fillStyle = GOLD; ctx.font = '700 24px Cinzel'; ctx.fillText('QUEM TE MARCOU', W / 2, yy + 20); ctx.fillStyle = INK; fitFont(ctx, A.who, W - 240, 64, 34, s => `italic 600 ${s}px "Cormorant Garamond"`); ctx.fillText(A.who, W / 2, yy + 100); ctx.textAlign = 'left'; yy += 160; }
     if (D.cards.length) yy = para(ctx, `Este ano deste os parabéns a ${D.cards.slice(0, 6).join(', ')}${D.cards.length > 6 ? ' e mais ' + (D.cards.length - 6) : ''}. Cada cartão foi um abraço à distância.`, 140, yy, W - 280, 34) + 20;
-    if (D.pets.length) yy = para(ctx, `E não esquecer ${D.pets.map(a => a.name).join(', ')}, que esteve${D.pets.length > 1 ? 'ram' : ''} sempre lá 🐾`.replace(' 🐾', '.'), 140, yy, W - 280, 34) + 20;
+    if (D.pets.length) yy = para(ctx, `E não esquecer ${D.pets.map(a => a.name).join(', ').replace(/, ([^,]*)$/, ' e $1')}, que ${D.pets.length > 1 ? 'estiveram' : 'esteve'} sempre lá 🐾`.replace(' 🐾', '.'), 140, yy, W - 280, 34) + 20;
     try { ornament(ctx, W, H, Math.max(yy, 0), '💛'); } catch (e) { } pageNum(ctx, W, H, ++pn);
   }, 'pessoas');
   // 7b. Patudos
   const petsY = P.list('ceu_pets').map(a => ({ a, C: petCare(a).filter(c => (c.d || '').startsWith(String(y))) })).filter(o => o.C.length);
   if (petsY.length) { const pics = []; for (const o of petsY) for (const c of o.C.filter(c => c.photo).slice(-3)) { const im = await loadImg(c.photo); if (im) pics.push(im); } page(ctx => {
     paper(ctx, W, H, 75); let yy = chapter(ctx, W, roman[++ch], petsY.length > 1 ? 'Os patudos' : `O ano ${spOf(petsY[0].a)[0] === 'gata' ? 'da' : 'do'} ${petsY[0].a.name}`);
-    petsY.slice(0, 3).forEach(o => { const C = o.C, n = k => C.filter(c => c.k === k).length, ps = C.filter(c => c.k === 'peso' && +c.kg).sort((a, b) => a.d.localeCompare(b.d)); const bits = [n('foto') && `${n('foto')} momento${n('foto') > 1 ? 's' : ''} fofo${n('foto') > 1 ? 's' : ''}`, n('vet') && `${n('vet')} ida${n('vet') > 1 ? 's' : ''} ao veterinário`, n('vac') && `vacinas em dia`, n('banho') && `${n('banho')} banho${n('banho') > 1 ? 's' : ''}`, ps.length > 1 && `de ${ps[0].kg} para ${ps[ps.length - 1].kg} kg`].filter(Boolean);
+    petsY.slice(0, 3).forEach(o => { const C = o.C, n = k => C.filter(c => c.k === k).length, ps = C.filter(c => c.k === 'peso' && +c.kg).sort((a, b) => a.d.localeCompare(b.d)); const bits = [n('foto') && `${n('foto')} momento${n('foto') > 1 ? 's' : ''} fofo${n('foto') > 1 ? 's' : ''}`, n('vet') && `${n('vet')} ida${n('vet') > 1 ? 's' : ''} ao veterinário`, n('vac') && `${n('vac')} vacina${n('vac') > 1 ? 's' : ''}`, n('banho') && `${n('banho')} banho${n('banho') > 1 ? 's' : ''}`, ps.length > 1 && `de ${String(ps[0].kg).replace('.', ',')} para ${String(ps[ps.length - 1].kg).replace('.', ',')} kg`].filter(Boolean);
       ctx.fillStyle = INK; ctx.font = '700 40px Cinzel'; ctx.fillText(`${spOf(o.a)[1]}  ${o.a.name}`, 140, yy); yy = para(ctx, bits.join(' · ') || 'Sempre ao teu lado.', 140, yy + 50, W - 280, 34) + 30; });
     if (pics.length) { const n = Math.min(3, pics.length), pw = 250, gap = 40, x0 = W / 2 - (n * pw + (n - 1) * gap) / 2; pics.slice(0, n).forEach((im, j) => { const x = x0 + j * (pw + gap), h = pw; ctx.save(); ctx.translate(x + pw / 2, yy + 160); ctx.rotate((j - 1) * .06); ctx.shadowColor = '#0004'; ctx.shadowBlur = 18; ctx.fillStyle = '#fffdf8'; ctx.fillRect(-pw / 2 - 14, -h / 2 - 14, pw + 28, h + 60); ctx.shadowColor = 'transparent'; const s = Math.min(im.width, im.height); ctx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, -pw / 2, -h / 2, pw, h); ctx.restore(); }); yy += 380; }
     try { ornament(ctx, W, H, yy, '🐾'); } catch (e) { } pageNum(ctx, W, H, ++pn);
@@ -441,7 +443,7 @@ async function buildYearBook(y) {
   // 8b. Momentos do ano
   const momY = MOM.all().filter(x => (x.d || '').startsWith(String(y))).sort((a, b) => (a.d + (a.t || '')).localeCompare(b.d + (b.t || '')));
   if (momY.length) page(ctx => { paper(ctx, W, H, 85); let yy = chapter(ctx, W, roman[++ch], 'Momentos que ficam');
-    momY.slice(0, 9).forEach(x => { if (yy > H - 200) return; const w = whoOf(x.who); ctx.font = '700 22px Cinzel'; ctx.fillStyle = GOLD; ctx.fillText(`${niceDate(x.d).replace(/^[^,]+, /, '').toUpperCase()}${x.t ? ' · ' + x.t : ''}`, 140, yy); yy = para(ctx, `${x.title}${w.id !== 'me' ? ' (' + w.n + ')' : ''}`, 140, yy + 42, W - 280, 34, INK, 'left', 2) + 26; });
+    momY.slice(0, 9).forEach(x => { if (yy > H - 200) return; const w = whoOf(x.who); ctx.font = '700 22px Cinzel'; ctx.fillStyle = GOLD; ctx.fillText(`${niceDate(x.d).replace(/^[^,]+, /, '').toUpperCase()}${x.t ? ' · ' + x.t : ''}`, 140, yy); yy = para(ctx, `${x.title}${w.id !== 'me' ? ' (' + w.n.split(' ')[0] + ')' : ''}`, 140, yy + 42, W - 280, 34, INK, 'left', 2) + 26; });
     if (momY.length > 9) para(ctx, `…e mais ${momY.length - 9} momentos no livro de momentos.`, 140, yy, W - 280, 28, '#6b5a44');
     pageNum(ctx, W, H, ++pn); }, 'momentos');
   // 9. Nas tuas palavras
@@ -456,9 +458,9 @@ async function buildYearBook(y) {
   page(ctx => {
     paper(ctx, W, H, 10); let yy = chapter(ctx, W, '', `Carta para ${y + 1}`, 150);
     const jn = SIGNS[D.sN.jupiter.sign], hj = D.si != null ? ((D.sN.jupiter.sign - D.si + 12) % 12) + 1 : null, py2 = D.p.d ? personalYear(D.p.d, y + 1) : null, T2 = tarotFor((D.p.name || '') + (y + 1) + 'ano');
-    const parts = [`Querido(a) ${first || 'eu'} de ${y + 1},`];
+    const parts = [`Olá, ${first || 'eu'} de ${y + 1}!`];
     let mid = A.word ? `Em ${y} a tua palavra foi «${A.word}». ` : `Fechaste ${y} com ${D.read.length + D.trips.length + D.notes.length ? 'muitas histórias para contar' : 'tudo por escrever'}. `;
-    if (D.dreamsY.length) mid += `Realizaste o sonho de ir a ${D.dreamsY.map(x => x.title).join(' e ')}${(D.dreamsY[0].ts0 || D.dreamsY[0].ts) ? ', que estava na tua lista desde ' + new Date(D.dreamsY[0].ts0 || D.dreamsY[0].ts).getFullYear() : ''}. `;
+    if (D.dreamsY.length) mid += `Realizaste o sonho «${D.dreamsY.map(x => x.title).join('» e «')}»${(D.dreamsY[0].ts0 || D.dreamsY[0].ts) ? ', que estava na tua lista desde ' + new Date(D.dreamsY[0].ts0 || D.dreamsY[0].ts).getFullYear() : ''}. `;
     if (A.proud) mid += `Conseguiste ${lowFirst(A.proud)}, e isso ninguém te tira. `;
     if (A.learn) mid += `Aprendeste ${/^que\b/i.test(A.learn) ? '' : 'que '}${lowFirst(A.learn)}. `;
     if (A.leave) mid += `E deixaste para trás ${lowFirst(A.leave)}.`;
@@ -511,7 +513,7 @@ function openAno(step) {
     foot.innerHTML = `<button class="btn main" id="anoNext">Começar ✨</button><button class="btn" data-close>Fechar</button>`;
     $('#anoNext').onclick = () => { A.diary = $('#anoDiary').checked; anoSet(y, A); openAno(1); };
   } else {
-    const [k, q, ph] = ANO_Q[step - 1];
+    const [k, q0, ph] = ANO_Q[step - 1], q = q0.replace('2027', y + 1).replace('2026', y);
     $('#anoTitle').textContent = `Pergunta ${step} de ${ANO_Q.length}`;
     body.innerHTML = `<div class="anoprog"><i style="width:${step / ANO_Q.length * 100}%"></i></div><h3 class="anoq">${q}</h3>${ph === 'photo' ? `<div class="anophoto">${A.photo ? `<img src="${A.photo}" alt="">` : '<span>🖼️</span>'}</div><div class="drow"><label class="btn main" style="text-align:center;cursor:pointer">${A.photo ? 'Trocar foto' : 'Escolher foto'}<input type="file" id="anoPh" accept="image/*" hidden></label>${A.photo ? '<button class="btn" id="anoPhDel">Tirar</button>' : ''}</div><p class="note">Fica na primeira página do livro, como uma polaroid.</p>` : ph === 'pick' ? `<div class="anopick">${ANO_MOODS.map((m, i) => `<button data-m="${i}"${A.mood === i ? ' class="on"' : ''}><span>${m[0]}</span>${m[1]}</button>`).join('')}</div>` : `<textarea id="anoA" rows="3" maxlength="${k === 'word' ? 24 : 220}" placeholder="${ph}">${esc(A[k] || '')}</textarea>`}`;
     foot.innerHTML = `<button class="btn" id="anoBack">←</button><button class="btn main" id="anoNext">${step === ANO_Q.length ? '📖 Criar o livro' : 'Seguinte →'}</button><button class="btn" id="anoSkip">Saltar</button>`;
@@ -555,7 +557,7 @@ function logBday(o) { try { const L = JSON.parse(store.get('ceu_bdlog') || '[]')
 // ---------- Ligações na interface ----------
 function bindMore() {
   if ($('#bkNow')) { $('#bkNow').onclick = doBackup; $('#bkLater').onclick = () => { store.set('ceu_bksnooze', dayStr(noonJd(todayStr()) + 7)); render(); }; }
-  if ($('#anoGo')) $('#anoGo').onclick = () => openAno();
+  if ($('#anoGo')) $('#anoGo').onclick = () => openAno(); if ($('#anoWr')) $('#anoWr').onclick = () => openWrapped(anoYear());
 }
 
 // ---------- Patudos: caderneta, cuidados, tu e o patudo ----------
@@ -884,7 +886,7 @@ async function makeItemReel(t, x, btn) {
     if (x.rating) for (let i = 0; i < 5; i++) { const ai = ease2((s - 1.8 - i * .15) / .3); if (ai <= 0) continue; ctx.save(); ctx.translate(W / 2 + (i - 2) * 92, 1250); ctx.scale(ai, ai); star(ctx, 0, 0, 36, i < x.rating); ctx.restore(); }
     let y = 1360; const af = ease2((s - 2.8) / .5); ctx.globalAlpha = af; ctx.font = '700 44px Manrope'; ctx.fillStyle = '#fff';
     if (loved) { ctx.fillText('❤️ ADOREI ❤️', W / 2, y); y += 70; }
-    if (x.status === 2 && dur) { ctx.font = '600 40px Manrope'; ctx.fillText(`⏱ ${C.done} em ${dur}`, W / 2, y); y += 66; }
+    if (x.status === 2 && dur) { ctx.font = '600 40px Manrope'; ctx.fillText(`⏱ ${C.done} ${C.key === 'ceu_trips' ? 'durante' : 'em'} ${dur}`, W / 2, y); y += 66; }
     if (t === 'series' && x.kind !== 'filme' && (x.eplog || []).length) { ctx.font = '600 36px Manrope'; ctx.fillText(`📺 ${epInfo(x)}`, W / 2, y); y += 60; }
     ctx.globalAlpha = 1;
     if (x.comment) { const ac = ease2((s - 3.6) / .6); ctx.globalAlpha = ac; ctx.fillStyle = '#ffffffee'; ctx.font = 'italic 600 48px "Cormorant Garamond"'; const Ls = linesOf(ctx, '“' + x.comment.slice(0, 160) + (x.comment.length > 160 ? '…' : '') + '”', W - 200).slice(0, 3); Ls.forEach((l, i) => ctx.fillText(l, W / 2, y + 20 + i * 60)); y += 40 + Ls.length * 60; ctx.globalAlpha = 1; }
