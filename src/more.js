@@ -274,7 +274,7 @@ function anoSet(y, o) { store.set('ceu_ano_' + y, JSON.stringify(o)); }
 function yearCard() {
   const y = anoYear(), A = anoGet(y), m = +todayStr().slice(5, 7), hot = m >= 11 || m === 1;
   if (!hot) return `<button class="yrow" id="anoGo">📖 <span>${A.done ? `O meu livro de ${y}` : `Criar o meu livro de ${y}`}</span><i>›</i></button>`;
-  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'O teu livro do ano está pronto. Abre, partilha ou exporta em PDF.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button><button class="btn" id="anoWr" style="margin-top:8px">🎬 O meu ${y} em vídeo</button></div></div>`;
+  return `<div class="box yearc${hot ? ' hot' : ''}"><div class="yc-ic">📖</div><div><h3>O meu livro de ${y}</h3><p>${A.done ? 'O teu livro do ano está pronto. Abre, partilha ou exporta em PDF.' : `Responde a ${ANO_Q.length} perguntas e junto tudo o que viveste: livros, viagens, séries, pessoas e diário. Sai um mini-livro só teu.`}</p><button class="btn main" id="anoGo">${A.done ? '📖 Abrir o meu livro' : '✨ Criar o meu livro'}</button><button class="btn" id="anoWr" style="margin-top:8px">🎬 O meu ${y} em vídeo</button>${A.done ? '<button class="btn" id="anoPr" style="margin-top:8px">🖨️ Descarregar para imprimir (PDF)</button>' : ''}</div></div>`;
 }
 function lowFirst(s) { s = String(s || '').trim().replace(/[.!]+$/, ''); return s ? s[0].toLowerCase() + s.slice(1) : ''; }
 function yearData(y) {
@@ -500,6 +500,14 @@ async function pagesToPdf(pages, PW = 432, PH = 540) {
   push(x + `trailer\n<< /Size ${max + 1} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`);
   return new Blob(parts, { type: 'application/pdf' });
 }
+// duas páginas do livro por folha A4 deitada, com margem e linha de corte: gasta metade do papel e fica do tamanho de um livro
+async function anoPdfA4(y, b) {
+  const old = b ? b.textContent : ''; if (b) { b.disabled = true; b.textContent = 'A criar…'; }
+  try { const pg = await buildYearBook(y), F = [], W = 2480, H = 1754, h = 1420, w = Math.round(h * .8);
+    for (let i = 0; i < pg.length; i += 2) { const [c, x] = newCanvas(W, H); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); [pg[i], pg[i + 1]].forEach((p, k) => { if (p) x.drawImage(p.c, k * W / 2 + (W / 2 - w) / 2, (H - h) / 2, w, h); }); if (i + 1 < pg.length) { x.strokeStyle = '#bbb'; x.lineWidth = 2; x.setLineDash([12, 14]); x.beginPath(); x.moveTo(W / 2, 30); x.lineTo(W / 2, H - 30); x.stroke(); } F.push({ c }); }
+    await saveBlob(new File([await pagesToPdf(F, 842, 595)], `o-meu-livro-${y}-para-imprimir.pdf`, { type: 'application/pdf' }), `o-meu-livro-${y}-para-imprimir.pdf`); toast('📄 Pronto: duas páginas por folha A4, na horizontal', 5000);
+  } finally { if (b) { b.disabled = false; b.textContent = old; } }
+}
 // --- diálogo ---
 let ANO_PAGES = null;
 function openAno(step) {
@@ -532,13 +540,14 @@ function openAno(step) {
 async function showAnoBook(y) {
   $('#anoTitle').textContent = `📖 O meu livro de ${y}`; $('#anoBody').innerHTML = '<p class="hint">A escrever o teu livro… ✍️</p>'; $('#anoFoot').innerHTML = '';
   ANO_PAGES = await buildYearBook(y);
-  $('#anoBody').innerHTML = `<div class="bookv">${ANO_PAGES.map((p, i) => `<img src="${stampOnce(p.c).toDataURL('image/jpeg', .85)}" alt="Página ${i + 1}" data-i="${i}">`).join('')}</div><p class="hint">Desliza para folhear · ${ANO_PAGES.length} páginas</p><div class="anoact"><button class="btn main" id="anoShare">📤 Partilhar páginas</button><button class="btn" id="anoPdf">📄 PDF</button><button class="btn" id="anoVid">🎬 Vídeo</button></div><button class="btn ghost" id="anoSt" style="width:100%;margin-top:6px">📱 Versão stories (9:16) para Instagram e Facebook</button>${anoYears().length > 1 ? `<button class="btn ghost" id="anoAll" style="width:100%;margin-top:6px">📚 Todos os anos num só livro (${anoYears()[0]}–${anoYears()[anoYears().length - 1]})</button>` : ''}`;
+  $('#anoBody').innerHTML = `<div class="bookv">${ANO_PAGES.map((p, i) => `<img src="${stampOnce(p.c).toDataURL('image/jpeg', .85)}" alt="Página ${i + 1}" data-i="${i}">`).join('')}</div><p class="hint">Desliza para folhear · ${ANO_PAGES.length} páginas</p><div class="anoact"><button class="btn main" id="anoShare">📤 Partilhar páginas</button><button class="btn" id="anoPdf">📄 PDF</button><button class="btn" id="anoPrt">🖨️ Imprimir</button><button class="btn" id="anoVid">🎬 Vídeo</button></div><button class="btn ghost" id="anoSt" style="width:100%;margin-top:6px">📱 Versão stories (9:16) para Instagram e Facebook</button>${anoYears().length > 1 ? `<button class="btn ghost" id="anoAll" style="width:100%;margin-top:6px">📚 Todos os anos num só livro (${anoYears()[0]}–${anoYears()[anoYears().length - 1]})</button>` : ''}`;
   $('#anoFoot').innerHTML = `<button class="btn" id="anoEdit">✏️ Respostas</button><button class="btn" data-close>Fechar</button>`;
   $('#anoFoot').querySelector('[data-close]').onclick = () => $('#anoDlg').close();
   $('#anoEdit').onclick = () => openAno(1);
   const cap = `O meu ${y}, em livro 📖✨\n\nFeito com a app Céu de Hoje: ${APP_URL}`;
   $('#anoShare').onclick = () => shareCanvases(ANO_PAGES, cap);
   $('#anoPdf').onclick = async () => { const b = $('#anoPdf'); b.disabled = true; b.textContent = 'A criar…'; try { const pdf = await pagesToPdf(ANO_PAGES), f = new File([pdf], `o-meu-livro-${y}.pdf`, { type: 'application/pdf' }); let ok = false; try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `📖 O meu livro do ano no Céu de Hoje ✨\n\n${APP_URL}` }); ok = true; } } catch (e) { if (e && e.name === 'AbortError') ok = true; } if (!ok) await saveBlob(f, f.name); } finally { b.disabled = false; b.textContent = '📄 PDF'; } };
+  $('#anoPrt').onclick = () => anoPdfA4(y, $('#anoPrt'));
   if ($('#anoAll')) $('#anoAll').onclick = async () => { const b = $('#anoAll'); b.disabled = true; try { const all = []; const Y = anoYears(); for (const yy of Y) { b.textContent = `A escrever ${yy}…`; const pg = await buildYearBook(yy); all.push(...(yy === Y[Y.length - 1] ? pg : pg.slice(0, -1))); } b.textContent = 'A juntar…'; const pdf = await pagesToPdf(all), f = new File([pdf], `os-meus-livros-${Y[0]}-${Y[Y.length - 1]}.pdf`, { type: 'application/pdf' }); let ok = false; try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `📖 O meu livro do ano no Céu de Hoje ✨\n\n${APP_URL}` }); ok = true; } } catch (e) { if (e && e.name === 'AbortError') ok = true; } if (!ok) await saveBlob(f, f.name); } finally { b.disabled = false; b.textContent = '📚 Todos os anos num só livro'; } };
   $('#anoSt').onclick = async () => { const b = $('#anoSt'); b.disabled = true; b.textContent = 'A criar os stories…'; try { const st = await buildYearStories(y); $('#anoBody').querySelector('.bookv').innerHTML = st.map(p => `<img class="stv" src="${p.c.toDataURL('image/jpeg', .82)}" alt="">`).join(''); b.textContent = '📤 Partilhar os stories'; b.disabled = false; b.onclick = () => shareCanvases(st, cap); const v = $('#anoVid'); v.onclick = async () => { const per = 2.6, dur = st.length * per; const r = await recordAnim((ctx, t) => { const i = Math.min(st.length - 1, Math.floor(t / per)), f = t - i * per; ctx.globalAlpha = 1; ctx.drawImage(st[i].c, 0, 0); if (f > per - .4 && i < st.length - 1) { ctx.globalAlpha = (f - (per - .4)) / .4; ctx.drawImage(st[i + 1].c, 0, 0); ctx.globalAlpha = 1; } }, dur, 1080, 1920, v, '🎬'); if (!r) return; const f = new File([r.blob], `o-meu-${y}-story.${r.ext}`, { type: r.blob.type }); copySync(cap); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: `📖 O meu livro do ano no Céu de Hoje ✨\n\n${APP_URL}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } await saveBlob(f, f.name); }; } catch (e) { b.disabled = false; b.textContent = '📱 Versão stories'; toast('Não consegui criar os stories'); } };
   $('#anoVid').onclick = async () => {
@@ -557,7 +566,7 @@ function logBday(o) { try { const L = JSON.parse(store.get('ceu_bdlog') || '[]')
 // ---------- Ligações na interface ----------
 function bindMore() {
   if ($('#bkNow')) { $('#bkNow').onclick = doBackup; $('#bkLater').onclick = () => { store.set('ceu_bksnooze', dayStr(noonJd(todayStr()) + 7)); render(); }; }
-  if ($('#anoGo')) $('#anoGo').onclick = () => openAno(); if ($('#anoWr')) $('#anoWr').onclick = () => openWrapped(anoYear());
+  if ($('#anoGo')) $('#anoGo').onclick = () => openAno(); if ($('#anoWr')) $('#anoWr').onclick = () => openWrapped(anoYear()); if ($('#anoPr')) $('#anoPr').onclick = () => anoPdfA4(anoYear(), $('#anoPr'));
 }
 
 // ---------- Patudos: caderneta, cuidados, tu e o patudo ----------
