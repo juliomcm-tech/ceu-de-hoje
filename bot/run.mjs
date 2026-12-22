@@ -56,7 +56,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🥂 Postais de Ano Novo grátis/.test(c)) return ['postalano', ''];
   if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
   if (/^🎨 A cor de cada signo|^✨ O ritual de cada signo/.test(c)) return ['como', ''];
-  if (/^💫 Prepara-te para \d{4}/.test(c)) return ['cores', ''];
+  if (/^💫 Prepara-te para \d{4}|^⏰ É hoje à meia-noite/.test(c)) return ['cores', ''];
   if (/^🎄 Céu do Advento/.test(c)) return ['advento', ''];
   if (/^💫 Sabias que tens uma carta/.test(c)) return ['alma', ''];
   if (/^🤔 Pergunta do signo/.test(c)) return ['pergunta', ''];
@@ -172,7 +172,7 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-27': { foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-27': { foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'como', theme: 'e a cor para entrar em 2027' } }, '2026-12-30': { plano: { kind: 'como', theme: 'e o ritual da meia-noite' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' }, foto: { lembrete: 'https://ceudehoje.com/social/cores-2027', desde: 10, cap: 'fesHojeCap()', prefixo: '⏰ É hoje à meia-noite', original: '💫 Prepara-te para 2027' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
   const now0 = lisbon(), wd = process.env.BOT_WD ? +process.env.BOT_WD : now0.getDay(), dom = process.env.BOT_DOM ? +process.env.BOT_DOM : now0.getDate();
@@ -294,9 +294,23 @@ async function albumEspecial(page, F) {
       const c = await graph(`/${IG_ID}/media`, { media_type: 'CAROUSEL', children: ids.join(','), caption: igCap(cap) }); await pronto(c.id); console.log('📌 Instagram: carrossel ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); }
   } catch (e) { console.log('ℹ️ Carrossel no Instagram: ' + safe(e.message).slice(0, 160)); }
 }
+// lembrete de dia 31: no Facebook partilha o álbum de dia 27 (volta ao topo da página); nos dois, uma story com as 12 cores
+async function lembreteEspecial(page, F, h) {
+  const cap = await page.evaluate(F.cap), onde = process.env.ONDE || 'ambos', dia = Date.now() - 20 * 3600e3;
+  const feed = (await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time,permalink_url', limit: '50' }, 'GET', PTOKEN)).data || []; // sem esta leitura não se publica nada (evita repetidos)
+  if (feed.some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) { console.log('📌 Lembrete já publicado.'); return; }
+  const orig = feed.find(x => (x.message || '').startsWith(F.original) && x.permalink_url);
+  if (DRY) { console.log('🧪 Ensaio: publicaria o lembrete' + (orig ? ' com o álbum' : ' com a capa')); return; }
+  if (onde !== 'instagram') { let id = ''; if (orig) try { id = (await graph(`/${PAGE_ID}/feed`, { message: cap, link: orig.permalink_url }, 'POST', PTOKEN)).id; } catch (e) { console.log('ℹ️ Não deu para partilhar o álbum (' + safe(e.message).slice(0, 120) + '): vai a capa'); }
+    if (!id) id = (await graph(`/${PAGE_ID}/photos`, { url: `${F.lembrete}/00-capa.jpg`, caption: cap }, 'POST', PTOKEN)).id; console.log('📌 Facebook: lembrete ' + id); }
+  if (h >= F.desde + 3 && !process.env.BOT_YMD) return; // stories só na primeira volta, para nunca repetirem
+  const img = `${F.lembrete}/hoje-story.jpg`;
+  if (onde !== 'instagram') try { const f = await graph(`/${PAGE_ID}/photos`, { url: img, published: 'false' }, 'POST', PTOKEN); await graph(`/${PAGE_ID}/photo_stories`, { photo_id: f.id }, 'POST', PTOKEN); console.log('📱 Facebook: story do lembrete'); } catch (e) { console.log('ℹ️ Story no Facebook: ' + safe(e.message).slice(0, 140)); }
+  if (onde !== 'facebook' && IG_ID) try { const c = await graph(`/${IG_ID}/media`, { media_type: 'STORIES', image_url: img }); for (let i = 0; i < 15; i++) { if ((await graph(`/${c.id}`, { fields: 'status_code' }, 'GET')).status_code === 'FINISHED') break; await sleep(+process.env.BOT_POLL_MS || 4000); } await graph(`/${IG_ID}/media_publish`, { creation_id: c.id }); console.log('📱 Instagram: story do lembrete'); } catch (e) { console.log('ℹ️ Story no Instagram: ' + safe(e.message).slice(0, 140)); }
+}
 async function fotoEspecial(page) {
   const E = ESPECIAIS[hojeYMD()], F = E && E.foto, h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
-  if (!F || F.espera || (h < F.desde && !process.env.BOT_YMD)) return; if (F.album) return albumEspecial(page, F); const cap = await page.evaluate(F.cap); const dia = Date.now() - 20 * 3600e3;
+  if (!F || F.espera || (h < F.desde && !process.env.BOT_YMD)) return; if (F.album) return albumEspecial(page, F); if (F.lembrete) return lembreteEspecial(page, F, h); const cap = await page.evaluate(F.cap); const dia = Date.now() - 20 * 3600e3;
   if ((process.env.ONDE || 'ambos') !== 'facebook' && IG_ID) { const M = await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET'); if ((M.data || []).some(x => Date.parse(x.timestamp) > dia && (x.caption || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Instagram.');
     else if ((process.env.DRY_RUN === '1')) console.log('🧪 Ensaio: publicaria a foto especial no Instagram'); else { const c = await graph(`/${IG_ID}/media`, { image_url: F.url, caption: igCap(cap) }); for (let i = 0; i < 10; i++) { const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET'); if (st.status_code === 'FINISHED') break; await sleep(+process.env.BOT_POLL_MS || 5000); } console.log('📌 Instagram: foto especial ' + (await graph(`/${IG_ID}/media_publish`, { creation_id: c.id })).id); } }
   if ((process.env.ONDE || 'ambos') !== 'instagram') { const P = await fbPosts(8); if (P.some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) console.log('📌 Foto especial já publicada no Facebook.');
