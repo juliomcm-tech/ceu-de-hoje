@@ -94,7 +94,7 @@ function bindBackupMenu() { const b = $('#bkMenu'); if (!b) return; b.innerHTML 
 
 // ---------- Canvas: utilitários ----------
 function loadImg(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; setTimeout(() => res(null), 8000); }); }
-async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f))); } catch (e) { } }
+async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f)).concat(document.fonts.load('60px "Ceu Simbolos"', '\u264C'), LUA_PRONTA)); } catch (e) { } }
 const EMOJI_F = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 function newCanvas(W = 1080, H = 1350) { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d'), W, H]; }
 function brandFoot(ctx, W, H, y) { const b = (store.get('ceu_brand') || '').trim(); ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 26px Cinzel'; ctx.fillText(b || 'CÉU DE HOJE', W / 2, y || H - 52); ctx.textAlign = 'left'; }

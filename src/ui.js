@@ -9,7 +9,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 13:20';
+const APP_VERSION = '24.12.2026 00:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -63,7 +63,7 @@ function vLua() {
   }
   const D = lunarDay(ST.date), c = EL_COL[D.el][0];
   const nx = periodEvents(ST.date, dayStr(noonJd(ST.date) + 30), false).filter(e => e.type === 'lua' && e.jd > noonJd(ST.date)).slice(0, 3);
-  return `<div class="moonhero"><img src="${moonImg(D.e, 70)}" alt=""><h2>Lua em ${SIGN_IN[D.sign]}</h2><p>${D.ph} · ${Math.round(D.s.phase.illum * 100)}% iluminada${D.ingress ? `<br>entra em ${SIGN_IN[D.ingress.to]} às ${fmtHM(+D.ingress.time, city()[3])}` : ''}</p><span class="chip" style="--c:${c}">${D.type[0]}</span><small>Semear: ${D.type[1]}</small></div>
+  return `<div class="moonhero"><img src="${moonImg(D.e, 200)}" alt=""><h2>Lua em ${SIGN_IN[D.sign]}</h2><p>${D.ph} · ${Math.round(D.s.phase.illum * 100)}% iluminada${D.ingress ? `<br>entra em ${SIGN_IN[D.ingress.to]} às ${fmtHM(+D.ingress.time, city()[3])}` : ''}</p><span class="chip" style="--c:${c}">${D.type[0]}</span><small>Semear: ${D.type[1]}</small></div>
     <div class="box"><h3>📋 Guia de hoje</h3><div class="lg">${LUA_CATS.map(([k, ic, nm]) => { const v = luaGuide(ST.date)[k]; return `<button class="lgi" data-cat="${k}" style="--c:${LUA_COL[v]}"><span>${ic}</span><b>${nm}</b><em>${LUA_LBL[v]}</em></button>`; }).join('')}</div><p class="hint" style="text-align:left">Toca numa categoria para veres os melhores dias do mês.</p></div>
     ${fertBox()}
     ${calBox()}
@@ -685,7 +685,7 @@ function showTodayDlg(force) {
   $('#todayDlg').showModal(); return true;
 }
 
-function applyTheme() { const t = store.get('ceu_theme') || 'astral'; document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { astral: '#06061a', branco: '#f7f7fb', pink: '#fff0f5', menta: '#effaf5' }[t] || '#06061a'; }
+function applyTheme() { const t = store.get('ceu_theme') || 'astral'; document.documentElement.dataset.theme = t; document.documentElement.dataset.fundo = store.get('ceu_fundo') === '0' ? '0' : '1'; if (window.cosmosLiga) cosmosLiga(); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { astral: '#06061a', branco: '#f7f7fb', pink: '#fff0f5', menta: '#effaf5' }[t] || '#06061a'; }
 
 // ---------- Init ----------
 async function init() {
@@ -708,8 +708,8 @@ async function init() {
   pinUi();
   $('#pinSet').onclick = async () => { const v = $('#pinNew').value.trim(); if (!/^\d{4,6}$/.test(v)) { toast('O PIN tem de ter 4 a 6 números'); return; } await setPin(v); store.set('ceu_pinlen', String(v.length)); $('#pinNew').value = ''; pinUi(); toast('PIN guardado 🔒'); };
   $('#pinDel').onclick = async () => { await setPin(''); pinUi(); toast('PIN removido'); };
-  $('#themeSel').value = store.get('ceu_theme') || 'astral';
-  $('#themeSel').onchange = e => { store.set('ceu_theme', e.target.value); applyTheme(); };
+  $('#themeSel').value = (store.get('ceu_theme') || 'astral') === 'astral' && store.get('ceu_fundo') === '0' ? 'calmo' : store.get('ceu_theme') || 'astral';
+  $('#themeSel').onchange = e => { const v = e.target.value; store.set('ceu_theme', v === 'calmo' ? 'astral' : v); store.set('ceu_fundo', v === 'calmo' ? '0' : '1'); applyTheme(); };
   ST.pets = false; // começa sempre em Pessoas
   document.querySelectorAll('#who button').forEach(b => b.onclick = () => { ST.pets = b.dataset.w === 'a'; store.set('ceu_pets_mode', ST.pets ? '1' : '0'); render(); });
   document.querySelectorAll('.installBtn').forEach(b => { b.onclick = doInstall; b.hidden = isStandalone(); });
@@ -749,3 +749,10 @@ async function init() {
   }
 }
 init();
+
+// ---- universo vivo: nebulosa ao fundo, duas camadas de estrelas em profundidade e um véu que escurece ao descer, para se ler bem ----
+(() => { const C = document.getElementById('cosmos'); if (!C) return; const im = C.querySelector('img'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, claro = () => /branco|pink|menta/.test(document.documentElement.dataset.theme || '') || document.documentElement.dataset.fundo === '0'; im.onload = () => im.classList.add('on'); window.cosmosLiga = () => { if (!claro() && !im.src) im.src = 'ceu/nebulosa.webp'; }; cosmosLiga();
+  const T = 420, ceu = (n, a, b, sem) => { const c = document.createElement('canvas'); c.width = c.height = T * 2; const x = c.getContext('2d'); let s = sem; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const X = R() * T * 2, Y = R() * T * 2, m = Math.pow(R(), 5), r = a + b * m; x.globalAlpha = .35 + .65 * m; x.fillStyle = R() < .25 ? '#ffe2b0' : R() < .5 ? '#cfe0ff' : '#fff'; if (m > .55) { const g = x.createRadialGradient(X, Y, 0, X, Y, r * 5); g.addColorStop(0, x.fillStyle); g.addColorStop(.18, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); const f = x.fillStyle; x.fillStyle = g; x.fillRect(X - r * 5, Y - r * 5, r * 10, r * 10); x.fillStyle = f; } x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); } return `url(${c.toDataURL()})`; };
+  const L = [...C.querySelectorAll('.s')], F = C.querySelector('.f'); [[70, .7, 1.5, 77], [26, 1, 2.6, 991]].forEach(([n, a, b, k], i) => { const e = L[i].firstChild; e.style.backgroundImage = ceu(n, a, b, k); e.style.backgroundSize = `${T}px ${T}px`; });
+  let gx = 0, gy = 0, tx = 0, ty = 0, pend = false; const pinta = () => { pend = false; if (claro()) return; const y = scrollY; gx += (tx - gx) * .12; gy += (ty - gy) * .12; F.style.transform = `translate3d(${gx * 8}px,${-Math.min(y * .05, innerHeight * .055) + gy * 6}px,0)`; L[0].style.transform = `translate3d(${gx * 14}px,${-(y * .10 % T) + gy * 10}px,0)`; L[1].style.transform = `translate3d(${gx * 24}px,${-(y * .22 % T) + gy * 18}px,0)`; C.style.setProperty('--veu', Math.min(1, .5 + y / 620)); if (Math.abs(tx - gx) + Math.abs(ty - gy) > .01) pede(); }, pede = () => { if (!pend) { pend = true; requestAnimationFrame(pinta); } };
+  addEventListener('scroll', pede, { passive: true }); if (!calmo) addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 32)); pede(); }, { passive: true }); pinta(); })();

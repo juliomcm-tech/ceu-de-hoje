@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#06061a;--ink:#eeedff;--mute:#9293c4;--line:#25285a;--card:var(--card);--gold:#f2c76e;--gold2:#ffe3a3;--sym:"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{--bg:#06061a;--ink:#eeedff;--mute:#9293c4;--line:#25285a;--card:rgba(15,13,46,.70);--gold:#f2c76e;--gold2:#ffe3a3;--sym:"Ceu Simbolos","Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
@@ -315,9 +315,22 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 .advs .cap{fill:#fff;opacity:0;animation:advcap 2.6s ease-out forwards}.advs.lock .cap{fill:rgba(255,255,255,.7)}
 @keyframes advcap{to{opacity:.95}}
 .advcard{background:rgba(255,255,255,.08);border:1px solid rgba(242,199,110,.4);border-radius:18px;padding:14px;margin:0 4px 6px}.advcard small{color:var(--gold2);font-weight:700}.advcard h3{margin:6px 0 8px;font-family:"Cormorant Garamond";font-size:24px;line-height:1.2}.advt{margin:0 0 10px;font-size:14px}
+@font-face{font-family:"Ceu Simbolos";src:url(data:font/woff2;base64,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) format("woff2");font-display:swap;unicode-range:U+2648-2653,U+FE0E}
+#cosmos{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#05061a;contain:strict;pointer-events:none}
+#cosmos .f{position:absolute;inset:-4% -5% -10%;will-change:transform}#cosmos img{width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity 1.2s;animation:cosm 80s ease-in-out infinite alternate}#cosmos img.on{opacity:1}
+@keyframes cosm{0%{transform:scale(1.02) translate3d(-1.2%,0,0)}100%{transform:scale(1.12) translate3d(1.6%,-1.4%,0)}}
+#cosmos .s{position:absolute;inset:-420px -30px;will-change:transform}#cosmos .s i{position:absolute;inset:0;animation:cint 5s ease-in-out infinite alternate}#cosmos .s2 i{animation-duration:7.5s;animation-delay:-3s}@keyframes cint{0%{opacity:.5}100%{opacity:1}}
+#cosmos .v{position:absolute;inset:0;background:linear-gradient(#05061a88,#05061a99 45%,#05061ad9);opacity:var(--veu,.25)}
+#cosmos .c{position:absolute;top:9%;left:70%;width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;transform:rotate(152deg);animation:cad 17s linear 6s infinite}@keyframes cad{0%,95%{opacity:0;transform:translate(0,0) rotate(152deg)}96%{opacity:1}100%{opacity:0;transform:translate(-340px,180px) rotate(152deg)}}
+html:not([data-theme]) body,[data-theme=astral] body{background:transparent}html:not([data-theme]),[data-theme=astral]{--mute:#bdbce6;--soft:#1a1848c4;--barbg:linear-gradient(#06061aeb,#06061ab0 70%,#06061a00)}
+html:not([data-theme]) #view>*,[data-theme=astral] #view>*{text-shadow:0 1px 3px #05061ad0,0 0 14px #05061a99}html:not([data-theme]) .btn.main,[data-theme=astral] .btn.main,html:not([data-theme]) dialog,[data-theme=astral] dialog{text-shadow:none}[data-theme=branco] #cosmos,[data-theme=pink] #cosmos,[data-theme=menta] #cosmos,[data-fundo="0"] #cosmos{display:none}[data-fundo="0"][data-theme=astral] body{background:var(--bodybg)!important}
+@media (prefers-reduced-motion:reduce){#cosmos *{animation:none!important}#cosmos .c{display:none}}
+.gl,.pg,.li .g,.bg,.now>span,.hr .g,.trio b,.pet .g{text-shadow:0 0 14px color-mix(in srgb,currentColor 55%,transparent)}
+.moonhero img{width:176px!important;height:176px!important;filter:drop-shadow(0 0 26px rgba(255,240,205,.42))}
 </style>
 </head>
 <body>
+<div id="cosmos" aria-hidden="true"><div class="f"><img alt="" decoding="async"></div><div class="s s1"><i></i></div><div class="s s2"><i></i></div><div class="v"></div><div class="c"></div></div>
 <div class="app">
   <header class="bar">
     <div class="brandrow"><div class="brandl"><h1>CÉU DE HOJE</h1><button id="soulTop" class="soulTop" aria-label="A minha Carta da Alma" title="A minha Carta da Alma">💫</button></div><div class="acts"><button class="icon" id="advBtn" aria-label="Céu do Advento" hidden>🎄</button><button class="icon" id="fesBtn" aria-label="Postal de Natal" hidden>🎁</button><button class="icon" id="shareBtn" aria-label="Partilhar"></button><button class="icon" data-open="menu" aria-label="Menu">⚙</button></div></div>
@@ -349,7 +362,7 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 <dialog id="menu">
   <h2>Definições</h2>
   <div class="box"><h3>📲 Instalar como app</h3><p>Fica com ícone no ecrã e abre como uma app, mesmo sem internet. Usa o <b>Chrome</b>.</p><button class="btn main installBtn" style="width:100%">Instalar agora</button><div id="installHelp"></div></div>
-  <div class="box"><h3>🎨 Cores</h3><select id="themeSel"><option value="astral">🌌 Astral (original)</option><option value="branco">🤍 Branco</option><option value="pink">🌸 Rosa</option><option value="menta">🌿 Menta</option></select></div>
+  <div class="box"><h3>🎨 Cores</h3><select id="themeSel"><option value="astral">🌌 Astral, com universo</option><option value="calmo">🌑 Astral simples</option><option value="branco">🤍 Branco</option><option value="pink">🌸 Rosa</option><option value="menta">🌿 Menta</option></select></div>
   <div class="box"><h3>🔒 PIN de entrada</h3><p id="pinState" style="margin:0 0 6px"></p><div class="drow"><input type="password" id="pinNew" inputmode="numeric" maxlength="6" placeholder="4 a 6 números"><button class="btn main" id="pinSet">Guardar</button></div><button class="btn" id="pinDel" style="width:100%;margin-top:6px">Tirar o PIN</button><p class="note">Opcional. Protege o teu espaço e o diário neste telemóvel.</p></div>
   <div class="box"><h3>💾 Cópia de segurança</h3><div id="bkMenu"></div></div>
   <div id="pushMenu"></div>
@@ -1006,7 +1019,7 @@ const ST = { bookView: store.get('ceu_bookview') || '', colView: store.get('ceu_
 const TYPE_MODES = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'] };
 let DL = null;
 try { if (window.claude && claude.use) claude.use('downloads').then(x => { DL = x; }).catch(() => { }); } catch (e) { }
-const SYMF = '"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif';
+const SYMF = '"Ceu Simbolos","Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif';
 const VS = '︎';
 const city = () => CITIES[ST.city] || CITIES[0];
 
@@ -1070,7 +1083,13 @@ function wheel(ctx, cx, cy, R, alpha) {
   for (let i = 0; i < 12; i++) { const a = (i * 30 - 75) * Math.PI / 180, a2 = (i * 30 - 90) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(cx + R * .82 * Math.cos(a2), cy + R * .82 * Math.sin(a2)); ctx.lineTo(cx + R * Math.cos(a2), cy + R * Math.sin(a2)); ctx.stroke(); ctx.fillText(SIGNS[i].g + VS, cx + R * .91 * Math.cos(a), cy + R * .91 * Math.sin(a)); }
   ctx.restore(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }
-function drawMoon(ctx, cx, cy, r, e) {
+// Lua fotográfica com a fase certa: luz calculada em cada ponto da esfera, com o terminador suave
+const LUA_IMG = new Image(), LUA_C = {}; let LUA_D = null; const LUA_PRONTA = new Promise(r => { LUA_IMG.addEventListener('load', () => setTimeout(r, 0)); LUA_IMG.addEventListener('error', r); setTimeout(r, 2500); }); LUA_IMG.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 480; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(LUA_IMG, 0, 0, 480, 480); try { LUA_D = x.getImageData(0, 0, 480, 480).data; if (typeof render === 'function' && document.querySelector('.moonhero')) render(); } catch (e) { } }; LUA_IMG.src = 'ceu/lua.webp';
+function luaFase(R, e) { const k = R + '|' + Math.round(e); if (LUA_C[k]) return LUA_C[k]; const N = R * 2, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), I = x.createImageData(N, N), o = I.data, D = LUA_D, a = Math.round(e) * D2R, sx = Math.sin(a), sz = -Math.cos(a), q = 480 / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + .5) / R - 1, v = (j + .5) / R - 1, r2 = u * u + v * v; if (r2 >= 1) continue; const l = u * sx + Math.sqrt(1 - r2) * sz; let t = (l + .05) / .30; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t); const p = ((j * q | 0) * 480 + (i * q | 0)) * 4, w = (j * N + i) * 4, b = .075 * (1 - t); o[w] = D[p] * (t * 1.06 + b * .8); o[w + 1] = D[p + 1] * (t * 1.03 + b * .9); o[w + 2] = D[p + 2] * (t * .97 + b * 1.5); o[w + 3] = Math.min(1, (1 - Math.sqrt(r2)) * R) * 255; }
+  x.putImageData(I, 0, 0); return LUA_C[k] = c; }
+function drawMoon(ctx, cx, cy, r, e) { if (LUA_D) { const R = Math.max(12, Math.round(r)); ctx.drawImage(luaFase(R, ((e % 360) + 360) % 360), cx - r, cy - r, r * 2, r * 2); return; } return drawMoonPlana(ctx, cx, cy, r, e); }
+function drawMoonPlana(ctx, cx, cy, r, e) {
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
   ctx.fillStyle = '#1c1e40'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
   const lit = '#f6f1dc', waxing = e < 180, crescent = Math.cos(e * D2R) > 0;
@@ -3076,7 +3095,7 @@ function bindBackupMenu() { const b = $('#bkMenu'); if (!b) return; b.innerHTML 
 
 // ---------- Canvas: utilitários ----------
 function loadImg(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; setTimeout(() => res(null), 8000); }); }
-async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f))); } catch (e) { } }
+async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f)).concat(document.fonts.load('60px "Ceu Simbolos"', '\u264C'), LUA_PRONTA)); } catch (e) { } }
 const EMOJI_F = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 function newCanvas(W = 1080, H = 1350) { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d'), W, H]; }
 function brandFoot(ctx, W, H, y) { const b = (store.get('ceu_brand') || '').trim(); ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 26px Cinzel'; ctx.fillText(b || 'CÉU DE HOJE', W / 2, y || H - 52); ctx.textAlign = 'left'; }
@@ -8058,7 +8077,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '22.12.2026 13:20';
+const APP_VERSION = '24.12.2026 00:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -8112,7 +8131,7 @@ function vLua() {
   }
   const D = lunarDay(ST.date), c = EL_COL[D.el][0];
   const nx = periodEvents(ST.date, dayStr(noonJd(ST.date) + 30), false).filter(e => e.type === 'lua' && e.jd > noonJd(ST.date)).slice(0, 3);
-  return `<div class="moonhero"><img src="${moonImg(D.e, 70)}" alt=""><h2>Lua em ${SIGN_IN[D.sign]}</h2><p>${D.ph} · ${Math.round(D.s.phase.illum * 100)}% iluminada${D.ingress ? `<br>entra em ${SIGN_IN[D.ingress.to]} às ${fmtHM(+D.ingress.time, city()[3])}` : ''}</p><span class="chip" style="--c:${c}">${D.type[0]}</span><small>Semear: ${D.type[1]}</small></div>
+  return `<div class="moonhero"><img src="${moonImg(D.e, 200)}" alt=""><h2>Lua em ${SIGN_IN[D.sign]}</h2><p>${D.ph} · ${Math.round(D.s.phase.illum * 100)}% iluminada${D.ingress ? `<br>entra em ${SIGN_IN[D.ingress.to]} às ${fmtHM(+D.ingress.time, city()[3])}` : ''}</p><span class="chip" style="--c:${c}">${D.type[0]}</span><small>Semear: ${D.type[1]}</small></div>
     <div class="box"><h3>📋 Guia de hoje</h3><div class="lg">${LUA_CATS.map(([k, ic, nm]) => { const v = luaGuide(ST.date)[k]; return `<button class="lgi" data-cat="${k}" style="--c:${LUA_COL[v]}"><span>${ic}</span><b>${nm}</b><em>${LUA_LBL[v]}</em></button>`; }).join('')}</div><p class="hint" style="text-align:left">Toca numa categoria para veres os melhores dias do mês.</p></div>
     ${fertBox()}
     ${calBox()}
@@ -8734,7 +8753,7 @@ function showTodayDlg(force) {
   $('#todayDlg').showModal(); return true;
 }
 
-function applyTheme() { const t = store.get('ceu_theme') || 'astral'; document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { astral: '#06061a', branco: '#f7f7fb', pink: '#fff0f5', menta: '#effaf5' }[t] || '#06061a'; }
+function applyTheme() { const t = store.get('ceu_theme') || 'astral'; document.documentElement.dataset.theme = t; document.documentElement.dataset.fundo = store.get('ceu_fundo') === '0' ? '0' : '1'; if (window.cosmosLiga) cosmosLiga(); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = { astral: '#06061a', branco: '#f7f7fb', pink: '#fff0f5', menta: '#effaf5' }[t] || '#06061a'; }
 
 // ---------- Init ----------
 async function init() {
@@ -8757,8 +8776,8 @@ async function init() {
   pinUi();
   $('#pinSet').onclick = async () => { const v = $('#pinNew').value.trim(); if (!/^\d{4,6}$/.test(v)) { toast('O PIN tem de ter 4 a 6 números'); return; } await setPin(v); store.set('ceu_pinlen', String(v.length)); $('#pinNew').value = ''; pinUi(); toast('PIN guardado 🔒'); };
   $('#pinDel').onclick = async () => { await setPin(''); pinUi(); toast('PIN removido'); };
-  $('#themeSel').value = store.get('ceu_theme') || 'astral';
-  $('#themeSel').onchange = e => { store.set('ceu_theme', e.target.value); applyTheme(); };
+  $('#themeSel').value = (store.get('ceu_theme') || 'astral') === 'astral' && store.get('ceu_fundo') === '0' ? 'calmo' : store.get('ceu_theme') || 'astral';
+  $('#themeSel').onchange = e => { const v = e.target.value; store.set('ceu_theme', v === 'calmo' ? 'astral' : v); store.set('ceu_fundo', v === 'calmo' ? '0' : '1'); applyTheme(); };
   ST.pets = false; // começa sempre em Pessoas
   document.querySelectorAll('#who button').forEach(b => b.onclick = () => { ST.pets = b.dataset.w === 'a'; store.set('ceu_pets_mode', ST.pets ? '1' : '0'); render(); });
   document.querySelectorAll('.installBtn').forEach(b => { b.onclick = doInstall; b.hidden = isStandalone(); });
@@ -8798,6 +8817,13 @@ async function init() {
   }
 }
 init();
+
+// ---- universo vivo: nebulosa ao fundo, duas camadas de estrelas em profundidade e um véu que escurece ao descer, para se ler bem ----
+(() => { const C = document.getElementById('cosmos'); if (!C) return; const im = C.querySelector('img'), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, claro = () => /branco|pink|menta/.test(document.documentElement.dataset.theme || '') || document.documentElement.dataset.fundo === '0'; im.onload = () => im.classList.add('on'); window.cosmosLiga = () => { if (!claro() && !im.src) im.src = 'ceu/nebulosa.webp'; }; cosmosLiga();
+  const T = 420, ceu = (n, a, b, sem) => { const c = document.createElement('canvas'); c.width = c.height = T * 2; const x = c.getContext('2d'); let s = sem; const R = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const X = R() * T * 2, Y = R() * T * 2, m = Math.pow(R(), 5), r = a + b * m; x.globalAlpha = .35 + .65 * m; x.fillStyle = R() < .25 ? '#ffe2b0' : R() < .5 ? '#cfe0ff' : '#fff'; if (m > .55) { const g = x.createRadialGradient(X, Y, 0, X, Y, r * 5); g.addColorStop(0, x.fillStyle); g.addColorStop(.18, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); const f = x.fillStyle; x.fillStyle = g; x.fillRect(X - r * 5, Y - r * 5, r * 10, r * 10); x.fillStyle = f; } x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); } return `url(${c.toDataURL()})`; };
+  const L = [...C.querySelectorAll('.s')], F = C.querySelector('.f'); [[70, .7, 1.5, 77], [26, 1, 2.6, 991]].forEach(([n, a, b, k], i) => { const e = L[i].firstChild; e.style.backgroundImage = ceu(n, a, b, k); e.style.backgroundSize = `${T}px ${T}px`; });
+  let gx = 0, gy = 0, tx = 0, ty = 0, pend = false; const pinta = () => { pend = false; if (claro()) return; const y = scrollY; gx += (tx - gx) * .12; gy += (ty - gy) * .12; F.style.transform = `translate3d(${gx * 8}px,${-Math.min(y * .05, innerHeight * .055) + gy * 6}px,0)`; L[0].style.transform = `translate3d(${gx * 14}px,${-(y * .10 % T) + gy * 10}px,0)`; L[1].style.transform = `translate3d(${gx * 24}px,${-(y * .22 % T) + gy * 18}px,0)`; C.style.setProperty('--veu', Math.min(1, .5 + y / 620)); if (Math.abs(tx - gx) + Math.abs(ty - gy) > .01) pede(); }, pede = () => { if (!pend) { pend = true; requestAnimationFrame(pinta); } };
+  addEventListener('scroll', pede, { passive: true }); if (!calmo) addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 32)); pede(); }, { passive: true }); pinta(); })();
 
 </script>
 </body>

@@ -7,7 +7,7 @@ const ST = { bookView: store.get('ceu_bookview') || '', colView: store.get('ceu_
 const TYPE_MODES = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'] };
 let DL = null;
 try { if (window.claude && claude.use) claude.use('downloads').then(x => { DL = x; }).catch(() => { }); } catch (e) { }
-const SYMF = '"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif';
+const SYMF = '"Ceu Simbolos","Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif';
 const VS = '︎';
 const city = () => CITIES[ST.city] || CITIES[0];
 
@@ -71,7 +71,13 @@ function wheel(ctx, cx, cy, R, alpha) {
   for (let i = 0; i < 12; i++) { const a = (i * 30 - 75) * Math.PI / 180, a2 = (i * 30 - 90) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(cx + R * .82 * Math.cos(a2), cy + R * .82 * Math.sin(a2)); ctx.lineTo(cx + R * Math.cos(a2), cy + R * Math.sin(a2)); ctx.stroke(); ctx.fillText(SIGNS[i].g + VS, cx + R * .91 * Math.cos(a), cy + R * .91 * Math.sin(a)); }
   ctx.restore(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 }
-function drawMoon(ctx, cx, cy, r, e) {
+// Lua fotográfica com a fase certa: luz calculada em cada ponto da esfera, com o terminador suave
+const LUA_IMG = new Image(), LUA_C = {}; let LUA_D = null; const LUA_PRONTA = new Promise(r => { LUA_IMG.addEventListener('load', () => setTimeout(r, 0)); LUA_IMG.addEventListener('error', r); setTimeout(r, 2500); }); LUA_IMG.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 480; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(LUA_IMG, 0, 0, 480, 480); try { LUA_D = x.getImageData(0, 0, 480, 480).data; if (typeof render === 'function' && document.querySelector('.moonhero')) render(); } catch (e) { } }; LUA_IMG.src = 'ceu/lua.webp';
+function luaFase(R, e) { const k = R + '|' + Math.round(e); if (LUA_C[k]) return LUA_C[k]; const N = R * 2, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), I = x.createImageData(N, N), o = I.data, D = LUA_D, a = Math.round(e) * D2R, sx = Math.sin(a), sz = -Math.cos(a), q = 480 / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + .5) / R - 1, v = (j + .5) / R - 1, r2 = u * u + v * v; if (r2 >= 1) continue; const l = u * sx + Math.sqrt(1 - r2) * sz; let t = (l + .05) / .30; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t); const p = ((j * q | 0) * 480 + (i * q | 0)) * 4, w = (j * N + i) * 4, b = .075 * (1 - t); o[w] = D[p] * (t * 1.06 + b * .8); o[w + 1] = D[p + 1] * (t * 1.03 + b * .9); o[w + 2] = D[p + 2] * (t * .97 + b * 1.5); o[w + 3] = Math.min(1, (1 - Math.sqrt(r2)) * R) * 255; }
+  x.putImageData(I, 0, 0); return LUA_C[k] = c; }
+function drawMoon(ctx, cx, cy, r, e) { if (LUA_D) { const R = Math.max(12, Math.round(r)); ctx.drawImage(luaFase(R, ((e % 360) + 360) % 360), cx - r, cy - r, r * 2, r * 2); return; } return drawMoonPlana(ctx, cx, cy, r, e); }
+function drawMoonPlana(ctx, cx, cy, r, e) {
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
   ctx.fillStyle = '#1c1e40'; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
   const lit = '#f6f1dc', waxing = e < 180, crescent = Math.cos(e * D2R) > 0;
