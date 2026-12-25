@@ -6498,6 +6498,8 @@ const fesPostCap = () => `💫 Prepara-te para ${fesYear()}: entra em grande, co
 const fesPostLeg = i => `${SIGNS[i].g} ${SIGNS[i].n}, entra em ${fesYear()} com algo ${FES_ANO[i][0]}: chama ${FES_CHAMA[i]} ✨\n\n💡 Ideias simples: ${FES_IDEIA[i]}.\n\nFaz o teu cartão em ceudehoje.com/postal`;
 const fesPostLegAgua = () => `🌊 Azul-água, a cor do ano ${fesYear()} para todos\n\n${FES_IDEIA_AGUA.map(([e, h, t]) => `${e} ${h}: ${t}`).join('\n')}`;
 const FES_DES = { natal: [['noite', '🌙 Noite estrelada', fesNoite, 17], ['bola', '🎄 Bola de Natal', fesBola, 16]], ano: [['fogo', '🎆 Enviar um postal', fesFogo, 19], ['cor', '🎨 A minha cor', fesCor, 15]] };
+// os postais têm as suas próprias cores: não mudam com o tema da app
+Object.values(FES_DES).flat().forEach(d => { const f = d[2]; d[2] = (x, ...a) => { x.__noTheme = true; return f(x, ...a); }; });
 function fesMsg(kind, si) { return kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si]; }
 function fesCap(kind, si) { if (si < 0) return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ✨\n\n💌 Faz o teu postal de Ano Novo em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal em ${APP_URL}postal`; return kind === 'ano' ? `🥂 Feliz ${fesYear()}! ${SIGNS[si].g} ${SIGNS[si].n}: entra no ano de azul-água e laranja, com um toque ${FES_ANO[si][0]}. O ritual: ${FES_ANO[si][3]}\n\n✨ Faz o teu postal em ${APP_URL}postal` : `🎄 Feliz Natal! ✨\n\n💌 Faz o teu postal de Natal com o signo de quem gostas em ${APP_URL}postal`; }
 function fesCorCap(si) { const yr = fesYear(); return si >= 0 ? `🎨 ${SIGNS[si].g} ${SIGNS[si].n}: vou entrar em ${yr} com algo ${FES_ANO[si][0]}, que chama ${FES_CHAMA[si]}. ✨\n\nQual é a tua cor? ${APP_URL}postal` : `🎨 As cores de ${yr}: azul-água e laranja.\n\nVê a cor do teu signo: ${APP_URL}postal`; }
@@ -6612,7 +6614,7 @@ const PAR_MSGS = {
 const PAR_IMG = {}; let PAR_IMGP = null;
 function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
 const PAR_LETRA = '"Ceu Letra","Cormorant Garamond",serif';
-const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); f(c.getContext('2d')); return c; };
+const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const x = c.getContext('2d'); x.__noTheme = true; /* cores próprias, iguais em todos os temas */ f(x); return c; };
 const PAR_SPR = {}; const parSpr = (k, f) => PAR_SPR[k] || (PAR_SPR[k] = f());
 // brilho redondo já desenhado uma vez (leve no telemóvel)
 const parGlow = (rgb) => parSpr('g' + rgb, () => parMk(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(.25, `rgba(${rgb},.45)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
@@ -6680,7 +6682,7 @@ function parTexto(st) {
 }
 const parDur = st => Math.max(13, Math.min(18, 3.6 + parTexto(st).linhas.length * 1.2 + 7));
 function parFrame(x, t, st) {
-  const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.save(); D[1](x, t, T, st);
+  const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.__noTheme = true; x.save(); D[1](x, t, T, st);
   { const g = x.createLinearGradient(0, 1700, 0, 1920); g.addColorStop(0, `rgba(${D[3]},0)`); g.addColorStop(1, `rgba(${D[3]},.75)`); x.fillStyle = g; x.fillRect(0, 1700, 1080, 220); }
   x.drawImage(X.topo, 0, X.y0 - 40);
   // o nome escreve-se da esquerda para a direita, com um brilho na ponta
@@ -8212,7 +8214,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '25.12.2026 10:45';
+const APP_VERSION = '25.12.2026 11:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;

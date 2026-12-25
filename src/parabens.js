@@ -20,7 +20,7 @@ const PAR_MSGS = {
 const PAR_IMG = {}; let PAR_IMGP = null;
 function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
 const PAR_LETRA = '"Ceu Letra","Cormorant Garamond",serif';
-const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); f(c.getContext('2d')); return c; };
+const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const x = c.getContext('2d'); x.__noTheme = true; /* cores próprias, iguais em todos os temas */ f(x); return c; };
 const PAR_SPR = {}; const parSpr = (k, f) => PAR_SPR[k] || (PAR_SPR[k] = f());
 // brilho redondo já desenhado uma vez (leve no telemóvel)
 const parGlow = (rgb) => parSpr('g' + rgb, () => parMk(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(.25, `rgba(${rgb},.45)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
@@ -88,7 +88,7 @@ function parTexto(st) {
 }
 const parDur = st => Math.max(13, Math.min(18, 3.6 + parTexto(st).linhas.length * 1.2 + 7));
 function parFrame(x, t, st) {
-  const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.save(); D[1](x, t, T, st);
+  const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.__noTheme = true; x.save(); D[1](x, t, T, st);
   { const g = x.createLinearGradient(0, 1700, 0, 1920); g.addColorStop(0, `rgba(${D[3]},0)`); g.addColorStop(1, `rgba(${D[3]},.75)`); x.fillStyle = g; x.fillRect(0, 1700, 1080, 220); }
   x.drawImage(X.topo, 0, X.y0 - 40);
   // o nome escreve-se da esquerda para a direita, com um brilho na ponta
