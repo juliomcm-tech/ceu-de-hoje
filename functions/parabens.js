@@ -8,6 +8,7 @@ export async function onRequest({ request, env }) {
     .on('title', { element(e) { e.setInnerContent(`${title} · Céu de Hoje`); } })
     .on('meta[name="description"]', set(desc)).on('meta[property="og:title"]', set(title)).on('meta[property="og:description"]', set(desc))
     .on('meta[property="og:url"]', set('https://ceudehoje.com/parabens')).on('meta[property="og:image"]', set(img)).on('meta[name="twitter:image"]', set(img)).on('meta[property="og:image:alt"]', set(title))
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', 'https://ceudehoje.com/parabens'); } })
     .transform(page);
   const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300');
   return new Response(out.body, { status: 200, headers: h });

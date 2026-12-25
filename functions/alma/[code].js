@@ -29,6 +29,6 @@ export async function onRequest({ request, env }) {
     .on('meta[property="og:url"]', set(canon))
     .on('meta[property="og:image:alt"]', set(`A Carta da Alma de ${first}`))
     .transform(page);
-  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300');
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300'); h.set('X-Robots-Tag', 'noindex'); // as cartas das pessoas não aparecem no Google
   return new Response(out.body, { status: 200, headers: h });
 }
