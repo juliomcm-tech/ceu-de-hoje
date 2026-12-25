@@ -1,6 +1,6 @@
 // Céu de Hoje — funciona sem rede e avisa dos aniversários
-const CACHE = 'ceu-v191';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png', './mp4-muxer.min.js', './privacidade.html', './ceu/nebulosa.webp', './ceu/lua.webp'];
+const CACHE = 'ceu-v192';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png', './mp4-muxer.min.js', './privacidade.html', './ceu/nebulosa.webp', './ceu/lua.webp', './icones/top.webp', './icones/pares.webp', './icones/lua.webp', './icones/anos.webp', './icones/horas.webp', './icones/eu.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'ceu-data').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

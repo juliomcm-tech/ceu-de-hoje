@@ -9,7 +9,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '25.12.2026 11:15';
+const APP_VERSION = '25.12.2026 11:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -39,7 +39,7 @@ function vPares() {
   const PR = pairsDay(ST.date, ST.modern);
   const me = P.get(), mySi = me && me.d ? profSign(me) : 0, sOpt = sel => SIGNS.map((s, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${s.n}</option>`).join('');
   const pa = ST.pkA ?? mySi, pb = ST.pkB ?? 4, sb = (side, i) => `<button class="spk" data-side="${side}" style="--c:${elc(SIGNS[i])}"><span>${G(SIGNS[i].g)}</span><b>${SIGNS[i].n}</b><i>▾</i></button>`;
-  let h = `<div class="pickbox"><div class="pick2">${sb('A', pa)}<em>💞</em>${sb('B', pb)}</div><div class="pick2 names"><input type="text" id="nmA" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmA ?? (me && me.name ? me.name.split(' ')[0] : ''))}"><em>🔤</em><input type="text" id="nmB" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmB || '')}"></div><button class="btn main" id="pkGo">💞 Ver compatibilidade</button><p class="note">Escolhe os signos e, se quiseres, escreve os nomes: vês a ligação pelos dois.</p></div><h2 class="vt">💞 Quem combina hoje</h2>`;
+  let h = `<div class="pickbox"><div class="pick2">${sb('A', pa)}<em>💞</em>${sb('B', pb)}</div><div class="pick2 names"><input type="text" id="nmA" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmA ?? (me && me.name ? me.name.split(' ')[0] : ''))}"><em>🔤</em><input type="text" id="nmB" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmB || '')}"></div><button class="btn main" id="pkGo">💞 Ver compatibilidade</button><p class="note">Escolhe os signos e, se quiseres, escreve os nomes: vês a ligação pelos dois.</p></div><h2 class="vt">${PIC('pares')} Quem combina hoje</h2>`;
   PR.top.forEach((p, i) => h += `<div class="pair r${i + 1}" data-a="${p.a}" data-b="${p.b}"><div class="pg"><span style="color:${elc(SIGNS[p.a])}">${G(SIGNS[p.a].g)}</span><b>${p.score}%</b><span style="color:${elc(SIGNS[p.b])}">${G(SIGNS[p.b].g)}</span></div><div class="pn">${SIGNS[p.a].n} + ${SIGNS[p.b].n}</div><small>${cap1(PAIR_TXT[p.k])}</small><span class="open">Ver tudo ›</span></div>`);
   h += `<div class="warn">Paciência hoje: ${G(SIGNS[PR.worst.a].g)} ${SIGNS[PR.worst.a].n} + ${G(SIGNS[PR.worst.b].g)} ${SIGNS[PR.worst.b].n} (${PR.worst.score}%)</div>`;
   h += `<h2 class="vt">O par ideal de cada signo</h2><div class="list">`;
@@ -52,7 +52,7 @@ function vLua() {
     const [y0, m0] = dParts(ST.date), [a, b] = periodRange(ST.date, 'mes'), days = daysIn(a, b), first = (new Date(Date.UTC(y0, m0 - 1, 1)).getUTCDay() + 6) % 7;
     const evs = periodEvents(a, b, false).filter(e => e.type === 'lua');
     const cat = ST.luaCat || 'cabelo', G2 = days.map(d => luaGuide(d)[cat]);
-    let h = `<h2 class="vt">🌙 Calendário lunar · ${cap1(MESES[m0 - 1])}</h2><div class="chips">${LUA_CATS.map(([k, ic, nm]) => `<button class="qchip${k === cat ? ' on' : ''}" data-cat="${k}">${ic} ${nm.replace(' (tradição)', '')}</button>`).join('')}</div>
+    let h = `<h2 class="vt">${PIC('lua')} Calendário lunar · ${cap1(MESES[m0 - 1])}</h2><div class="chips">${LUA_CATS.map(([k, ic, nm]) => `<button class="qchip${k === cat ? ' on' : ''}" data-cat="${k}">${ic} ${nm.replace(' (tradição)', '')}</button>`).join('')}</div>
       <div class="box"><p><b>${LUA_CATS.find(c => c[0] === cat)[1]} Melhores dias:</b> ${days.filter((d, i) => G2[i] >= 3).map(d => +d.slice(8)).join(', ') || '—'}<br><span style="color:var(--mute)">Bons: ${days.filter((d, i) => G2[i] === 2).map(d => +d.slice(8)).join(', ') || '—'}</span></p><p class="hint" style="text-align:left;margin:4px 0 0">${LUA_WHY[cat]}</p></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<span class="wd">${d}</span>`).join('')}`;
     for (let i = 0; i < first; i++) h += '<span></span>';
     days.forEach(d => { const D = lunarDay(d), ev = evs.find(e => dayStr(e.jd) === d && (e.kind === 'nova' || e.kind === 'cheia')); const gv = luaGuide(d)[cat]; h += `<span class="cd${d === todayStr() ? ' today' : ''}${gv >= 3 ? ' top' : gv === 2 ? ' ok' : gv === 0 ? ' no' : ''}" style="--c:${EL_COL[D.el][0]}"><b>${+d.slice(8)}</b><img src="${moonImg(D.e, 14)}" alt="">${D.hairGood ? '<i>✂</i>' : ''}${ev ? `<em>${ev.eclipse ? 'eclipse' : ev.kind}</em>` : ''}</span>`; });
@@ -76,7 +76,7 @@ function vLua() {
 function vHoras() {
   const ci = city(), PH = planetaryHours(ST.date, ci); if (!PH) return '<p class="hint">Sem nascer do sol nesta data e cidade.</p>';
   const now = Date.now(), cur = PH.hours.find(h => now >= h.start && now < h.end);
-  let h = `<h2 class="vt">⏳ Horas planetárias</h2><p class="sub2">${ci[0]} · ☀️ ${fmtHM(PH.rise, ci[3])} · 🌇 ${fmtHM(PH.set, ci[3])} · dia de ${PL[PH.ruler].n} ${G(PL[PH.ruler].g)}</p>`;
+  let h = `<h2 class="vt">${PIC('horas')} Horas planetárias</h2><p class="sub2">${ci[0]} · ☀️ ${fmtHM(PH.rise, ci[3])} · 🌇 ${fmtHM(PH.set, ci[3])} · dia de ${PL[PH.ruler].n} ${G(PL[PH.ruler].g)}</p>`;
   if (cur) h += `<div class="now" style="--c:${PL[cur.p].hex}"><span>${G(PL[cur.p].g)}</span><div><small>AGORA, ATÉ ÀS ${fmtHM(cur.end, ci[3])}</small><b>Hora ${daPl(cur.p)}</b><p>boa para ${HOUR_USE[cur.p]}</p></div></div>`;
   for (const p of ['venus', 'jupiter', 'mercury', 'sun', 'mars', 'moon', 'saturn']) {
     const hs = PH.hours.filter(x => x.p === p);
@@ -184,11 +184,11 @@ function vAnos() {
 function vCriar() {
   const list = P.list('ceu_bdays').map((x, ix) => ({ ...x, ix, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd);
   const relOpts = RELS.filter(r => r[0] !== 'eu').map(r => `<option value="${r[0]}">${r[2]}</option>`).join('');
-  let h = `<h2 class="vt">🎉 Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
+  let h = `<h2 class="vt">${PIC('anos')} Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
     <div class="form"><label>Nome<input type="text" id="bdName" maxlength="24" placeholder="Ex.: João"></label>
     <label>Quem é?<select id="bdRel">${relOpts}</select></label>
     <label>Data de nascimento<input type="date" id="bdDate" min="1900-01-01" max="${todayStr()}"></label>
-    <label>Estilo do cartaz<select id="bdStyle"><option value="plain"${store.get('ceu_bdstyle') !== 'astral' ? ' selected' : ''}>🎈 Festa, sem astrologia (layout surpresa)</option><option value="astral"${store.get('ceu_bdstyle') === 'astral' ? ' selected' : ''}>✨ Astral, com signo e numerologia</option></select></label>
+    <label>Estilo do cartaz<select id="bdStyle"><option value="plain"${store.get('ceu_bdstyle') !== 'astral' ? ' selected' : ''}>🎈 Festa, sem astrologia (cenário surpresa)</option><option value="astral"${store.get('ceu_bdstyle') === 'astral' ? ' selected' : ''}>✨ Astral, com signo e numerologia</option></select></label>
     <label class="chk"><input type="checkbox" id="bdAge" checked> Mostrar a idade</label>
     <label>De (opcional)<input type="text" id="bdFrom" maxlength="24" placeholder="O teu nome" value="${esc((P.get() || {}).name || '')}"></label>
     <button class="btn main" id="bdGo">Criar cartaz</button></div><div id="bdOut"></div>`;
@@ -197,22 +197,23 @@ function vCriar() {
   h += `<div class="bday" style="--c:${elc(sg)}"><p class="pre">Se fazes anos hoje…</p><h2>Parabéns!</h2><span class="bg">${G(sg.g)}</span><p>Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral</p><p class="ph">“${esc(B.headline)}”</p></div><div class="box">${B.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
   return h;
 }
-const bdDraw = (Bd, fmt) => { const [c, ctx, W, H, S] = mk(fmt); (Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, W, H, S, Bd, 99); return c; };
-const bdFrame = Bd => (ctx, t) => (Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, 1080, 1920, true, Bd, t);
+const bdDraw = (Bd, fmt) => { const [c, ctx, W, H, S] = mk(fmt); (usaCena(Bd) ? drawCenaFrame : Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, W, H, S, Bd, 99); return c; };
+const bdFrame = Bd => (ctx, t) => (usaCena(Bd) ? drawCenaFrame : Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, 1080, 1920, true, Bd, t);
 const bdCap = Bd => Bd.theme === 'plain' ? capPlain(Bd) : capBday(Bd);
-function showBday(o, save, seed) {
+async function showBday(o, save, seed, outro) {
   if (!o.name || !o.d) { toast('Escreve o nome e a data'); return; }
   logBday(o); bdMarkDone(o);
   const style = o.style || store.get('ceu_bdstyle') || 'plain'; o.style = style;
-  let Bd = makeBday(o); if (style === 'plain') Bd = plainize(Bd, seed ?? Math.floor(Math.random() * 1e6)); ST.bd = Bd; ST.bdO = o;
+  let Bd = makeBday(o); if (style === 'plain') Bd = plainize(Bd, seed ?? Math.floor(Math.random() * 1e6)); ST.bdN = outro ? (ST.bdN || 0) + 1 : 0; if (Bd.cat !== 'pet') Bd.cena = cenaDe(Bd, ST.bdN); ST.bd = Bd; ST.bdO = o;
   if (save) { const l = P.list('ceu_bdays'), j = l.findIndex(x => x.name === o.name && x.d === o.d); if (j >= 0) l[j] = { ...l[j], rel: o.rel }; else l.push({ name: o.name, rel: o.rel, d: o.d, t: o.t || '' }); P.setList('ceu_bdays', l); }
+  if (Bd.cena) { if (!outro) $('#bdOut').innerHTML = '<p class="note">🎈 A preparar o cartaz…</p>'; await parImgs(); if (ST.bd !== Bd || !$('#bdOut')) return; } /* entretanto mudou de pessoa ou de página */
   const c = bdDraw(Bd, 'feed');
-  $('#bdOut').innerHTML = `<img class="poster" src="${stampOnce(c).toDataURL('image/jpeg', .9)}" alt="Cartaz de ${esc(Bd.name)}"><div class="row2"><button class="btn main" id="bdShare">Partilhar cartaz</button><button class="btn" id="bdVideo">🎬 Criar reel</button></div>${Bd.theme === 'plain' ? '<button class="btn" id="bdAgain" style="width:100%;margin-top:8px">🎲 Outro layout e outras frases</button>' : ''}`;
-  if ($('#bdAgain')) $('#bdAgain').onclick = () => showBday(o, false);
+  $('#bdOut').innerHTML = `<img class="poster" src="${stampOnce(c).toDataURL('image/jpeg', .9)}" alt="Cartaz de ${esc(Bd.name)}"><div class="row2"><button class="btn main" id="bdShare">Partilhar cartaz</button><button class="btn" id="bdVideo">🎬 Criar reel</button></div>${Bd.theme === 'plain' ? '<button class="btn" id="bdAgain" style="width:100%;margin-top:8px">🎲 Outro cenário e outras frases</button>' : ''}`;
+  if ($('#bdAgain')) $('#bdAgain').onclick = () => showBday(o, false, undefined, true);
   $('#bdShare').onclick = () => shareCanvases([{ name: 'parabens-' + norm2(Bd.name).replace(/\W+/g, '-'), c: bdDraw(Bd, ST.fmt === 'story' ? 'story' : 'feed') }], bdCap(Bd));
   $('#bdVideo').onclick = async () => {
-    const v = await recordAnim(bdFrame(Bd), 10, 1080, 1920, $('#bdVideo'), '🎬 A gravar…'); if (!v) return;
-    $('#reelVid').src = URL.createObjectURL(v.blob); $('#reelInfo').innerHTML = v.ext === 'mp4' ? 'Reel de parabéns pronto (vertical 9:16, 10 segundos, MP4). Serve para Reels e Stories do Instagram e do Facebook, e para o Estado do WhatsApp. Junta a música lá dentro, na própria app.' : 'Reel pronto (9:16), mas este telemóvel gravou em <b>WebM</b>: o Facebook e o WhatsApp aceitam, o Instagram pode recusar. Atualiza o Chrome para gravar em MP4.'; $('#reelDlg').showModal();
+    const v = Bd.cena ? await recordAnim(bdFrame(Bd), CENA_T, 1080, 1920, $('#bdVideo'), '🎬 A gravar…', navigator.webdriver ? '' : parMus({ des: Bd.cena }), 4.5e6, 24) : await recordAnim(bdFrame(Bd), 10, 1080, 1920, $('#bdVideo'), '🎬 A gravar…'); if (!v) return;
+    $('#reelVid').src = URL.createObjectURL(v.blob); $('#reelInfo').innerHTML = v.ext === 'mp4' ? 'Vídeo de parabéns pronto, com música (vertical, MP4). Envia-o por WhatsApp ou põe-no no estado, nos Reels ou nas Stories.' : 'Reel pronto (9:16), mas este telemóvel gravou em <b>WebM</b>: o Facebook e o WhatsApp aceitam, o Instagram pode recusar. Atualiza o Chrome para gravar em MP4.'; $('#reelDlg').showModal();
     $('#reelShare').onclick = async () => { const f = new File([v.blob], `parabens-${norm2(Bd.name).replace(/\W+/g, '-')}.${v.ext}`, { type: v.blob.type }); if (!(await shareFiles([f], bdCap(Bd)))) { await saveBlob(f, f.name); toast('Vídeo guardado'); } };
   };
   $('#bdOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -226,7 +227,7 @@ function vEu() {
 function vEuMe() {
   const p = P.get(), opts = cityOpts;
   if (!p || !p.d || ST.editProfile) {
-    return `<h2 class="vt">✨ O meu espaço</h2><p class="sub2">Sem registo e sem palavras-passe: os teus dados ficam só neste telemóvel.</p>
+    return `<h2 class="vt">${PIC('eu')} O meu espaço</h2><p class="sub2">Sem registo e sem palavras-passe: os teus dados ficam só neste telemóvel.</p>
     <div class="form"><label>O teu nome<input type="text" id="pName" maxlength="40" value="${esc(p ? p.name || '' : '')}" placeholder="Como te chamas?"></label>
     <label>Sou<select id="pSx"><option value=""${!p || !p.sx ? ' selected' : ''}>Prefiro não dizer</option><option value="f"${p && p.sx === 'f' ? ' selected' : ''}>Mulher</option><option value="m"${p && p.sx === 'm' ? ' selected' : ''}>Homem</option></select></label>
     <label>Data de nascimento<input type="date" id="bDate" min="1900-01-01" max="${todayStr()}" value="${p ? p.d || '' : ''}"></label>
@@ -680,7 +681,7 @@ function showTodayDlg(force) {
   $('#todayBody').querySelectorAll('.tcard:not(.tom):not(.care1):not(.ynudge)').forEach((el, i) => {
     const x = T[i], o = { name: x.kind === 'me' ? (x.name || 'Tu') : x.name, rel: x.rel, d: x.d, t: x.t, showAge: true, from: x.kind === 'me' ? '' : from };
     el.querySelector('[data-a=c]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false); };
-    el.querySelector('[data-a=v]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false); setTimeout(() => $('#bdVideo') && $('#bdVideo').click(), 300); };
+    el.querySelector('[data-a=v]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false).then(() => setTimeout(() => $('#bdVideo') && $('#bdVideo').click(), 300)); };
   });
   $('#todayDlg').onclose = () => store.set(key, sig);
   $('#todayDlg').showModal(); return true;

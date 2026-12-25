@@ -605,6 +605,7 @@ function renderLegacy() { // antigo, substituído por render() em ui.js
 
 // ---------- Partilhar / guardar ----------
 // assinatura fixa em tudo o que sai da app (imagens, PDFs e vídeos): «✦ ceudehoje.com»
+const PIC = k => `<img class="pic" src="icones/${k}.webp" width="34" height="34" alt="">`; // peças de porcelana da Céu de Hoje
 const SITE_MARK = '✦ ceudehoje.com';
 function stampMark(ctx, W, H) {
   if (ctx.__semMarca) return; /* o postal de parabéns já leva o seu convite com o endereço */

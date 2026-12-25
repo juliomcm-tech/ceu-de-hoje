@@ -53,9 +53,9 @@ h1{font-family:Cinzel,serif;font-size:clamp(15px,4.6vw,19px);white-space:nowrap;
 #modes button.on{border-color:var(--gold);color:var(--gold2)}
 nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);max-width:560px;margin:0 auto;padding:6px 6px calc(6px + var(--sab));background:var(--tabbg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 nav#tabs button{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;font:700 10.5px Manrope;padding:6px 0;border-radius:12px;cursor:pointer}
-nav#tabs button span{font-size:21px;line-height:1;filter:grayscale(.6);opacity:.8}
+nav#tabs button span{line-height:0;opacity:.82;transition:transform .25s,opacity .25s}nav#tabs button img{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.pic{width:34px;height:34px;vertical-align:-9px;margin-right:4px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 nav#tabs button.on{color:var(--gold2);background:var(--btn2)}
-nav#tabs button.on span{filter:none;opacity:1}
+nav#tabs button.on span{opacity:1;transform:translateY(-2px) scale(1.1)}@media (prefers-reduced-motion:reduce){nav#tabs button span{transition:none}}
 .alert{background:#ffe3a314;border:1px solid #ffe3a333;color:var(--gold2);border-radius:14px;padding:11px 13px;font-weight:700;font-size:14px;line-height:1.4;margin:6px 0 4px}
 .hint{color:var(--mute);font-size:12.5px;text-align:center;margin:8px 0 10px}
 .stars{color:var(--gold);letter-spacing:1px;font-size:14px;white-space:nowrap}
@@ -169,7 +169,7 @@ dialog.sheet{width:100%;max-width:560px;height:100%;max-height:100%;margin:0 aut
 .pet{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:9px 10px;margin:6px 0;cursor:pointer}.pet .g{font-family:var(--sym);font-size:26px;width:32px;text-align:center}.pet div{flex:1;min-width:0}.pet b{display:block}.pet small{display:block;color:var(--mute);font-size:12px}.pet small.vv{color:var(--ink2)}.pet small.vv.cuidado{color:var(--badc)}
 .petform{display:grid;grid-template-columns:1fr 64px;gap:6px;margin-top:8px}.petform input[type=date]{grid-column:1}.petform .btn{grid-column:2;grid-row:2;padding:8px}
 .poster{width:100%;border-radius:16px;margin-top:12px;border:1px solid var(--line);display:block}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.li.bd{grid-template-columns:30px 1fr 0 0 auto auto;cursor:pointer}.li.bd span:nth-child(5){color:var(--mute);font-size:12px}
+.li.bd{grid-template-columns:30px 1fr 0 0 auto auto;cursor:pointer}.li.bd:not(.agx):has(>.bded){grid-template-columns:30px 1fr 0 0 auto auto auto}.li.bd span:nth-child(5){color:var(--mute);font-size:12px}
 .pet .em{font-size:30px;width:36px;text-align:center}.pet .g2{font-family:var(--sym);font-weight:400}.chev{color:var(--mute);font-size:22px}
 .bdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px}.bdrow .btn{padding:8px 12px;font-size:13px}
 .pethero{text-align:center}.pethero .em{font-size:54px}.pethero h3{font-family:Cinzel,serif;font-size:24px;margin:4px 0}.pethero p{margin:4px 0;color:var(--ink2);font-size:14px}.pethero b{font-family:Manrope,var(--sym)}
@@ -344,7 +344,7 @@ html:not([data-theme]) #view>*,[data-theme=astral] #view>*{text-shadow:0 1px 3px
   <footer class="ft">Posições reais dos astros · para entretenimento<br>© 2026 Júlio Melo · <a href="privacidade.html" style="color:inherit">Privacidade e termos</a> · <a href="https://www.facebook.com/ceudehojeapp" target="_blank" rel="noopener" style="color:inherit">Facebook</a> · <a href="https://www.instagram.com/ceudehojeapp" target="_blank" rel="noopener" style="color:inherit">Instagram</a></footer>
 </div>
 <nav id="tabs">
-  <button data-t="top" class="on"><span>🏆</span>Top</button><button data-t="pares"><span>💞</span>Pares</button><button data-t="lua"><span>🌙</span>Lua</button><button data-t="anos"><span>🎂</span>Anos</button><button data-t="horas"><span>⏳</span>Horas</button><button data-t="eu"><span>✨</span>Eu</button>
+  <button data-t="top" class="on"><span><img src="icones/top.webp" width="34" height="34" alt=""></span>Top</button><button data-t="pares"><span><img src="icones/pares.webp" width="34" height="34" alt=""></span>Pares</button><button data-t="lua"><span><img src="icones/lua.webp" width="34" height="34" alt=""></span>Lua</button><button data-t="anos"><span><img src="icones/anos.webp" width="34" height="34" alt=""></span>Anos</button><button data-t="horas"><span><img src="icones/horas.webp" width="34" height="34" alt=""></span>Horas</button><button data-t="eu"><span><img src="icones/eu.webp" width="34" height="34" alt=""></span>Eu</button>
 </nav>
 
 <dialog id="sheet" class="sheet">
@@ -1618,6 +1618,7 @@ function renderLegacy() { // antigo, substituído por render() em ui.js
 
 // ---------- Partilhar / guardar ----------
 // assinatura fixa em tudo o que sai da app (imagens, PDFs e vídeos): «✦ ceudehoje.com»
+const PIC = k => `<img class="pic" src="icones/${k}.webp" width="34" height="34" alt="">`; // peças de porcelana da Céu de Hoje
 const SITE_MARK = '✦ ceudehoje.com';
 function stampMark(ctx, W, H) {
   if (ctx.__semMarca) return; /* o postal de parabéns já leva o seu convite com o endereço */
@@ -6622,7 +6623,7 @@ const PAR_MSGS = {
   atraso: ['Cheguei depois do bolo, mas a tempo do abraço.', 'O dia passou. O carinho, não.', 'Mereces festa mais do que um dia. Este postal é a prova.', 'Parabéns atrasados, abraço a dobrar.', 'Não me esqueci de ti. Só do calendário.', 'Quis ser a última pessoa a dar-te os parabéns, para a festa durar mais.']
 };
 const PAR_IMG = {}; let PAR_IMGP = null;
-function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
+function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas', 'neb'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = k === 'neb' ? 'ceu/nebulosa.webp' : 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
 const PAR_LETRA = '"Ceu Letra","Cormorant Garamond",serif';
 const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const x = c.getContext('2d'); x.__noTheme = true; /* cores próprias, iguais em todos os temas */ f(x); return c; };
 const PAR_SPR = {}; const parSpr = (k, f) => PAR_SPR[k] || (PAR_SPR[k] = f());
@@ -6670,7 +6671,7 @@ function parLanternas(x, t, T) { parFixo(x, 'lanternas', y => { parBg(y, 'lanter
 // constelação: nebulosa e o signo de quem faz anos a acender-se estrela a estrela
 function parCeu(x, t, T, st) { parFixo(x, 'ceu', y => { const g = y.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0b0a2c'); g.addColorStop(.55, '#241552'); g.addColorStop(1, '#0a0820'); y.fillStyle = g; y.fillRect(0, 0, 1080, 1920); const N = PAR_IMG.neb; if (N) { const w = Math.max(N.width * 2080 / N.height, 1240), H = N.height * w / N.width; y.globalAlpha = .95; y.drawImage(N, (1080 - w) / 2, (1920 - H) / 2, w, H); y.globalAlpha = 1; } parSombra(y, '8,6,30', .42, -200, 1200); y.globalCompositeOperation = 'lighter'; parLuz(y, '150,110,255', 540, 1440, 520, .3); y.globalCompositeOperation = 'source-over'; parBase(y, '6,4,26'); });
   x.save(); x.globalCompositeOperation = 'lighter'; for (let k = 0; k < 56; k++) { const a = .3 + .5 * Math.sin(t * (.8 + parR(k, 31)) + k * 2.1); if (a > 0) parLuz(x, k % 5 ? '225,225,255' : '255,220,150', parR(k, 32) * 1080, parR(k, 33) * 1920, 2.5 + parR(k, 34) * 8, a); } x.restore();
-  const si = st.si >= 0 ? st.si : 0; fesConst(x, si, 540, 1420, 560, t, 1.2, 4.5); const a = fesE(t, 5.2, 6.4); x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = '#ffe3a0'; x.font = '700 40px Cinzel'; x.letterSpacing = '8px'; x.fillText(SIGNS[si].n.toUpperCase(), 544, 1775); x.letterSpacing = '0px'; x.restore(); }
+  const si = st.si >= 0 ? st.si : 0; const [cy, cs, cl] = st.cons || [1420, 560, 1775]; fesConst(x, si, 540, cy, cs, t, 1.2, 4.5); const a = fesE(t, 5.2, 6.4); x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = '#ffe3a0'; x.font = '700 40px Cinzel'; x.letterSpacing = '8px'; x.fillText(SIGNS[si].n.toUpperCase(), 544, cl); x.letterSpacing = '0px'; x.restore(); }
 
 // ---------- texto: igual em todos os cenários, já desenhado em camadas (leve) ----------
 const PAR_DES = {
@@ -6691,18 +6692,54 @@ function parTexto(st) {
   const topo = parMk(1080, 90, x => { x.textAlign = 'center'; x.font = '700 42px Cinzel'; x.letterSpacing = '9px'; sombra(x, 12); x.fillStyle = D[2][1]; x.fillText(nome ? 'FELIZ ANIVERSÁRIO' : '', 544, 58); });
   return PAR_TX = { key, titulo, linhas, ass, topo, y0, yT, yM, lh, f, base, q, HT, larg: Math.min(980, larg() + 60) };
 }
+function parRevela(x, c, y, r) { const M = PAR_SPR.masc || (PAR_SPR.masc = document.createElement('canvas')); M.width = 1080; M.height = c.height; const m = M.getContext('2d'); m.__noTheme = true; const g = m.createLinearGradient(r - 150, 0, r + 10, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, 0, 1080, M.height); m.globalCompositeOperation = 'source-in'; m.drawImage(c, 0, 0); x.drawImage(M, 0, y); }
 const parDur = st => Math.max(13, Math.min(18, 3.6 + parTexto(st).linhas.length * 1.2 + 7));
 function parFrame(x, t, st) {
   const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.__noTheme = true; x.save(); D[1](x, t, T, st);
   x.drawImage(X.topo, 0, X.y0 - 40);
   // o nome escreve-se da esquerda para a direita, com um brilho na ponta
-  const e = fesE(t, .3, 2.7), p = e * e * (3 - 2 * e), l = 540 - X.larg / 2, r = l + (X.larg + 150) * p; if (p >= 1) x.drawImage(X.titulo, 0, X.yT); else if (p > 0) { const M = PAR_SPR.masc || (PAR_SPR.masc = document.createElement('canvas')); M.width = 1080; M.height = Math.ceil(X.HT); const m = M.getContext('2d'), gm = m.createLinearGradient(r - 150, 0, r + 10, 0); gm.addColorStop(0, '#000'); gm.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gm; m.fillRect(0, 0, 1080, M.height); m.globalCompositeOperation = 'source-in'; m.drawImage(X.titulo, 0, 0); x.drawImage(M, 0, X.yT); x.save(); x.globalCompositeOperation = 'lighter'; const yb = X.yT + X.HT * .45; parLuz(x, '255,235,180', r - 90, yb + Math.sin(t * 9) * X.q * .18, 120, .75 * Math.sin(Math.PI * p)); x.restore(); }
+  const e = fesE(t, .3, 2.7), p = e * e * (3 - 2 * e), l = 540 - X.larg / 2, r = l + (X.larg + 150) * p; if (p >= 1) x.drawImage(X.titulo, 0, X.yT); else if (p > 0) { parRevela(x, X.titulo, X.yT, r); x.save(); x.globalCompositeOperation = 'lighter'; const yb = X.yT + X.HT * .45; parLuz(x, '255,235,180', r - 90, yb + Math.sin(t * 9) * X.q * .18, 120, .75 * Math.sin(Math.PI * p)); x.restore(); }
   const o = fesEase(fesE(t, 2.5, 3.5)); if (o > 0) { const y = X.base + X.q * .3 + 20; x.strokeStyle = D[2][1]; x.globalAlpha = .75 * o; x.lineWidth = 2.5; [-1, 1].forEach(s => { x.beginPath(); x.moveTo(540 + s * 26, y); x.lineTo(540 + s * (26 + 190 * o), y); x.stroke(); }); x.globalAlpha = o; fesStar(x, 540, y, 11, 'rgb(255,226,160)', true); x.globalAlpha = 1; }
   X.linhas.forEach((c, i) => { const a = fesEase(fesE(t, 3.4 + i * 1.1, 4.7 + i * 1.1)); if (a > 0) { x.globalAlpha = a; x.drawImage(c, 0, X.yM + i * X.lh + (1 - a) * 22); } }); const tA = 3.6 + X.linhas.length * 1.1 + .5, aA = fesEase(fesE(t, tA, tA + 1.2)); if (X.ass && aA > 0) { x.globalAlpha = aA; x.drawImage(X.ass, 0, X.yM + X.linhas.length * X.lh + 18); } x.globalAlpha = 1;
   x.__semMarca = true; x.textAlign = 'center'; x.font = '600 31px Manrope'; x.shadowColor = `rgba(${D[3]},.9)`; x.shadowBlur = 8; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillText('Cria o teu em ceudehoje.com/parabens', 540, 1872); x.restore();
 }
 const parMus = o => `musica/parabens-${o.des === 'velas' || o.des === 'baloes' ? 1 : 2}.mp3`; // só o bocadinho que o vídeo usa
 const parCap = st => `🎂 Parabéns${st.to ? ', ' + st.to.trim() : ''}! 💛\n\n${(st.msg || '').trim()}\n\n💌 Feito em ${APP_URL}parabens`;
+// ---------- CARTAZES DA AGENDA: os mesmos dados (relação, idade, signo, frases) sobre os cenários dos postais ----------
+const CENAS = { par: ['lanternas', 'flores', 'velas', 'ceu'], crianca: ['baloes', 'velas', 'ceu'], teen: ['baloes', 'lanternas', 'ceu', 'velas'], velho: ['velas', 'flores', 'lanternas', 'baloes'], amigo: ['baloes', 'velas', 'flores', 'lanternas'], irmao: ['baloes', 'lanternas', 'velas', 'flores'], trab: ['velas', 'baloes', 'lanternas'], eu: ['ceu', 'baloes', 'velas', 'flores', 'lanternas'] };
+// n = quantas vezes se carregou em «outro cenário»: roda sempre para um diferente
+function cenaDe(Bd, n = 0) { if (Bd.theme !== 'plain') return 'ceu'; let L = (CENAS[plainCat(Bd)] || CENAS.amigo).slice(); if (Bd.g === 'f' && plainCat(Bd) === 'velho') L = ['flores', 'velas', 'lanternas', 'baloes']; return L[n % L.length]; }
+const usaCena = Bd => !!Bd.cena;
+let CENA_TX = null;
+function cenaTexto(Bd, S) {
+  const D = PAR_DES[Bd.cena], key = [Bd.cena, S, Bd.theme, Bd.name, Bd.age, Bd.showAge, Bd.from, Bd.dedication, (Bd.plain || []).join('/'), !!PAR_IMG.velas].join('|'); if (CENA_TX && CENA_TX.key === key) return CENA_TX;
+  const E = [], sombra = (x, b) => { x.shadowColor = `rgba(${D[3]},.85)`; x.shadowBlur = b; }, grad = (x, y, h) => { const g = x.createLinearGradient(0, y - h, 0, y + h * .12); [0, .4, .72, 1].forEach((q, i) => g.addColorStop(q, D[2][i])); return g; };
+  // cada linha fica desenhada uma vez, numa tira; t0 = quando entra
+  const linha = (txt, y, px, fonte, cor, t0, o = {}) => { const max = o.max || 930; let q = px; const m = parMk(4, 4, () => { }).getContext('2d'); const larg = () => { m.font = fonte.replace('{s}', q); const k = m.measureText(txt); return Math.max(k.width, k.actualBoundingBoxLeft + k.actualBoundingBoxRight) + (o.esp || 0) * txt.length; }; while (larg() > max && q > 26) q -= 2; const a = q * 1.35, c = parMk(1080, q * 2, x => { x.textAlign = 'center'; x.font = fonte.replace('{s}', q); if (o.esp) x.letterSpacing = o.esp + 'px'; sombra(x, o.sb || 14); x.fillStyle = cor === 'ouro' ? grad(x, a, q * .74) : cor; const cx = 540 + (o.esp || 0) / 2; x.fillText(txt, cx, a); x.fillText(txt, cx, a); }); E.push({ c, y: y - a, t0, nome: o.nome, larg: larg() + 60, q }); };
+  const claro = D[2][1], serif = 'italic 600 {s}px "Cormorant Garamond"', idade = Bd.showAge && Bd.age > 0;
+  linha('FELIZ ANIVERSÁRIO', S ? 178 : 92, S ? 38 : 34, '700 {s}px Cinzel', claro, -1, { esp: 8 });
+  linha(Bd.name, S ? 372 : 232, S ? 200 : 150, `{s}px ${PAR_LETRA}`, 'ouro', .3, { max: 860, sb: 24, nome: true });
+  linha(Bd.dedication, S ? 468 : 306, S ? 50 : 44, serif, '#fff', 2.4);
+  let y, passo, px;
+  if (idade && S) { linha(String(Bd.age), 690, 210, '700 {s}px Cinzel', 'ouro', 3, { sb: 26 }); linha(Bd.age === 1 ? 'ANINHO' : 'ANOS', 745, 32, '700 {s}px Manrope', claro, 3.2, { esp: 10, sb: 10 }); y = 828; passo = 62; px = 54; }
+  else if (idade) { linha(Bd.age + (Bd.age === 1 ? ' aninho' : ' anos'), 412, 84, '700 {s}px Cinzel', 'ouro', 3, { sb: 18 }); y = 492; passo = 54; px = 47; }
+  else { y = S ? 610 : 402; passo = S ? 72 : 58; px = S ? 62 : 50; }
+  const L = Bd.theme === 'plain' ? Bd.plain.map(l => l.replace(/^✨ /, '✦ ')) : [Bd.force, Bd.wish, Bd.year, Bd.cat === 'pet' ? '' : Bd.num.replace(': ', ': ') + '.'].filter(Boolean);
+  L.slice(0, 4).forEach((l, i) => { linha(l, y, px, serif, /^✦/.test(l) || i === 2 ? claro : '#fff', 4 + i * .9); y += passo; });
+  linha(Bd.from || '♥', y + (S ? 30 : 24), Bd.from ? (S ? 74 : 62) : 44, Bd.from ? `{s}px ${PAR_LETRA}` : '700 {s}px Manrope', claro, 4.4 + L.length * .9, { max: 620 });
+  linha('Cria o teu em ceudehoje.com/parabens', S ? 1872 : 1316, S ? 31 : 28, '600 {s}px Manrope', 'rgba(255,255,255,.9)', -1, { sb: 8 });
+  return CENA_TX = { key, E };
+}
+const CENA_T = 12, CENA_DY = { velas: 420, baloes: 250, flores: 290, lanternas: 250, ceu: 285 };
+function drawCenaFrame(x, W, H, S, Bd, t) {
+  const D = PAR_DES[Bd.cena], X = cenaTexto(Bd, S), nt = x.__noTheme; x.__noTheme = true; x.__semMarca = true; t = Math.min(t, CENA_T); x.save(); x.globalAlpha = 1;
+  x.save(); if (!S) x.translate(0, -CENA_DY[Bd.cena]); D[1](x, t, CENA_T, { si: Bd.si, cons: S ? null : [1235, 380, 1468] }); x.restore();
+  if (!S) { x.save(); x.translate(0, 1350 - 1920); parBase(x, D[3]); x.restore(); }
+  for (const e of X.E) { if (e.t0 < 0) { x.globalAlpha = 1; x.drawImage(e.c, 0, e.y); continue; }
+    if (e.nome) { const p0 = fesE(t, e.t0, e.t0 + 2.2), p = p0 * p0 * (3 - 2 * p0); if (p >= 1) x.drawImage(e.c, 0, e.y); else if (p > 0) { parRevela(x, e.c, e.y, 540 - e.larg / 2 + (e.larg + 150) * p); x.save(); x.globalCompositeOperation = 'lighter'; parLuz(x, '255,235,180', 540 - e.larg / 2 + (e.larg + 150) * p - 90, e.y + e.q, 110, .75 * Math.sin(Math.PI * p)); x.restore(); } continue; }
+    const a = fesEase(fesE(t, e.t0, e.t0 + 1.1)); if (a > 0) { x.globalAlpha = a; x.drawImage(e.c, 0, e.y + (1 - a) * 18); x.globalAlpha = 1; } }
+  x.restore(); x.__noTheme = nt;
+}
 // ---------- janela ----------
 function openParabens(ini = {}) {
   let dlg = $('#parDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'parDlg'; dlg.className = 'advdlg fesdlg pardlg'; document.body.appendChild(dlg); }
@@ -6733,7 +6770,7 @@ function openParabens(ini = {}) {
   const nomeF = () => `parabens${st.to.trim() ? '-' + norm2(st.to.trim()).replace(/[^a-z0-9]+/gi, '-') : ''}`;
   $('#parImg').onclick = async () => { await parImgs(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; parFrame(c.getContext('2d'), 99, st); await shareCanvases([{ c, name: nomeF() }], parCap(st)); };
   $('#parVid').onclick = async () => { if (ocupado) return; const b = reelBusy(); ocupado = true; try { await parImgs(); const o = { ...st }, r = await recordAnim((x, t) => parFrame(x, t, o), parDur(o), 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : parMus(o), 4.5e6, 24); if (r) showReel(r, parCap(o), nomeF()); } finally { ocupado = false; ini0(); b.remove(); } };
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); parImgs().then(() => new Promise(r => { if (PAR_IMG.neb) return r(); const im = new Image(); im.onload = () => { PAR_IMG.neb = im; r(); }; im.onerror = r; im.src = 'ceu/nebulosa.webp'; })).then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); parImgs().then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
 }
 const parLink = () => { if (location.hash !== '#parabens') return false; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openParabens(), 400); return true; };
 
@@ -8225,7 +8262,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '25.12.2026 11:15';
+const APP_VERSION = '25.12.2026 11:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -8255,7 +8292,7 @@ function vPares() {
   const PR = pairsDay(ST.date, ST.modern);
   const me = P.get(), mySi = me && me.d ? profSign(me) : 0, sOpt = sel => SIGNS.map((s, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${s.n}</option>`).join('');
   const pa = ST.pkA ?? mySi, pb = ST.pkB ?? 4, sb = (side, i) => `<button class="spk" data-side="${side}" style="--c:${elc(SIGNS[i])}"><span>${G(SIGNS[i].g)}</span><b>${SIGNS[i].n}</b><i>▾</i></button>`;
-  let h = `<div class="pickbox"><div class="pick2">${sb('A', pa)}<em>💞</em>${sb('B', pb)}</div><div class="pick2 names"><input type="text" id="nmA" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmA ?? (me && me.name ? me.name.split(' ')[0] : ''))}"><em>🔤</em><input type="text" id="nmB" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmB || '')}"></div><button class="btn main" id="pkGo">💞 Ver compatibilidade</button><p class="note">Escolhe os signos e, se quiseres, escreve os nomes: vês a ligação pelos dois.</p></div><h2 class="vt">💞 Quem combina hoje</h2>`;
+  let h = `<div class="pickbox"><div class="pick2">${sb('A', pa)}<em>💞</em>${sb('B', pb)}</div><div class="pick2 names"><input type="text" id="nmA" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmA ?? (me && me.name ? me.name.split(' ')[0] : ''))}"><em>🔤</em><input type="text" id="nmB" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmB || '')}"></div><button class="btn main" id="pkGo">💞 Ver compatibilidade</button><p class="note">Escolhe os signos e, se quiseres, escreve os nomes: vês a ligação pelos dois.</p></div><h2 class="vt">${PIC('pares')} Quem combina hoje</h2>`;
   PR.top.forEach((p, i) => h += `<div class="pair r${i + 1}" data-a="${p.a}" data-b="${p.b}"><div class="pg"><span style="color:${elc(SIGNS[p.a])}">${G(SIGNS[p.a].g)}</span><b>${p.score}%</b><span style="color:${elc(SIGNS[p.b])}">${G(SIGNS[p.b].g)}</span></div><div class="pn">${SIGNS[p.a].n} + ${SIGNS[p.b].n}</div><small>${cap1(PAIR_TXT[p.k])}</small><span class="open">Ver tudo ›</span></div>`);
   h += `<div class="warn">Paciência hoje: ${G(SIGNS[PR.worst.a].g)} ${SIGNS[PR.worst.a].n} + ${G(SIGNS[PR.worst.b].g)} ${SIGNS[PR.worst.b].n} (${PR.worst.score}%)</div>`;
   h += `<h2 class="vt">O par ideal de cada signo</h2><div class="list">`;
@@ -8268,7 +8305,7 @@ function vLua() {
     const [y0, m0] = dParts(ST.date), [a, b] = periodRange(ST.date, 'mes'), days = daysIn(a, b), first = (new Date(Date.UTC(y0, m0 - 1, 1)).getUTCDay() + 6) % 7;
     const evs = periodEvents(a, b, false).filter(e => e.type === 'lua');
     const cat = ST.luaCat || 'cabelo', G2 = days.map(d => luaGuide(d)[cat]);
-    let h = `<h2 class="vt">🌙 Calendário lunar · ${cap1(MESES[m0 - 1])}</h2><div class="chips">${LUA_CATS.map(([k, ic, nm]) => `<button class="qchip${k === cat ? ' on' : ''}" data-cat="${k}">${ic} ${nm.replace(' (tradição)', '')}</button>`).join('')}</div>
+    let h = `<h2 class="vt">${PIC('lua')} Calendário lunar · ${cap1(MESES[m0 - 1])}</h2><div class="chips">${LUA_CATS.map(([k, ic, nm]) => `<button class="qchip${k === cat ? ' on' : ''}" data-cat="${k}">${ic} ${nm.replace(' (tradição)', '')}</button>`).join('')}</div>
       <div class="box"><p><b>${LUA_CATS.find(c => c[0] === cat)[1]} Melhores dias:</b> ${days.filter((d, i) => G2[i] >= 3).map(d => +d.slice(8)).join(', ') || '—'}<br><span style="color:var(--mute)">Bons: ${days.filter((d, i) => G2[i] === 2).map(d => +d.slice(8)).join(', ') || '—'}</span></p><p class="hint" style="text-align:left;margin:4px 0 0">${LUA_WHY[cat]}</p></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<span class="wd">${d}</span>`).join('')}`;
     for (let i = 0; i < first; i++) h += '<span></span>';
     days.forEach(d => { const D = lunarDay(d), ev = evs.find(e => dayStr(e.jd) === d && (e.kind === 'nova' || e.kind === 'cheia')); const gv = luaGuide(d)[cat]; h += `<span class="cd${d === todayStr() ? ' today' : ''}${gv >= 3 ? ' top' : gv === 2 ? ' ok' : gv === 0 ? ' no' : ''}" style="--c:${EL_COL[D.el][0]}"><b>${+d.slice(8)}</b><img src="${moonImg(D.e, 14)}" alt="">${D.hairGood ? '<i>✂</i>' : ''}${ev ? `<em>${ev.eclipse ? 'eclipse' : ev.kind}</em>` : ''}</span>`; });
@@ -8292,7 +8329,7 @@ function vLua() {
 function vHoras() {
   const ci = city(), PH = planetaryHours(ST.date, ci); if (!PH) return '<p class="hint">Sem nascer do sol nesta data e cidade.</p>';
   const now = Date.now(), cur = PH.hours.find(h => now >= h.start && now < h.end);
-  let h = `<h2 class="vt">⏳ Horas planetárias</h2><p class="sub2">${ci[0]} · ☀️ ${fmtHM(PH.rise, ci[3])} · 🌇 ${fmtHM(PH.set, ci[3])} · dia de ${PL[PH.ruler].n} ${G(PL[PH.ruler].g)}</p>`;
+  let h = `<h2 class="vt">${PIC('horas')} Horas planetárias</h2><p class="sub2">${ci[0]} · ☀️ ${fmtHM(PH.rise, ci[3])} · 🌇 ${fmtHM(PH.set, ci[3])} · dia de ${PL[PH.ruler].n} ${G(PL[PH.ruler].g)}</p>`;
   if (cur) h += `<div class="now" style="--c:${PL[cur.p].hex}"><span>${G(PL[cur.p].g)}</span><div><small>AGORA, ATÉ ÀS ${fmtHM(cur.end, ci[3])}</small><b>Hora ${daPl(cur.p)}</b><p>boa para ${HOUR_USE[cur.p]}</p></div></div>`;
   for (const p of ['venus', 'jupiter', 'mercury', 'sun', 'mars', 'moon', 'saturn']) {
     const hs = PH.hours.filter(x => x.p === p);
@@ -8400,11 +8437,11 @@ function vAnos() {
 function vCriar() {
   const list = P.list('ceu_bdays').map((x, ix) => ({ ...x, ix, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd);
   const relOpts = RELS.filter(r => r[0] !== 'eu').map(r => `<option value="${r[0]}">${r[2]}</option>`).join('');
-  let h = `<h2 class="vt">🎉 Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
+  let h = `<h2 class="vt">${PIC('anos')} Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
     <div class="form"><label>Nome<input type="text" id="bdName" maxlength="24" placeholder="Ex.: João"></label>
     <label>Quem é?<select id="bdRel">${relOpts}</select></label>
     <label>Data de nascimento<input type="date" id="bdDate" min="1900-01-01" max="${todayStr()}"></label>
-    <label>Estilo do cartaz<select id="bdStyle"><option value="plain"${store.get('ceu_bdstyle') !== 'astral' ? ' selected' : ''}>🎈 Festa, sem astrologia (layout surpresa)</option><option value="astral"${store.get('ceu_bdstyle') === 'astral' ? ' selected' : ''}>✨ Astral, com signo e numerologia</option></select></label>
+    <label>Estilo do cartaz<select id="bdStyle"><option value="plain"${store.get('ceu_bdstyle') !== 'astral' ? ' selected' : ''}>🎈 Festa, sem astrologia (cenário surpresa)</option><option value="astral"${store.get('ceu_bdstyle') === 'astral' ? ' selected' : ''}>✨ Astral, com signo e numerologia</option></select></label>
     <label class="chk"><input type="checkbox" id="bdAge" checked> Mostrar a idade</label>
     <label>De (opcional)<input type="text" id="bdFrom" maxlength="24" placeholder="O teu nome" value="${esc((P.get() || {}).name || '')}"></label>
     <button class="btn main" id="bdGo">Criar cartaz</button></div><div id="bdOut"></div>`;
@@ -8413,22 +8450,23 @@ function vCriar() {
   h += `<div class="bday" style="--c:${elc(sg)}"><p class="pre">Se fazes anos hoje…</p><h2>Parabéns!</h2><span class="bg">${G(sg.g)}</span><p>Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral</p><p class="ph">“${esc(B.headline)}”</p></div><div class="box">${B.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
   return h;
 }
-const bdDraw = (Bd, fmt) => { const [c, ctx, W, H, S] = mk(fmt); (Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, W, H, S, Bd, 99); return c; };
-const bdFrame = Bd => (ctx, t) => (Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, 1080, 1920, true, Bd, t);
+const bdDraw = (Bd, fmt) => { const [c, ctx, W, H, S] = mk(fmt); (usaCena(Bd) ? drawCenaFrame : Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, W, H, S, Bd, 99); return c; };
+const bdFrame = Bd => (ctx, t) => (usaCena(Bd) ? drawCenaFrame : Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, 1080, 1920, true, Bd, t);
 const bdCap = Bd => Bd.theme === 'plain' ? capPlain(Bd) : capBday(Bd);
-function showBday(o, save, seed) {
+async function showBday(o, save, seed, outro) {
   if (!o.name || !o.d) { toast('Escreve o nome e a data'); return; }
   logBday(o); bdMarkDone(o);
   const style = o.style || store.get('ceu_bdstyle') || 'plain'; o.style = style;
-  let Bd = makeBday(o); if (style === 'plain') Bd = plainize(Bd, seed ?? Math.floor(Math.random() * 1e6)); ST.bd = Bd; ST.bdO = o;
+  let Bd = makeBday(o); if (style === 'plain') Bd = plainize(Bd, seed ?? Math.floor(Math.random() * 1e6)); ST.bdN = outro ? (ST.bdN || 0) + 1 : 0; if (Bd.cat !== 'pet') Bd.cena = cenaDe(Bd, ST.bdN); ST.bd = Bd; ST.bdO = o;
   if (save) { const l = P.list('ceu_bdays'), j = l.findIndex(x => x.name === o.name && x.d === o.d); if (j >= 0) l[j] = { ...l[j], rel: o.rel }; else l.push({ name: o.name, rel: o.rel, d: o.d, t: o.t || '' }); P.setList('ceu_bdays', l); }
+  if (Bd.cena) { if (!outro) $('#bdOut').innerHTML = '<p class="note">🎈 A preparar o cartaz…</p>'; await parImgs(); if (ST.bd !== Bd || !$('#bdOut')) return; } /* entretanto mudou de pessoa ou de página */
   const c = bdDraw(Bd, 'feed');
-  $('#bdOut').innerHTML = `<img class="poster" src="${stampOnce(c).toDataURL('image/jpeg', .9)}" alt="Cartaz de ${esc(Bd.name)}"><div class="row2"><button class="btn main" id="bdShare">Partilhar cartaz</button><button class="btn" id="bdVideo">🎬 Criar reel</button></div>${Bd.theme === 'plain' ? '<button class="btn" id="bdAgain" style="width:100%;margin-top:8px">🎲 Outro layout e outras frases</button>' : ''}`;
-  if ($('#bdAgain')) $('#bdAgain').onclick = () => showBday(o, false);
+  $('#bdOut').innerHTML = `<img class="poster" src="${stampOnce(c).toDataURL('image/jpeg', .9)}" alt="Cartaz de ${esc(Bd.name)}"><div class="row2"><button class="btn main" id="bdShare">Partilhar cartaz</button><button class="btn" id="bdVideo">🎬 Criar reel</button></div>${Bd.theme === 'plain' ? '<button class="btn" id="bdAgain" style="width:100%;margin-top:8px">🎲 Outro cenário e outras frases</button>' : ''}`;
+  if ($('#bdAgain')) $('#bdAgain').onclick = () => showBday(o, false, undefined, true);
   $('#bdShare').onclick = () => shareCanvases([{ name: 'parabens-' + norm2(Bd.name).replace(/\W+/g, '-'), c: bdDraw(Bd, ST.fmt === 'story' ? 'story' : 'feed') }], bdCap(Bd));
   $('#bdVideo').onclick = async () => {
-    const v = await recordAnim(bdFrame(Bd), 10, 1080, 1920, $('#bdVideo'), '🎬 A gravar…'); if (!v) return;
-    $('#reelVid').src = URL.createObjectURL(v.blob); $('#reelInfo').innerHTML = v.ext === 'mp4' ? 'Reel de parabéns pronto (vertical 9:16, 10 segundos, MP4). Serve para Reels e Stories do Instagram e do Facebook, e para o Estado do WhatsApp. Junta a música lá dentro, na própria app.' : 'Reel pronto (9:16), mas este telemóvel gravou em <b>WebM</b>: o Facebook e o WhatsApp aceitam, o Instagram pode recusar. Atualiza o Chrome para gravar em MP4.'; $('#reelDlg').showModal();
+    const v = Bd.cena ? await recordAnim(bdFrame(Bd), CENA_T, 1080, 1920, $('#bdVideo'), '🎬 A gravar…', navigator.webdriver ? '' : parMus({ des: Bd.cena }), 4.5e6, 24) : await recordAnim(bdFrame(Bd), 10, 1080, 1920, $('#bdVideo'), '🎬 A gravar…'); if (!v) return;
+    $('#reelVid').src = URL.createObjectURL(v.blob); $('#reelInfo').innerHTML = v.ext === 'mp4' ? 'Vídeo de parabéns pronto, com música (vertical, MP4). Envia-o por WhatsApp ou põe-no no estado, nos Reels ou nas Stories.' : 'Reel pronto (9:16), mas este telemóvel gravou em <b>WebM</b>: o Facebook e o WhatsApp aceitam, o Instagram pode recusar. Atualiza o Chrome para gravar em MP4.'; $('#reelDlg').showModal();
     $('#reelShare').onclick = async () => { const f = new File([v.blob], `parabens-${norm2(Bd.name).replace(/\W+/g, '-')}.${v.ext}`, { type: v.blob.type }); if (!(await shareFiles([f], bdCap(Bd)))) { await saveBlob(f, f.name); toast('Vídeo guardado'); } };
   };
   $('#bdOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -8442,7 +8480,7 @@ function vEu() {
 function vEuMe() {
   const p = P.get(), opts = cityOpts;
   if (!p || !p.d || ST.editProfile) {
-    return `<h2 class="vt">✨ O meu espaço</h2><p class="sub2">Sem registo e sem palavras-passe: os teus dados ficam só neste telemóvel.</p>
+    return `<h2 class="vt">${PIC('eu')} O meu espaço</h2><p class="sub2">Sem registo e sem palavras-passe: os teus dados ficam só neste telemóvel.</p>
     <div class="form"><label>O teu nome<input type="text" id="pName" maxlength="40" value="${esc(p ? p.name || '' : '')}" placeholder="Como te chamas?"></label>
     <label>Sou<select id="pSx"><option value=""${!p || !p.sx ? ' selected' : ''}>Prefiro não dizer</option><option value="f"${p && p.sx === 'f' ? ' selected' : ''}>Mulher</option><option value="m"${p && p.sx === 'm' ? ' selected' : ''}>Homem</option></select></label>
     <label>Data de nascimento<input type="date" id="bDate" min="1900-01-01" max="${todayStr()}" value="${p ? p.d || '' : ''}"></label>
@@ -8896,7 +8934,7 @@ function showTodayDlg(force) {
   $('#todayBody').querySelectorAll('.tcard:not(.tom):not(.care1):not(.ynudge)').forEach((el, i) => {
     const x = T[i], o = { name: x.kind === 'me' ? (x.name || 'Tu') : x.name, rel: x.rel, d: x.d, t: x.t, showAge: true, from: x.kind === 'me' ? '' : from };
     el.querySelector('[data-a=c]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false); };
-    el.querySelector('[data-a=v]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false); setTimeout(() => $('#bdVideo') && $('#bdVideo').click(), 300); };
+    el.querySelector('[data-a=v]').onclick = () => { $('#todayDlg').close(); ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false).then(() => setTimeout(() => $('#bdVideo') && $('#bdVideo').click(), 300)); };
   });
   $('#todayDlg').onclose = () => store.set(key, sig);
   $('#todayDlg').showModal(); return true;

@@ -27,7 +27,7 @@ const PAR_MSGS = {
   atraso: ['Cheguei depois do bolo, mas a tempo do abraço.', 'O dia passou. O carinho, não.', 'Mereces festa mais do que um dia. Este postal é a prova.', 'Parabéns atrasados, abraço a dobrar.', 'Não me esqueci de ti. Só do calendário.', 'Quis ser a última pessoa a dar-te os parabéns, para a festa durar mais.']
 };
 const PAR_IMG = {}; let PAR_IMGP = null;
-function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
+function parImgs() { if (!PAR_IMGP) PAR_IMGP = Promise.all([...['velas', 'baloes', 'flores', 'lanternas', 'petalas', 'neb'].map(k => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); PAR_IMG[k] = im; } catch (e) { /* aberto como ficheiro: fica o fundo desenhado */ } r(); }; im.onerror = () => { PAR_IMGP = null; r(); }; im.src = k === 'neb' ? 'ceu/nebulosa.webp' : 'parabens/' + k + '.webp'; })), (async () => { try { const f = new FontFace('Ceu Letra', 'url(parabens/letra.woff2)'); await f.load(); document.fonts.add(f); } catch (e) { /* sem rede: fica a letra Cormorant */ } })(), fontsReady()]); return PAR_IMGP; }
 const PAR_LETRA = '"Ceu Letra","Cormorant Garamond",serif';
 const parMk = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const x = c.getContext('2d'); x.__noTheme = true; /* cores próprias, iguais em todos os temas */ f(x); return c; };
 const PAR_SPR = {}; const parSpr = (k, f) => PAR_SPR[k] || (PAR_SPR[k] = f());
@@ -75,7 +75,7 @@ function parLanternas(x, t, T) { parFixo(x, 'lanternas', y => { parBg(y, 'lanter
 // constelação: nebulosa e o signo de quem faz anos a acender-se estrela a estrela
 function parCeu(x, t, T, st) { parFixo(x, 'ceu', y => { const g = y.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0b0a2c'); g.addColorStop(.55, '#241552'); g.addColorStop(1, '#0a0820'); y.fillStyle = g; y.fillRect(0, 0, 1080, 1920); const N = PAR_IMG.neb; if (N) { const w = Math.max(N.width * 2080 / N.height, 1240), H = N.height * w / N.width; y.globalAlpha = .95; y.drawImage(N, (1080 - w) / 2, (1920 - H) / 2, w, H); y.globalAlpha = 1; } parSombra(y, '8,6,30', .42, -200, 1200); y.globalCompositeOperation = 'lighter'; parLuz(y, '150,110,255', 540, 1440, 520, .3); y.globalCompositeOperation = 'source-over'; parBase(y, '6,4,26'); });
   x.save(); x.globalCompositeOperation = 'lighter'; for (let k = 0; k < 56; k++) { const a = .3 + .5 * Math.sin(t * (.8 + parR(k, 31)) + k * 2.1); if (a > 0) parLuz(x, k % 5 ? '225,225,255' : '255,220,150', parR(k, 32) * 1080, parR(k, 33) * 1920, 2.5 + parR(k, 34) * 8, a); } x.restore();
-  const si = st.si >= 0 ? st.si : 0; fesConst(x, si, 540, 1420, 560, t, 1.2, 4.5); const a = fesE(t, 5.2, 6.4); x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = '#ffe3a0'; x.font = '700 40px Cinzel'; x.letterSpacing = '8px'; x.fillText(SIGNS[si].n.toUpperCase(), 544, 1775); x.letterSpacing = '0px'; x.restore(); }
+  const si = st.si >= 0 ? st.si : 0; const [cy, cs, cl] = st.cons || [1420, 560, 1775]; fesConst(x, si, 540, cy, cs, t, 1.2, 4.5); const a = fesE(t, 5.2, 6.4); x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.fillStyle = '#ffe3a0'; x.font = '700 40px Cinzel'; x.letterSpacing = '8px'; x.fillText(SIGNS[si].n.toUpperCase(), 544, cl); x.letterSpacing = '0px'; x.restore(); }
 
 // ---------- texto: igual em todos os cenários, já desenhado em camadas (leve) ----------
 const PAR_DES = {
@@ -96,18 +96,54 @@ function parTexto(st) {
   const topo = parMk(1080, 90, x => { x.textAlign = 'center'; x.font = '700 42px Cinzel'; x.letterSpacing = '9px'; sombra(x, 12); x.fillStyle = D[2][1]; x.fillText(nome ? 'FELIZ ANIVERSÁRIO' : '', 544, 58); });
   return PAR_TX = { key, titulo, linhas, ass, topo, y0, yT, yM, lh, f, base, q, HT, larg: Math.min(980, larg() + 60) };
 }
+function parRevela(x, c, y, r) { const M = PAR_SPR.masc || (PAR_SPR.masc = document.createElement('canvas')); M.width = 1080; M.height = c.height; const m = M.getContext('2d'); m.__noTheme = true; const g = m.createLinearGradient(r - 150, 0, r + 10, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, 0, 1080, M.height); m.globalCompositeOperation = 'source-in'; m.drawImage(c, 0, 0); x.drawImage(M, 0, y); }
 const parDur = st => Math.max(13, Math.min(18, 3.6 + parTexto(st).linhas.length * 1.2 + 7));
 function parFrame(x, t, st) {
   const D = PAR_DES[st.des], T = parDur(st), X = parTexto(st); t = Math.min(t, T); x.__noTheme = true; x.save(); D[1](x, t, T, st);
   x.drawImage(X.topo, 0, X.y0 - 40);
   // o nome escreve-se da esquerda para a direita, com um brilho na ponta
-  const e = fesE(t, .3, 2.7), p = e * e * (3 - 2 * e), l = 540 - X.larg / 2, r = l + (X.larg + 150) * p; if (p >= 1) x.drawImage(X.titulo, 0, X.yT); else if (p > 0) { const M = PAR_SPR.masc || (PAR_SPR.masc = document.createElement('canvas')); M.width = 1080; M.height = Math.ceil(X.HT); const m = M.getContext('2d'), gm = m.createLinearGradient(r - 150, 0, r + 10, 0); gm.addColorStop(0, '#000'); gm.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = gm; m.fillRect(0, 0, 1080, M.height); m.globalCompositeOperation = 'source-in'; m.drawImage(X.titulo, 0, 0); x.drawImage(M, 0, X.yT); x.save(); x.globalCompositeOperation = 'lighter'; const yb = X.yT + X.HT * .45; parLuz(x, '255,235,180', r - 90, yb + Math.sin(t * 9) * X.q * .18, 120, .75 * Math.sin(Math.PI * p)); x.restore(); }
+  const e = fesE(t, .3, 2.7), p = e * e * (3 - 2 * e), l = 540 - X.larg / 2, r = l + (X.larg + 150) * p; if (p >= 1) x.drawImage(X.titulo, 0, X.yT); else if (p > 0) { parRevela(x, X.titulo, X.yT, r); x.save(); x.globalCompositeOperation = 'lighter'; const yb = X.yT + X.HT * .45; parLuz(x, '255,235,180', r - 90, yb + Math.sin(t * 9) * X.q * .18, 120, .75 * Math.sin(Math.PI * p)); x.restore(); }
   const o = fesEase(fesE(t, 2.5, 3.5)); if (o > 0) { const y = X.base + X.q * .3 + 20; x.strokeStyle = D[2][1]; x.globalAlpha = .75 * o; x.lineWidth = 2.5; [-1, 1].forEach(s => { x.beginPath(); x.moveTo(540 + s * 26, y); x.lineTo(540 + s * (26 + 190 * o), y); x.stroke(); }); x.globalAlpha = o; fesStar(x, 540, y, 11, 'rgb(255,226,160)', true); x.globalAlpha = 1; }
   X.linhas.forEach((c, i) => { const a = fesEase(fesE(t, 3.4 + i * 1.1, 4.7 + i * 1.1)); if (a > 0) { x.globalAlpha = a; x.drawImage(c, 0, X.yM + i * X.lh + (1 - a) * 22); } }); const tA = 3.6 + X.linhas.length * 1.1 + .5, aA = fesEase(fesE(t, tA, tA + 1.2)); if (X.ass && aA > 0) { x.globalAlpha = aA; x.drawImage(X.ass, 0, X.yM + X.linhas.length * X.lh + 18); } x.globalAlpha = 1;
   x.__semMarca = true; x.textAlign = 'center'; x.font = '600 31px Manrope'; x.shadowColor = `rgba(${D[3]},.9)`; x.shadowBlur = 8; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillText('Cria o teu em ceudehoje.com/parabens', 540, 1872); x.restore();
 }
 const parMus = o => `musica/parabens-${o.des === 'velas' || o.des === 'baloes' ? 1 : 2}.mp3`; // só o bocadinho que o vídeo usa
 const parCap = st => `🎂 Parabéns${st.to ? ', ' + st.to.trim() : ''}! 💛\n\n${(st.msg || '').trim()}\n\n💌 Feito em ${APP_URL}parabens`;
+// ---------- CARTAZES DA AGENDA: os mesmos dados (relação, idade, signo, frases) sobre os cenários dos postais ----------
+const CENAS = { par: ['lanternas', 'flores', 'velas', 'ceu'], crianca: ['baloes', 'velas', 'ceu'], teen: ['baloes', 'lanternas', 'ceu', 'velas'], velho: ['velas', 'flores', 'lanternas', 'baloes'], amigo: ['baloes', 'velas', 'flores', 'lanternas'], irmao: ['baloes', 'lanternas', 'velas', 'flores'], trab: ['velas', 'baloes', 'lanternas'], eu: ['ceu', 'baloes', 'velas', 'flores', 'lanternas'] };
+// n = quantas vezes se carregou em «outro cenário»: roda sempre para um diferente
+function cenaDe(Bd, n = 0) { if (Bd.theme !== 'plain') return 'ceu'; let L = (CENAS[plainCat(Bd)] || CENAS.amigo).slice(); if (Bd.g === 'f' && plainCat(Bd) === 'velho') L = ['flores', 'velas', 'lanternas', 'baloes']; return L[n % L.length]; }
+const usaCena = Bd => !!Bd.cena;
+let CENA_TX = null;
+function cenaTexto(Bd, S) {
+  const D = PAR_DES[Bd.cena], key = [Bd.cena, S, Bd.theme, Bd.name, Bd.age, Bd.showAge, Bd.from, Bd.dedication, (Bd.plain || []).join('/'), !!PAR_IMG.velas].join('|'); if (CENA_TX && CENA_TX.key === key) return CENA_TX;
+  const E = [], sombra = (x, b) => { x.shadowColor = `rgba(${D[3]},.85)`; x.shadowBlur = b; }, grad = (x, y, h) => { const g = x.createLinearGradient(0, y - h, 0, y + h * .12); [0, .4, .72, 1].forEach((q, i) => g.addColorStop(q, D[2][i])); return g; };
+  // cada linha fica desenhada uma vez, numa tira; t0 = quando entra
+  const linha = (txt, y, px, fonte, cor, t0, o = {}) => { const max = o.max || 930; let q = px; const m = parMk(4, 4, () => { }).getContext('2d'); const larg = () => { m.font = fonte.replace('{s}', q); const k = m.measureText(txt); return Math.max(k.width, k.actualBoundingBoxLeft + k.actualBoundingBoxRight) + (o.esp || 0) * txt.length; }; while (larg() > max && q > 26) q -= 2; const a = q * 1.35, c = parMk(1080, q * 2, x => { x.textAlign = 'center'; x.font = fonte.replace('{s}', q); if (o.esp) x.letterSpacing = o.esp + 'px'; sombra(x, o.sb || 14); x.fillStyle = cor === 'ouro' ? grad(x, a, q * .74) : cor; const cx = 540 + (o.esp || 0) / 2; x.fillText(txt, cx, a); x.fillText(txt, cx, a); }); E.push({ c, y: y - a, t0, nome: o.nome, larg: larg() + 60, q }); };
+  const claro = D[2][1], serif = 'italic 600 {s}px "Cormorant Garamond"', idade = Bd.showAge && Bd.age > 0;
+  linha('FELIZ ANIVERSÁRIO', S ? 178 : 92, S ? 38 : 34, '700 {s}px Cinzel', claro, -1, { esp: 8 });
+  linha(Bd.name, S ? 372 : 232, S ? 200 : 150, `{s}px ${PAR_LETRA}`, 'ouro', .3, { max: 860, sb: 24, nome: true });
+  linha(Bd.dedication, S ? 468 : 306, S ? 50 : 44, serif, '#fff', 2.4);
+  let y, passo, px;
+  if (idade && S) { linha(String(Bd.age), 690, 210, '700 {s}px Cinzel', 'ouro', 3, { sb: 26 }); linha(Bd.age === 1 ? 'ANINHO' : 'ANOS', 745, 32, '700 {s}px Manrope', claro, 3.2, { esp: 10, sb: 10 }); y = 828; passo = 62; px = 54; }
+  else if (idade) { linha(Bd.age + (Bd.age === 1 ? ' aninho' : ' anos'), 412, 84, '700 {s}px Cinzel', 'ouro', 3, { sb: 18 }); y = 492; passo = 54; px = 47; }
+  else { y = S ? 610 : 402; passo = S ? 72 : 58; px = S ? 62 : 50; }
+  const L = Bd.theme === 'plain' ? Bd.plain.map(l => l.replace(/^✨ /, '✦ ')) : [Bd.force, Bd.wish, Bd.year, Bd.cat === 'pet' ? '' : Bd.num.replace(': ', ': ') + '.'].filter(Boolean);
+  L.slice(0, 4).forEach((l, i) => { linha(l, y, px, serif, /^✦/.test(l) || i === 2 ? claro : '#fff', 4 + i * .9); y += passo; });
+  linha(Bd.from || '♥', y + (S ? 30 : 24), Bd.from ? (S ? 74 : 62) : 44, Bd.from ? `{s}px ${PAR_LETRA}` : '700 {s}px Manrope', claro, 4.4 + L.length * .9, { max: 620 });
+  linha('Cria o teu em ceudehoje.com/parabens', S ? 1872 : 1316, S ? 31 : 28, '600 {s}px Manrope', 'rgba(255,255,255,.9)', -1, { sb: 8 });
+  return CENA_TX = { key, E };
+}
+const CENA_T = 12, CENA_DY = { velas: 420, baloes: 250, flores: 290, lanternas: 250, ceu: 285 };
+function drawCenaFrame(x, W, H, S, Bd, t) {
+  const D = PAR_DES[Bd.cena], X = cenaTexto(Bd, S), nt = x.__noTheme; x.__noTheme = true; x.__semMarca = true; t = Math.min(t, CENA_T); x.save(); x.globalAlpha = 1;
+  x.save(); if (!S) x.translate(0, -CENA_DY[Bd.cena]); D[1](x, t, CENA_T, { si: Bd.si, cons: S ? null : [1235, 380, 1468] }); x.restore();
+  if (!S) { x.save(); x.translate(0, 1350 - 1920); parBase(x, D[3]); x.restore(); }
+  for (const e of X.E) { if (e.t0 < 0) { x.globalAlpha = 1; x.drawImage(e.c, 0, e.y); continue; }
+    if (e.nome) { const p0 = fesE(t, e.t0, e.t0 + 2.2), p = p0 * p0 * (3 - 2 * p0); if (p >= 1) x.drawImage(e.c, 0, e.y); else if (p > 0) { parRevela(x, e.c, e.y, 540 - e.larg / 2 + (e.larg + 150) * p); x.save(); x.globalCompositeOperation = 'lighter'; parLuz(x, '255,235,180', 540 - e.larg / 2 + (e.larg + 150) * p - 90, e.y + e.q, 110, .75 * Math.sin(Math.PI * p)); x.restore(); } continue; }
+    const a = fesEase(fesE(t, e.t0, e.t0 + 1.1)); if (a > 0) { x.globalAlpha = a; x.drawImage(e.c, 0, e.y + (1 - a) * 18); x.globalAlpha = 1; } }
+  x.restore(); x.__noTheme = nt;
+}
 // ---------- janela ----------
 function openParabens(ini = {}) {
   let dlg = $('#parDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'parDlg'; dlg.className = 'advdlg fesdlg pardlg'; document.body.appendChild(dlg); }
@@ -138,6 +174,6 @@ function openParabens(ini = {}) {
   const nomeF = () => `parabens${st.to.trim() ? '-' + norm2(st.to.trim()).replace(/[^a-z0-9]+/gi, '-') : ''}`;
   $('#parImg').onclick = async () => { await parImgs(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; parFrame(c.getContext('2d'), 99, st); await shareCanvases([{ c, name: nomeF() }], parCap(st)); };
   $('#parVid').onclick = async () => { if (ocupado) return; const b = reelBusy(); ocupado = true; try { await parImgs(); const o = { ...st }, r = await recordAnim((x, t) => parFrame(x, t, o), parDur(o), 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : parMus(o), 4.5e6, 24); if (r) showReel(r, parCap(o), nomeF()); } finally { ocupado = false; ini0(); b.remove(); } };
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); parImgs().then(() => new Promise(r => { if (PAR_IMG.neb) return r(); const im = new Image(); im.onload = () => { PAR_IMG.neb = im; r(); }; im.onerror = r; im.src = 'ceu/nebulosa.webp'; })).then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); parImgs().then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
 }
 const parLink = () => { if (location.hash !== '#parabens') return false; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openParabens(), 400); return true; };
