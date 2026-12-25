@@ -194,10 +194,10 @@ function capBday(Bd) {
 function loadMuxer() { if (window.Mp4Muxer) return Promise.resolve(true); return new Promise(r => { const s = document.createElement('script'); s.src = 'mp4-muxer.min.js'; s.onload = () => r(!!window.Mp4Muxer); s.onerror = () => r(false); document.head.appendChild(s); }); }
 // música de fundo (opcional) para os vídeos: descodificada uma vez e codificada em AAC junto com o vídeo
 async function audioBuf(url) { try { if (!url || !('AudioEncoder' in window)) return null; const ab = await (await fetch(url)).arrayBuffer(), ac = new OfflineAudioContext(2, 48000, 48000); return await ac.decodeAudioData(ab); } catch (e) { console.warn('audio', e); return null; } }
-async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
+async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl, br) {
   if (!('VideoEncoder' in window) || !('VideoFrame' in window)) return null;
   const fps = 30; let cfg = null;
-  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: dur > 30 ? 5e6 : 12e6, /* vídeos longos (o meu ano): mais leves de enviar */ framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
+  for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028']) { const c = { codec, width: W, height: H, bitrate: br ? br : dur > 30 ? 5e6 : 12e6, /* vídeos longos (o meu ano): mais leves de enviar */ framerate: fps }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) { } }
   if (!cfg || !(await loadMuxer())) return null;
   let err = null, AB = await audioBuf(audUrl), acfg = { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 };
   let acod = 'aac'; if (AB) { try { if (!(await AudioEncoder.isConfigSupported(acfg)).supported) { acfg = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }; acod = 'opus'; if (!(await AudioEncoder.isConfigSupported(acfg)).supported) AB = null; } } catch (e) { AB = null; } }
@@ -223,12 +223,12 @@ async function encodeMp4(drawFn, dur, W, H, btn, label, audUrl) {
 }
 // música de fundo dos vídeos feitos na app: Natal / Ano Novo nas festas; fora disso, a música da Céu de Hoje (432 Hz). O robô (navigator.webdriver) junta a música depois.
 function appMusic() { if (navigator.webdriver) return ''; const d = todayStr(), md = d.slice(5); if (md >= '12-18' && md <= '12-26') return 'musica/natal.mp3'; if (md >= '12-27' || md <= '01-01') return 'musica/ano-novo.mp3'; return `musica/ceu-${1 + Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5) % 2}-app.mp3`; }
-async function recordAnim(drawFn, dur, W, H, btn, label, audUrl) {
+async function recordAnim(drawFn, dur, W, H, btn, label, audUrl, br) {
   if (audUrl === undefined) audUrl = appMusic();
-  try { const v = await encodeMp4(drawFn, dur, W, H, btn, label, audUrl); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
+  try { const v = await encodeMp4(drawFn, dur, W, H, btn, label, audUrl, br); if (v && v.blob.size > 1000) return v; } catch (e) { console.warn('mp4', e); }
   const mime = reelMime(); if (!mime || !HTMLCanvasElement.prototype.captureStream) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Este iPhone ainda não grava vídeo aqui: atualiza o iOS ou partilha a imagem' : 'Este navegador não grava vídeo: experimenta o Chrome', 6000); return null; }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'); drawFn(ctx, 0);
-  const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 12e6 }), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: br || 12e6 }), chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   const done = new Promise(r => rec.onstop = r); rec.start(250); const t0 = performance.now(), old = btn ? btn.textContent : '';
   if (btn) btn.disabled = true;
   await new Promise(res => { const step = () => { const t = (performance.now() - t0) / 1000; drawFn(ctx, Math.min(t, dur)); stampMark(ctx, W, H); if (btn) btn.textContent = `${label} ${Math.max(0, Math.ceil(dur - t))}s`; t < dur ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });

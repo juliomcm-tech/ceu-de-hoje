@@ -1,15 +1,15 @@
 // ===== App de telemóvel =====
-const CNT_POSTAL = /^#postal/.test(location.hash), CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
+const CNT_POSTAL = /^#postal/.test(location.hash), CNT_PAR = location.hash === '#parabens', CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
 function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma
   try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
     const ref = document.referrer || '', ua = navigator.userAgent || '';
-    const s = CNT_POSTAL ? 'postal' : /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
+    const s = CNT_PAR ? 'parabens' : CNT_POSTAL ? 'postal' : /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
     const novo = !localStorage.getItem('ceu_visto'); if (novo) localStorage.setItem('ceu_visto', '1');
     const body = JSON.stringify({ s, n: novo ? 1 : 0, a: CNT_ALMA ? 1 : 0 });
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '24.12.2026 00:30';
+const APP_VERSION = '25.12.2026 10:45';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -184,7 +184,7 @@ function vAnos() {
 function vCriar() {
   const list = P.list('ceu_bdays').map((x, ix) => ({ ...x, ix, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd);
   const relOpts = RELS.filter(r => r[0] !== 'eu').map(r => `<option value="${r[0]}">${r[2]}</option>`).join('');
-  let h = `<h2 class="vt">🎉 Criar parabéns</h2><p class="sub2">Cartaz e vídeo com o nome, o signo, a idade e a numerologia de quem faz anos.</p>
+  let h = `<h2 class="vt">🎉 Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
     <div class="form"><label>Nome<input type="text" id="bdName" maxlength="24" placeholder="Ex.: João"></label>
     <label>Quem é?<select id="bdRel">${relOpts}</select></label>
     <label>Data de nascimento<input type="date" id="bdDate" min="1900-01-01" max="${todayStr()}"></label>
@@ -522,7 +522,8 @@ function bindAnos() {
   document.querySelectorAll('.seg2 button').forEach(b => b.onclick = () => { ST.anosView = b.dataset.av; render(); });
   if (ST.anosView !== 'criar') { bindAgenda(); return; }
   $('#bdStyle').onchange = () => store.set('ceu_bdstyle', $('#bdStyle').value);
-  $('#bdGo').onclick = () => showBday({ name: $('#bdName').value.trim(), rel: $('#bdRel').value, d: $('#bdDate').value, showAge: $('#bdAge').checked, from: $('#bdFrom').value.trim(), style: $('#bdStyle').value }, true);
+  $('#parOpen').onclick = () => openParabens({ to: $('#bdName').value.trim() });
+  $('#bdGo').onclick = () => $('#bdName').value.trim() && !$('#bdDate').value ? (toast('Sem data? Faz um postal só com o nome 💌'), openParabens({ to: $('#bdName').value.trim(), de: $('#bdFrom').value.trim() })) : showBday({ name: $('#bdName').value.trim(), rel: $('#bdRel').value, d: $('#bdDate').value, showAge: $('#bdAge').checked, from: $('#bdFrom').value.trim(), style: $('#bdStyle').value }, true);
   document.querySelectorAll('.bded').forEach(b => b.onclick = e => { e.stopPropagation(); ST.perTab = 'hoje'; openPersonSheet(+b.dataset.ix); });
   document.querySelectorAll('.li.bd').forEach(el => el.onclick = () => { const x = P.list('ceu_bdays').map(x => ({ ...x, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd)[+el.dataset.k]; $('#bdName').value = x.name; $('#bdRel').value = x.rel; $('#bdDate').value = x.d; showBday({ name: x.name, rel: x.rel, d: x.d, showAge: true, from: $('#bdFrom').value.trim() }, false); });
 }
@@ -739,7 +740,7 @@ async function init() {
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go != null) routeQS(String(e.data.go), true); }); } catch (e) { } // toque num aviso com a app aberta
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
-  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (fesLink()) setTimeout(() => openFesta(fesLink(true)), 400); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez vê primeiro a Carta da Alma; o Advento abre na visita seguinte */ }, 600);
+  if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (parLink()) { /* abre o postal de parabéns */ } else if (fesLink()) setTimeout(() => openFesta(fesLink(true)), 400); else if (!isOldHost()) setTimeout(() => { if (!soulWelcome() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez vê primeiro a Carta da Alma; o Advento abre na visita seguinte */ }, 600);
   try { if (advSeason()) { $('#advBtn').hidden = false; $('#advBtn').onclick = () => openAdvent(); advRing(); } } catch (e) { } fesBtnInit();
   setTimeout(() => { try { if (alertState() === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('check-bdays'); } catch (e) { } }, 1500);
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }

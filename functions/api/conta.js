@@ -1,7 +1,7 @@
 // Céu de Hoje — contador próprio e anónimo de visitas (sem cookies, sem IP, sem nada pessoal).
 // Guarda só números por dia no KV «CONTADOR» (Pages → Definições → Associações → KV). Sem KV ligado, não faz nada.
 // Leitura: no painel da Cloudflare, Workers e Pages → KV → contador → chaves «d:AAAA-MM-DD».
-const FONTES = ['postal', 'play', 'app', 'facebook', 'instagram', 'whatsapp', 'google', 'outro', 'direto'];
+const FONTES = ['parabens', 'postal', 'play', 'app', 'facebook', 'instagram', 'whatsapp', 'google', 'outro', 'direto'];
 export async function onRequestPost({ request, env }) {
   const kv = env.CONTADOR; if (!kv) return new Response(null, { status: 204 });
   let b = {}; try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) { return new Response(null, { status: 204 }); }
