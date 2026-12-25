@@ -607,6 +607,7 @@ function renderLegacy() { // antigo, substituído por render() em ui.js
 // assinatura fixa em tudo o que sai da app (imagens, PDFs e vídeos): «✦ ceudehoje.com»
 const SITE_MARK = '✦ ceudehoje.com';
 function stampMark(ctx, W, H) {
+  if (ctx.__semMarca) return; /* o postal de parabéns já leva o seu convite com o endereço */
   const nt = ctx.__noTheme; ctx.__noTheme = true; const fs = Math.max(14, Math.round(W * .019)); ctx.save(); ctx.globalAlpha = 1; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.font = `600 ${fs}px Manrope, sans-serif`;
   const y = H - Math.max(12, Math.round(fs * .9)), x = W - Math.round(W * .03), tw = ctx.measureText(SITE_MARK).width;
   let light = false; try { const d = ctx.getImageData(Math.max(0, x - tw), Math.max(0, y - fs), Math.max(1, tw), fs + 4).data; let L = 0, n = 0; for (let i = 0; i < d.length; i += 16) { L += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]; n++; } light = L / n > 150; } catch (e) { }

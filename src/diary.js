@@ -82,7 +82,7 @@ function drawPlainFrame(ctx, W, H, S, Bd, t) {
   else { ctx.globalAlpha = a3; ctx.font = `${S ? 170 : 150}px sans-serif`; ctx.textBaseline = 'middle'; ctx.fillText(Bd.cat === 'pet' ? '🐾' : '🎂', W / 2, cy); ctx.textBaseline = 'alphabetic'; }
   let y = cy + (S ? 270 : 250); ctx.font = `${L === 'festa' || L === 'romantico' ? 'italic 600' : '600'} ${S ? 48 : 46}px ${L === 'festa' || L === 'romantico' ? '"Cormorant Garamond"' : 'Manrope'}`;
   Bd.plain.forEach((l, i) => { ctx.globalAlpha = k((t - 3.6 - i * 0.8) / 0.8); ctx.fillStyle = i === 0 && Bd.plain.length === 3 ? p.acc : p.ink; y = wrap(ctx, l, W / 2, y, W - 170, S ? 58 : 56, 2, 'center') + (S ? 22 : 20); });
-  ctx.globalAlpha = k((t - 6.6) / 0.8); ctx.fillStyle = p.sub; ctx.font = `700 ${S ? 30 : 26}px Manrope`; ctx.fillText(Bd.from ? `Com carinho, ${Bd.from} ❤` : '❤', W / 2, H - (S ? 230 : 80));
+  ctx.textAlign = 'center'; ctx.globalAlpha = k((t - 6.6) / 0.8); ctx.fillStyle = p.sub; ctx.font = `700 ${S ? 30 : 26}px Manrope`; ctx.fillText(Bd.from ? `Com carinho, ${Bd.from} ❤` : '❤', W / 2, H - (S ? 230 : 80));
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 }
 function heart(ctx, x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s * .3); ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3); ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s); ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3); ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); ctx.fill(); }
