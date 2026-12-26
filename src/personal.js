@@ -173,7 +173,7 @@ function drawBdayFrame(ctx, W, H, S, Bd, t) {
   ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 7); ctx.stroke();
   ctx.textBaseline = 'middle';
   if (Bd.showAge && Bd.age > 0) { ctx.fillStyle = '#fff'; ctx.font = `800 ${S ? 150 : 128}px Manrope`; ctx.fillText(String(Bd.age), W / 2, cy - 14); ctx.fillStyle = '#ffe3a3'; ctx.font = `700 ${S ? 34 : 30}px Manrope`; ctx.fillText('ANOS', W / 2, cy + (S ? 80 : 68)); }
-  else { ctx.fillStyle = '#fff6e0'; ctx.font = `${S ? 150 : 130}px ${SYMF}`; ctx.fillText(Bd.sign.g + VS, W / 2, cy + 8); }
+  else { ctx.fillStyle = '#fff6e0'; ctx.font = `${S ? 150 : 130}px ${SYMF}`; SJC(ctx, Bd.sign, W / 2, cy + 8); }
   ctx.textBaseline = 'alphabetic';
   // signo e número
   let y = cy + (S ? 170 : 158) + (S ? 90 : 84);
@@ -388,7 +388,7 @@ function drawPairCard(D, fmt) {
   const [c, ctx, W, H, S] = mk(fmt); bg(ctx, W, H, 'pc' + D.a + D.b + ST.date, ['#ff5a8a', '#5c1638']);
   header(ctx, W, S, S ? 130 : 84, niceDate(ST.date));
   const cy = S ? 380 : 270; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `${S ? 150 : 130}px ${SYMF}`; ctx.fillStyle = EL_COL[D.A.el][0]; ctx.fillText(D.A.g + VS, W / 2 - 260, cy); ctx.fillStyle = EL_COL[D.B.el][0]; ctx.fillText(D.B.g + VS, W / 2 + 260, cy);
+  ctx.font = `${S ? 150 : 130}px ${SYMF}`; ctx.fillStyle = EL_COL[D.A.el][0]; SJC(ctx, D.A, W / 2 - 260, cy); ctx.fillStyle = EL_COL[D.B.el][0]; SJC(ctx, D.B, W / 2 + 260, cy);
   ctx.fillStyle = '#ff6b98'; ctx.font = `800 ${S ? 120 : 104}px Manrope`; ctx.fillText(D.today + '%', W / 2, cy); ctx.textBaseline = 'alphabetic';
   let y = cy + (S ? 150 : 130); ctx.fillStyle = '#fff'; ctx.font = '700 56px Cinzel'; ctx.fillText(`${D.A.n.toUpperCase()} + ${D.B.n.toUpperCase()}`, W / 2, y);
   y += 50; ctx.fillStyle = '#ffb3c9'; ctx.font = '600 28px Manrope'; ctx.fillText(`${D.elLbl} · ${D.summary}`, W / 2, y);

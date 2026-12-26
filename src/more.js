@@ -94,7 +94,7 @@ function bindBackupMenu() { const b = $('#bkMenu'); if (!b) return; b.innerHTML 
 
 // ---------- Canvas: utilitários ----------
 function loadImg(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; setTimeout(() => res(null), 8000); }); }
-async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', 'italic 700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f)).concat(document.fonts.load('60px "Ceu Simbolos"', '\u264C'), LUA_PRONTA)); } catch (e) { } }
+async function fontsReady() { try { await Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', 'italic 700 40px "Cormorant Garamond"', '600 40px "Cormorant Garamond"', '600 30px Manrope', '800 30px Manrope'].map(f => document.fonts.load(f)).concat(document.fonts.load('60px "Ceu Simbolos"', '\u264C'), LUA_PRONTA, joiasProntas())); } catch (e) { } }
 const EMOJI_F = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 function newCanvas(W = 1080, H = 1350) { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d'), W, H]; }
 function brandFoot(ctx, W, H, y) { const b = (store.get('ceu_brand') || '').trim(); ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 26px Cinzel'; ctx.fillText(b || 'CÉU DE HOJE', W / 2, y || H - 52); ctx.textAlign = 'left'; }
@@ -334,7 +334,7 @@ async function buildYearBook(y) {
     ctx.strokeStyle = '#f2c76e'; ctx.lineWidth = 3; ctx.strokeRect(46, 46, W - 92, H - 92); ctx.lineWidth = 1; ctx.strokeRect(60, 60, W - 120, H - 120);
     ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 32px Cinzel'; ctx.fillText('O LIVRO DE', W / 2, 220);
     ctx.fillStyle = '#fff'; fitFont(ctx, (first || 'UM ANO').toUpperCase(), W - 200, 110, 50, s => `700 ${s}px Cinzel`); ctx.fillText((first || 'UM ANO').toUpperCase(), W / 2, 340);
-    if (sg) { ctx.font = `150px ${SYMF}`; ctx.fillStyle = EL_COL[el][0]; ctx.fillText(sg.g + VS, W / 2, 640); }
+    if (sg) { ctx.font = `150px ${SYMF}`; ctx.fillStyle = EL_COL[el][0]; SJC(ctx, sg, W / 2, 640); }
     ctx.fillStyle = '#f2c76e'; ctx.font = '700 170px Cinzel'; ctx.fillText(String(y), W / 2, 930);
     ctx.fillStyle = '#e9e2ff'; ctx.font = 'italic 600 46px "Cormorant Garamond"'; ctx.fillText('Um ano escrito nas estrelas', W / 2, 1020);
     if (A.mood != null) { ctx.font = `64px ${EMOJI_F}`; ctx.fillText(ANO_MOODS[A.mood][0], W / 2, 1130); }
@@ -612,12 +612,12 @@ function ownerPet(a) {
   const txt = { same: `Mesmo signo! ${a.name} é praticamente o teu reflexo de quatro patas: sentem as coisas da mesma maneira.`, el: `Os dois são de ${O.el === 'agua' ? 'água' : O.el}: entendem-se sem palavras e têm o mesmo ritmo.`, friend: `${O.n} e ${S.n} completam-se: ${O.el === 'fogo' || O.el === 'ar' ? 'um dá a faísca, o outro o entusiasmo' : 'um dá estabilidade, o outro carinho'}. Dupla de sucesso.`, diff: `Feitios diferentes, e é aí que está a graça: ${a.name} ensina-te ${['paciência', 'a viver o momento', 'a brincar mais', 'a abrandar'][(seeded(a.name)() * 4) | 0]}, tu dás-lhe segurança.` }[k];
   return { o, s, O, S, pct: Math.min(100, pct), txt, me: (p.name || 'Tu').split(' ')[0] };
 }
-function ownerPetBox(a) { const r = ownerPet(a); if (!r) return ''; return `<div class="box opet"><h3>💞 Tu e ${esc(a.name)}</h3><div class="opr"><span>${G(r.O.g)}</span><b>${r.pct}%</b><span>${G(r.S.g)}</span></div><p>${esc(r.txt)}</p><button class="btn" id="opShare" style="width:100%">📤 Partilhar</button></div>`; }
+function ownerPetBox(a) { const r = ownerPet(a); if (!r) return ''; return `<div class="box opet"><h3>💞 Tu e ${esc(a.name)}</h3><div class="opr"><span>${SJ(r.O)}</span><b>${r.pct}%</b><span>${SJ(r.S)}</span></div><p>${esc(r.txt)}</p><button class="btn" id="opShare" style="width:100%">📤 Partilhar</button></div>`; }
 async function drawOwnerPet(a) {
   await fontsReady(); const r = ownerPet(a), [c, ctx, W, H] = newCanvas(), sp = spOf(a);
   bg(ctx, W, H, 'op' + a.name, EL_COL[r.S.el]);
   ctx.textAlign = 'center'; ctx.fillStyle = '#f2c76e'; ctx.font = '700 30px Cinzel'; ctx.fillText('TU E O TEU PATUDO', W / 2, 120);
-  ctx.font = `150px ${SYMF}`; ctx.fillStyle = EL_COL[r.O.el][0]; ctx.fillText(r.O.g + VS, W / 2 - 260, 420); ctx.fillStyle = EL_COL[r.S.el][0]; ctx.fillText(r.S.g + VS, W / 2 + 260, 420);
+  ctx.font = `150px ${SYMF}`; ctx.fillStyle = EL_COL[r.O.el][0]; SJC(ctx, r.O, W / 2 - 260, 420); ctx.fillStyle = EL_COL[r.S.el][0]; SJC(ctx, r.S, W / 2 + 260, 420);
   ctx.font = `110px ${EMOJI_F}`; ctx.fillText('💞', W / 2, 400);
   ctx.fillStyle = '#fff'; ctx.font = '700 46px Cinzel'; ctx.fillText(r.me.toUpperCase(), W / 2 - 260, 520); ctx.fillText(a.name.toUpperCase(), W / 2 + 260, 520);
   ctx.font = 'italic 600 34px "Cormorant Garamond"'; ctx.fillStyle = '#d8d0f5'; ctx.fillText(r.O.n, W / 2 - 260, 570); ctx.fillText(`${sp[1]} ${r.S.n}`, W / 2 + 260, 570);

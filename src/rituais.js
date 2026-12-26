@@ -19,7 +19,7 @@ const RIT = [
 const RIT_DESDE = '9999' /* cartão no topo: escondido até o Júlio dar luz verde (depois: '2026-12-29') */, RIT_PECA = ['vela', '', 'pena', 'chave', 'louro', 'sal', 'rosa', 'romã', 'mala', '', 'sino', 'concha']; // peça de porcelana de cada signo ('' = ainda por fazer: fica a bola da cor)
 const RIT_IMG = {}; let RIT_IMGP = null;
 function ritImgs() { if (!RIT_IMGP) RIT_IMGP = Promise.all([fesImgs(), fontsReady(), document.fonts.load('italic 700 60px "Cormorant Garamond"', 'Aãç'), ...RIT_PECA.map((p, i) => p && new Promise(r => { const im = new Image(); im.onload = () => { RIT_IMG[i] = im; r(); }; im.onerror = () => r(); im.src = `amuletos/${CAL_SLUG[i]}.webp`; }))]); return RIT_IMGP; }
-function ritPeca(x, i, cx, cy, s) { const I = RIT_IMG[i]; if (I) { x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 28; x.shadowOffsetY = 14; x.drawImage(I, cx - s / 2, cy - s / 2, s, s); x.restore(); } else fesEsfera(x, cx, cy, s * .36, FES_ANO[i][1]); }
+function ritPeca(x, i, cx, cy, s) { const I = RIT_IMG[i]; if (I) { x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 28; x.shadowOffsetY = 14; x.drawImage(I, cx - s / 2, cy - s / 2, s, s); x.restore(); } else if (JOIA[SIGNS[i].tag]) { x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 28; x.shadowOffsetY = 14; x.drawImage(JOIA[SIGNS[i].tag], cx - s * .44, cy - s * .44, s * .88, s * .88); x.restore(); } else fesEsfera(x, cx, cy, s * .36, FES_ANO[i][1]); }
 // quebra o texto em linhas equilibradas (sem uma palavra sozinha no fim)
 function ritLinhas(x, t, W) { let L = linesOf(x, t, W); const n = L.length; if (n > 1) for (let w = W - 20; w > W * .5; w -= 20) { const l = linesOf(x, t, w); if (l.length > n) break; L = l; } return L; }
 // cartão 4:5 de um signo: serve para partilhar da app e para o álbum
@@ -46,10 +46,10 @@ function ritOg() { const c = document.createElement('canvas'); c.width = 1200; c
 function openRitual(si) {
   let dlg = $('#ritDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ritDlg'; dlg.className = 'advdlg fesdlg ritdlg'; document.body.appendChild(dlg); }
   const me = P.get() || {}, K = 'ceu_rit_' + fesYear(), feitos = () => { try { return JSON.parse(store.get(K) || '{}'); } catch (e) { return {}; } }; let s = si ?? (me.d ? profSign(me) : +(store.get('ceu_signo') ?? -1));
-  const peca = i => RIT_PECA[i] ? `<img src="amuletos/${CAL_SLUG[i]}.webp" alt="" width="420" height="420">` : `<i class="ritbola" style="--c:${FES_ANO[i][1]}"></i>`;
+  const peca = i => RIT_PECA[i] ? `<img src="amuletos/${CAL_SLUG[i]}.webp" alt="" width="420" height="420">` : SJ(SIGNS[i], 1);
   const grelha = () => { dlg.innerHTML = `<div class="advwrap"><div class="advhead"><h2>✨ Ritual de Ano Novo</h2><button class="icon" data-x aria-label="Fechar">✕</button></div><p class="advt">Doze signos, doze rituais antigos. Toca no teu.</p><div class="ritgr">${SIGNS.map((z, i) => `<button type="button" data-ri="${i}" style="--c:${FES_ANO[i][1]}">${peca(i)}<b>${z.n}</b></button>`).join('')}</div></div>`; liga(); };
   const ver = () => { const R = RIT[s], A = FES_ANO[s], Z = SIGNS[s], ok = feitos()[s] || []; dlg.innerHTML = `<div class="advwrap"><div class="advhead"><button class="btn" data-volta type="button">‹ Signos</button><button class="icon" data-x aria-label="Fechar">✕</button></div>
-    <div class="rittopo" style="--c:${A[1]}">${peca(s)}<small>${Z.g}︎ ${Z.n}</small><h2>${R[0]}</h2><p>Leva algo <b>${A[0]}</b>: chama ${FES_CHAMA[s]}.</p></div>
+    <div class="rittopo" style="--c:${A[1]}">${peca(s)}<small>${SJ(Z)} ${Z.n}</small><h2>${R[0]}</h2><p>Leva algo <b>${A[0]}</b>: chama ${FES_CHAMA[s]}.</p></div>
     <p class="advt ritpq">O teu signo rege <b>${R[1]}</b>. O que te pesa é <b>${R[2]}</b>. Este ritual é para isso.</p>
     ${[['🌙', 'Antes', R[3]], ['🥂', 'À meia-noite', R[4]], ['🌅', 'No dia 1', R[5]]].map((m, k) => `<button type="button" class="ritp${ok[k] ? ' on' : ''}" data-rp="${k}" aria-pressed="${!!ok[k]}"><i>${ok[k] ? '✓' : m[0]}</i><span><b>${m[1]}</b>${m[2]}</span></button>`).join('')}
     <p class="note ritn" id="ritN"></p>${R[9] ? `<p class="note">🤍 ${R[9]}</p>` : ''}

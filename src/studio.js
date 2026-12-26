@@ -51,7 +51,7 @@ async function drawPost(type, opt = {}) {
   if (type === 'dilema') { await fontsReady(); const S = dilemaSpec(todayStr()), c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d'); x.drawImage(reelBg('dilema' + todayStr()), 0, 0); S.frame(x, 99, true); brandFoot(x, 1080, 1920); return { c, cap: S.cap }; }
   if (type === 'alma') { const cs = await soulPromoCanvases(); return { c: cs[0], cs, cap: `💫 Sabias que tens uma carta só tua no universo? Feita do teu nome e do momento em que nasceste, com um nº de série que mais ninguém tem.\n\n🛡️ No verso está o teu amuleto da alma: a tua fragilidade, a tua pedra, o teu metal, a tua planta e um selo feito com as letras do teu nome.\n\n👀 Algures existe a pessoa com a outra metade da tua constelação… 1 em cada 1300. Pode ser um amor, uma amizade para a vida ou alguém que te entende sem palavras.\n\nCria a tua grátis em ceudehoje.com e partilha-a no nosso grupo «Procuro a minha metade» 👥 facebook.com/groups/1868663767641653 💞\n\n#CartaDaAlma #ProcuroAMinhaMetade #almagemea #signos #astrologia` }; }
   await fontsReady(); const [c, ctx, W, H] = newCanvas(), t = todayStr(), seed = 'post' + type + t;
-  const glyph = (i, x, y, s) => { ctx.font = `${s}px ${SYMF}`; ctx.fillStyle = elc(SIGNS[i]); ctx.fillText(SG(i), x, y); };
+  const glyph = (i, x, y, s) => { ctx.font = `${s}px ${SYMF}`; ctx.fillStyle = elc(SIGNS[i]); SJC(ctx, SIGNS[i], x, y); };
   if (type === 'sorte') {
     bg(ctx, W, H, seed, ['#2f8a4a', '#0a1f14']); const R = SIGNS.map((_, i) => readAny(i, t, 'semana', ST.modern)).sort((a, b) => b.overall - a.overall).slice(0, 3);
     let y = postHead(ctx, W, 'Esta semana', 'Os 3 signos com mais sorte') + 30; const md = ['🥇', '🥈', '🥉'];
@@ -401,7 +401,7 @@ function todayStrip() {
   const me = P.get(); if (!me || !me.d || ST.date !== todayStr() || ST.mode !== 'dia' || ST.pets) return '';
   const si = profSign(me), pos = (ST.rank || []).findIndex(r => r.si === si), s = skyFor(todayStr()), L = (() => { try { return todaysBirthdays(); } catch (e) { return []; } })(), first = (me.name || '').split(' ')[0];
   return `<div class="tstrip"><div class="tsh1"><b>${isMyBday() ? '🎂 Parabéns' : 'Olá'}${first ? ', ' + esc(first) : ''}!</b><span><button class="link" id="spk1">🔊 Ouvir</button></span></div><div class="tsg">
-    <button data-go="sign"><span>${G(SIGNS[si].g)}</span><b>${pos >= 0 ? pos + 1 + '.º' : ''}</b><small>${SIGNS[si].n} hoje</small></button>
+    <button data-go="sign"><span>${SJ(SIGNS[si])}</span><b>${pos >= 0 ? pos + 1 + '.º' : ''}</b><small>${SIGNS[si].n} hoje</small></button>
     <button data-go="tarot"><span>🃏</span><b>${tarOpened() ? TAROT[dailyCard(me).i][0].replace(/^(O|A|Os) /, '') : 'Abrir'}</b><small>a tua carta</small></button>
     <button data-go="lua"><span>${moonEmoji(s.phase.elong)}</span><b>${SIGNS[s.moon.sign].n}</b><small>Lua</small></button>
     <button data-go="anos"><span>🎂</span><b>${L.length || '—'}</b><small>${L.length === 1 ? 'faz anos' : 'aniversários'}</small></button></div>${isMyBday() ? '<button class="btn main" id="yaGo" style="width:100%;margin-top:8px">✨ Ver o meu ano astral</button>' : ''}${new Date().getHours() >= 20 || new Date().getHours() < 4 ? '<button class="btn nightb" id="ntGo" style="width:100%;margin-top:8px">🌙 Ritual da noite</button>' : ''}</div>`;
@@ -449,7 +449,7 @@ function openPersonSheet(k) {
   }
   if (tab === 'mapa') {
     const nn = nameNum(x.name), lp = lifePath(x.d);
-    h += coupleMapBox(x) + `<div class="trios"><div class="trio"><span>Sol</span><b>${G(S.g)}</b><em>${S.n}</em></div><div class="trio"><span>Lua</span><b>${G(SIGNS[born.moon.sign].g)}</b><em>${SIGNS[born.moon.sign].n}</em></div><div class="trio"><span>Elemento</span><b>${{ fogo: '🔥', terra: '🌿', ar: '💨', agua: '💧' }[S.el]}</b><em>${{ fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água' }[S.el]}</em></div></div>
+    h += coupleMapBox(x) + `<div class="trios"><div class="trio"><span>Sol</span><b>${SJ(S)}</b><em>${S.n}</em></div><div class="trio"><span>Lua</span><b>${SJ(SIGNS[born.moon.sign])}</b><em>${SIGNS[born.moon.sign].n}</em></div><div class="trio"><span>Elemento</span><b>${{ fogo: '🔥', terra: '🌿', ar: '💨', agua: '💧' }[S.el]}</b><em>${{ fogo: 'Fogo', terra: 'Terra', ar: 'Ar', agua: 'Água' }[S.el]}</em></div></div>
       <div class="box"><h3>🌙 Lua de nascimento</h3><p>Nasceu em ${moonPhaseName(born.phase.elong)}, com a Lua em ${SIGNS[born.moon.sign].n}${x.t ? '' : ' (sem a hora, a Lua pode estar no signo vizinho)'}: ${{ fogo: 'sente tudo com intensidade e entusiasmo', terra: 'precisa de segurança e de gestos concretos', ar: 'precisa de conversa e de liberdade', agua: 'é muito sensível e intuitivo(a)' }[SIGNS[born.moon.sign].el]}.</p></div>
       <div class="box num"><h3>🔢 Numerologia</h3><div class="nums"><div><b>${lp}</b><span>Número da vida</span></div><div><b>${nn}</b><span>Número do nome</span></div><div><b>${personalYear(x.d, +todayStr().slice(0, 4))}</b><span>Ano pessoal</span></div></div></div>
       <div class="box">${signExtras(rd)}</div>`;

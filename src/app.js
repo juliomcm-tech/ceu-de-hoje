@@ -9,6 +9,14 @@ let DL = null;
 try { if (window.claude && claude.use) claude.use('downloads').then(x => { DL = x; }).catch(() => { }); } catch (e) { }
 const SYMF = '"Ceu Simbolos","Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",sans-serif';
 const VS = '︎';
+// ---------- símbolos dos signos em joia (signos/*.webp; «-p» = tamanho pequeno para o ecrã) ----------
+const SJ = (s, g) => `<img class="jg" src="signos/${s.tag}${g ? '' : '-p'}.webp" alt="" aria-hidden="true">`;
+const JOIA = {}; let JOIAP = null;
+function joiasProntas() { if (!JOIAP) JOIAP = Promise.race([Promise.all(SIGNS.map(s => new Promise(r => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); c.toDataURL(); JOIA[s.tag] = im; } catch (e) { /* imagem «suja» (file://): fica a letra */ } r(); }; im.onerror = () => r(); im.src = `signos/${s.tag}.webp`; }))), new Promise(r => setTimeout(r, 4000))]); return JOIAP; }
+addEventListener('load', () => setTimeout(joiasProntas, 1500));
+// desenha a joia no lugar da letra do signo, com o tamanho e o alinhamento da letra atual; se for pequena ou ainda não carregou, fica a letra
+function SJC(x, s, px, py) { const f = +(/([\d.]+)px/.exec(x.font) || [0, 0])[1], I = JOIA[s.tag]; if (!I || f < 38) { x.fillText(s.g + VS, px, py); return; }
+  const S = f * 1.14, l = x.textAlign === 'center' ? px - S / 2 : x.textAlign === 'right' || x.textAlign === 'end' ? px - S : px, t = x.textBaseline === 'middle' ? py - S / 2 : py - f * .36 - S / 2; x.drawImage(I, l, t, S, S); }
 const city = () => CITIES[ST.city] || CITIES[0];
 
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -116,7 +124,7 @@ function topRow(ctx, rd, i, x, y, w, h, S, alpha = 1, glow = 0) {
   rr(ctx, x, y + 3, w, h - 6, 16); ctx.fill(); ctx.shadowBlur = 0;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = i < 3 ? ['#f2c76e', '#dfe6ee', '#e0a070'][i] : '#8e8fbf'; ctx.font = `800 ${S ? 40 : 34}px Manrope`; ctx.fillText(String(i + 1), x + 44, cy);
-  ctx.fillStyle = elc; ctx.font = `${S ? 50 : 42}px ${SYMF}`; ctx.fillText(rd.sign.g + VS, x + 116, cy + 2);
+  ctx.fillStyle = elc; ctx.font = `${S ? 50 : 42}px ${SYMF}`; SJC(ctx, rd.sign, x + 116, cy + 2);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `700 ${S ? 34 : 29}px Cinzel`; ctx.fillText(rd.sign.n.toUpperCase(), x + 162, cy - (S ? 14 : 11));
   ctx.fillStyle = '#b9b9e2'; ctx.font = `500 ${S ? 23 : 20}px Manrope`; ctx.fillText(rd.keyword, x + 162, cy + (S ? 22 : 18));
   stars(ctx, x + w - 24, cy, toStars(rd.overall), S ? 15 : 13, 'right');
@@ -142,7 +150,7 @@ function drawSign(rd, pos) {
   wheel(ctx, W / 2, gy, S ? 200 : 160, .2);
   const g = ctx.createRadialGradient(W / 2, gy, 10, W / 2, gy, 118); g.addColorStop(0, elc[0] + '55'); g.addColorStop(1, elc[0] + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, gy, 118, 0, 7); ctx.fill();
   ctx.strokeStyle = elc[0]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W / 2, gy, 100, 0, 7); ctx.stroke();
-  ctx.fillStyle = '#fff6e0'; ctx.font = `112px ${SYMF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rd.sign.g + VS, W / 2, gy + 6);
+  ctx.fillStyle = '#fff6e0'; ctx.font = `132px ${SYMF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; SJC(ctx, rd.sign, W / 2, gy + 6);
   const bx = W / 2 + 92, by = gy - 78;
   ctx.fillStyle = pos < 3 ? ['#f2c76e', '#dfe6ee', '#e0a070'][pos] : '#2b2d63'; ctx.beginPath(); ctx.arc(bx, by, 40, 0, 7); ctx.fill();
   ctx.fillStyle = pos < 3 ? '#1a1206' : '#fff'; ctx.font = '800 34px Manrope'; ctx.fillText(pos + 1 + 'º', bx, by + 2);
@@ -255,7 +263,7 @@ function drawBlock(ctx, rd, i, x, y, w, S) {
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   ctx.fillStyle = i < 3 ? ['#f2c76e', '#dfe6ee', '#e0a070'][i] : '#2b2d63'; ctx.beginPath(); ctx.arc(x + 46, y + 46, 26, 0, 7); ctx.fill();
   ctx.fillStyle = i < 3 ? '#1a1206' : '#fff'; ctx.font = '800 26px Manrope'; ctx.fillText(String(i + 1), x + 46, y + 47);
-  ctx.fillStyle = elc; ctx.font = `46px ${SYMF}`; ctx.fillText(rd.sign.g + VS, x + 116, y + 48);
+  ctx.fillStyle = elc; ctx.font = `46px ${SYMF}`; SJC(ctx, rd.sign, x + 116, y + 48);
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 32px Cinzel'; ctx.fillText(rd.sign.n.toUpperCase(), x + 160, y + 38);
   ctx.fillStyle = '#a9a9d6'; ctx.font = '600 19px Manrope'; ctx.fillText(rd.sign.r + ' · ' + rd.keyword, x + 160, y + 68);
   stars(ctx, x + w - 26, y + 46, toStars(rd.overall), 14, 'right');
@@ -337,8 +345,8 @@ function drawPairsTop(P) {
     const x = 60, w = W - 120;
     ctx.fillStyle = ['#f2c76e22', '#cfd8e318', '#d0895a1c'][i]; rr(ctx, x, y, w, cardH - 22, 24); ctx.fill(); ctx.strokeStyle = ['#f2c76e', '#dfe6ee', '#e0a070'][i] + '88'; ctx.lineWidth = 2; ctx.stroke();
     const cy = y + (cardH - 22) / 2 - 18; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `${S ? 96 : 80}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[p.a].el][0]; ctx.fillText(SIGNS[p.a].g + VS, W / 2 - 170, cy);
-    ctx.fillStyle = EL_COL[SIGNS[p.b].el][0]; ctx.fillText(SIGNS[p.b].g + VS, W / 2 + 170, cy);
+    ctx.font = `${S ? 96 : 80}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[p.a].el][0]; SJC(ctx, SIGNS[p.a], W / 2 - 170, cy);
+    ctx.fillStyle = EL_COL[SIGNS[p.b].el][0]; SJC(ctx, SIGNS[p.b], W / 2 + 170, cy);
     ctx.fillStyle = '#ff6b98'; ctx.font = `800 ${S ? 76 : 64}px Manrope`; ctx.fillText(p.score + '%', W / 2, cy);
     ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff'; ctx.font = `700 ${S ? 34 : 30}px Cinzel`; ctx.fillText(`${SIGNS[p.a].n.toUpperCase()} + ${SIGNS[p.b].n.toUpperCase()}`, W / 2, cy + (S ? 92 : 76));
     ctx.fillStyle = '#c9c9ee'; ctx.font = `500 ${S ? 25 : 22}px Manrope`; ctx.fillText(cap1(PAIR_TXT[p.k]), W / 2, cy + (S ? 132 : 108));
@@ -358,10 +366,10 @@ function drawPairsList(P) {
     const o = p.a === i ? p.b : p.a, y = top + i * rowH, cy = y + rowH / 2;
     ctx.fillStyle = i % 2 ? '#ffffff08' : '#ffffff10'; rr(ctx, 60, y + 3, W - 120, rowH - 6, 16); ctx.fill();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = `${S ? 46 : 38}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[i].el][0]; ctx.fillText(SIGNS[i].g + VS, 92, cy);
+    ctx.font = `${S ? 46 : 38}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[i].el][0]; SJC(ctx, SIGNS[i], 92, cy);
     ctx.fillStyle = '#fff'; ctx.font = `700 ${S ? 30 : 26}px Cinzel`; ctx.fillText(SIGNS[i].n.toUpperCase(), 150, cy);
     ctx.fillStyle = '#ff6b98'; ctx.font = `800 ${S ? 30 : 26}px Manrope`; ctx.textAlign = 'center'; ctx.fillText('♥', W / 2 + 40, cy);
-    ctx.textAlign = 'left'; ctx.font = `${S ? 46 : 38}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[o].el][0]; ctx.fillText(SIGNS[o].g + VS, W / 2 + 90, cy);
+    ctx.textAlign = 'left'; ctx.font = `${S ? 46 : 38}px ${SYMF}`; ctx.fillStyle = EL_COL[SIGNS[o].el][0]; SJC(ctx, SIGNS[o], W / 2 + 90, cy);
     ctx.fillStyle = '#e6e6fb'; ctx.font = `600 ${S ? 28 : 24}px Manrope`; ctx.fillText(SIGNS[o].n, W / 2 + 145, cy);
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffb3c9'; ctx.font = `800 ${S ? 30 : 26}px Manrope`; ctx.fillText(p.score + '%', W - 84, cy);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
@@ -517,7 +525,7 @@ function drawBirthday() {
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffe3a3'; ctx.font = 'italic 600 52px "Cormorant Garamond"'; ctx.fillText('Se fazes anos hoje…', W / 2, S ? 260 : 180);
   ctx.fillStyle = '#fff'; ctx.font = '700 84px Cinzel'; ctx.fillText('PARABÉNS!', W / 2, S ? 360 : 270);
   const gy = S ? 560 : 420; ctx.strokeStyle = elc[0]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W / 2, gy, 92, 0, 7); ctx.stroke();
-  ctx.fillStyle = '#fff6e0'; ctx.font = `100px ${SYMF}`; ctx.textBaseline = 'middle'; ctx.fillText(sg.g + VS, W / 2, gy + 6); ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff6e0'; ctx.font = `100px ${SYMF}`; ctx.textBaseline = 'middle'; SJC(ctx, sg, W / 2, gy + 6); ctx.textBaseline = 'alphabetic';
   let y = gy + 150; ctx.fillStyle = '#c9c9ee'; ctx.font = '600 27px Manrope'; ctx.fillText(`Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral`, W / 2, y);
   y += 70; ctx.fillStyle = '#ffe3a3'; ctx.font = 'italic 600 50px "Cormorant Garamond"'; y = wrap(ctx, '“' + B.headline + '”', W / 2, y, W - 140, 56, 2, 'center') + 30;
   ctx.textAlign = 'left'; ctx.font = `500 ${S ? 28 : 25}px Manrope`;

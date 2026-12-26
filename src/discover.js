@@ -185,7 +185,7 @@ async function drawPreg(o) {
   ctx.fillStyle = '#fff'; const n = o.preg.name || 'um bebé'; ctx.font = `700 ${fitFont(ctx, n, W - 160, 120, 60, s => `700 ${s}px "Cormorant Garamond"`)}px "Cormorant Garamond"`; ctx.fillText(n, W / 2, 310);
   ctx.font = `200px ${EMOJI_F}`; ctx.fillText('👶', W / 2, 580);
   ctx.fillStyle = '#ffd9e6'; ctx.font = '600 40px Manrope'; ctx.fillText(`Data prevista: ${MESES[+I.due.slice(5, 7) - 1]} de ${I.due.slice(0, 4)}`, W / 2, 720);
-  ctx.font = `110px ${SYMF}`; ctx.fillStyle = '#f2c76e'; ctx.fillText(SIGNS[I.sign].g + VS, W / 2, 900);
+  ctx.font = `110px ${SYMF}`; ctx.fillStyle = '#f2c76e'; SJC(ctx, SIGNS[I.sign], W / 2, 900);
   ctx.fillStyle = '#fff'; ctx.font = 'italic 600 46px "Cormorant Garamond"'; ctx.fillText(`Um pequeno ${SIGNS[I.sign].n} a caminho?`, W / 2, 990);
   brandFoot(ctx, W, H); return c;
 }

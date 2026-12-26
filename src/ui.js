@@ -9,7 +9,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '26.12.2026 12:15';
+const APP_VERSION = '26.12.2026 12:40';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -27,7 +27,7 @@ function vTop() {
     const ex = rd.mode === 'dia' ? `Sorte <b>${rd.lucky}</b> · <span class="dot" style="background:${PL[rd.fav].hex}"></span>${PL[rd.fav].cor} · ${G(PL[rd.fav].g)} ${PL[rd.fav].n} · Aliado ${G(SIGNS[rd.ally].g)} ${SIGNS[rd.ally].n}`
       : `${rd.mode === 'ano' ? 'Melhor mês' : 'Melhor dia'} <b>${rd.bestDay}</b> · Amor <b>${rd.bestLove}</b> · <span class="dot" style="background:${PL[rd.fav].hex}"></span>${PL[rd.fav].cor}`;
     h += `<article class="sc${i < 3 ? ' r' + (i + 1) : ''}" data-i="${i}" style="--c:${c}">
-      <div class="sc-h"><span class="rk">${i + 1}</span><span class="gl">${G(rd.sign.g)}</span><div class="nm"><b>${rd.sign.n}</b><small>${rd.sign.r} · ${rd.keyword}</small></div>${starsH(toStars(rd.overall))}</div>
+      <div class="sc-h"><span class="rk">${i + 1}</span><span class="gl">${SJ(rd.sign)}</span><div class="nm"><b>${rd.sign.n}</b><small>${rd.sign.r} · ${rd.keyword}</small></div>${starsH(toStars(rd.overall))}</div>
       <div class="vd ${v.k}"><b>${v.icon}</b> ${esc(v.txt)}</div>
       <p class="ph">“${esc(rd.headline)}”</p>
       <div class="ar4">${AREAS4(rd).map(([l, k, t]) => `<div><span>${l}</span>${starsH(rd.stars[k])}<p>${esc(firstSentence(t))}</p></div>`).join('')}</div>
@@ -38,12 +38,12 @@ function vTop() {
 function vPares() {
   const PR = pairsDay(ST.date, ST.modern);
   const me = P.get(), mySi = me && me.d ? profSign(me) : 0, sOpt = sel => SIGNS.map((s, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${s.n}</option>`).join('');
-  const pa = ST.pkA ?? mySi, pb = ST.pkB ?? 4, sb = (side, i) => `<button class="spk" data-side="${side}" style="--c:${elc(SIGNS[i])}"><span>${G(SIGNS[i].g)}</span><b>${SIGNS[i].n}</b><i>▾</i></button>`;
+  const pa = ST.pkA ?? mySi, pb = ST.pkB ?? 4, sb = (side, i) => `<button class="spk" data-side="${side}" style="--c:${elc(SIGNS[i])}"><span>${SJ(SIGNS[i])}</span><b>${SIGNS[i].n}</b><i>▾</i></button>`;
   let h = `<div class="pickbox"><div class="pick2">${sb('A', pa)}<em>💞</em>${sb('B', pb)}</div><div class="pick2 names"><input type="text" id="nmA" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmA ?? (me && me.name ? me.name.split(' ')[0] : ''))}"><em>🔤</em><input type="text" id="nmB" maxlength="40" placeholder="Nome (opcional)" value="${esc(ST.nmB || '')}"></div><button class="btn main" id="pkGo">💞 Ver compatibilidade</button><p class="note">Escolhe os signos e, se quiseres, escreve os nomes: vês a ligação pelos dois.</p></div><h2 class="vt">${PIC('pares')} Quem combina hoje</h2>`;
-  PR.top.forEach((p, i) => h += `<div class="pair r${i + 1}" data-a="${p.a}" data-b="${p.b}"><div class="pg"><span style="color:${elc(SIGNS[p.a])}">${G(SIGNS[p.a].g)}</span><b>${p.score}%</b><span style="color:${elc(SIGNS[p.b])}">${G(SIGNS[p.b].g)}</span></div><div class="pn">${SIGNS[p.a].n} + ${SIGNS[p.b].n}</div><small>${cap1(PAIR_TXT[p.k])}</small><span class="open">Ver tudo ›</span></div>`);
+  PR.top.forEach((p, i) => h += `<div class="pair r${i + 1}" data-a="${p.a}" data-b="${p.b}"><div class="pg"><span style="color:${elc(SIGNS[p.a])}">${SJ(SIGNS[p.a])}</span><b>${p.score}%</b><span style="color:${elc(SIGNS[p.b])}">${SJ(SIGNS[p.b])}</span></div><div class="pn">${SIGNS[p.a].n} + ${SIGNS[p.b].n}</div><small>${cap1(PAIR_TXT[p.k])}</small><span class="open">Ver tudo ›</span></div>`);
   h += `<div class="warn">Paciência hoje: ${G(SIGNS[PR.worst.a].g)} ${SIGNS[PR.worst.a].n} + ${G(SIGNS[PR.worst.b].g)} ${SIGNS[PR.worst.b].n} (${PR.worst.score}%)</div>`;
   h += `<h2 class="vt">O par ideal de cada signo</h2><div class="list">`;
-  PR.best.forEach((p, i) => { const o = p.a === i ? p.b : p.a; h += `<div class="li" data-a="${i}" data-b="${o}"><span class="g" style="color:${elc(SIGNS[i])}">${G(SIGNS[i].g)}</span><b>${SIGNS[i].n}</b><span class="hrt">♥</span><span class="g" style="color:${elc(SIGNS[o])}">${G(SIGNS[o].g)}</span><span>${SIGNS[o].n}</span><em>${p.score}%</em></div>`; });
+  PR.best.forEach((p, i) => { const o = p.a === i ? p.b : p.a; h += `<div class="li" data-a="${i}" data-b="${o}"><span class="g" style="color:${elc(SIGNS[i])}">${SJ(SIGNS[i])}</span><b>${SIGNS[i].n}</b><span class="hrt">♥</span><span class="g" style="color:${elc(SIGNS[o])}">${SJ(SIGNS[o])}</span><span>${SIGNS[o].n}</span><em>${p.score}%</em></div>`; });
   return h + '</div>';
 }
 function moonImg(e, px) { const c = document.createElement('canvas'); c.width = c.height = px * 2; drawMoon(c.getContext('2d'), px, px, px - 3, e); return c.toDataURL(); }
@@ -192,9 +192,9 @@ function vCriar() {
     <label class="chk"><input type="checkbox" id="bdAge" checked> Mostrar a idade</label>
     <label>De (opcional)<input type="text" id="bdFrom" maxlength="24" placeholder="O teu nome" value="${esc((P.get() || {}).name || '')}"></label>
     <button class="btn main" id="bdGo">Criar cartaz</button></div><div id="bdOut"></div>`;
-  if (list.length) h += `<h2 class="vt">📅 Próximos aniversários</h2><div class="list">${list.map((x, i) => `<div class="li bd" data-k="${i}"><span class="g">${G(SIGNS[sunSignOf(x.d)].g)}</span><b>${esc(x.name)}</b><span></span><span></span><span>${(RELS.find(r => r[0] === x.rel) || RELS[0])[2]}</span><em>${x.dd === 0 ? 'HOJE 🎂' : x.dd === 1 ? 'amanhã' : 'em ' + x.dd + ' dias'}</em><button class="bded" data-ix="${x.ix}" aria-label="Abrir">›</button></div>`).join('')}</div>`;
+  if (list.length) h += `<h2 class="vt">📅 Próximos aniversários</h2><div class="list">${list.map((x, i) => `<div class="li bd" data-k="${i}"><span class="g">${SJ(SIGNS[sunSignOf(x.d)])}</span><b>${esc(x.name)}</b><span></span><span></span><span>${(RELS.find(r => r[0] === x.rel) || RELS[0])[2]}</span><em>${x.dd === 0 ? 'HOJE 🎂' : x.dd === 1 ? 'amanhã' : 'em ' + x.dd + ' dias'}</em><button class="bded" data-ix="${x.ix}" aria-label="Abrir">›</button></div>`).join('')}</div>`;
   const B = birthday(ST.date, ST.modern), sg = SIGNS[B.si];
-  h += `<div class="bday" style="--c:${elc(sg)}"><p class="pre">Se fazes anos hoje…</p><h2>Parabéns!</h2><span class="bg">${G(sg.g)}</span><p>Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral</p><p class="ph">“${esc(B.headline)}”</p></div><div class="box">${B.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
+  h += `<div class="bday" style="--c:${elc(sg)}"><p class="pre">Se fazes anos hoje…</p><h2>Parabéns!</h2><span class="bg">${SJ(sg)}</span><p>Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral</p><p class="ph">“${esc(B.headline)}”</p></div><div class="box">${B.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
   return h;
 }
 const bdDraw = (Bd, fmt) => { const [c, ctx, W, H, S] = mk(fmt); (usaCena(Bd) ? drawCenaFrame : Bd.theme === 'plain' ? drawPlainFrame : drawBdayFrame)(ctx, W, H, S, Bd, 99); return c; };
@@ -242,11 +242,11 @@ function vEuMe() {
   const natal = natalChart(ms, ci), PD = personalDay(natal, today, ST.modern), base = p.t ? PD.byAsc : readDay(si, today, ST.modern);
   const keepPets = ST.pets; ST.pets = false; computeTop(); ST.pets = keepPets; const pos = ST.rank.findIndex(r => r.si === si), rd = ST.rank[pos], v = verdict(rd);
   const dtb = daysToBirthday(p.d), lp = lifePath(p.d), py = personalYear(p.d, +today.slice(0, 4)), pdn = numDay(p.d, today);
-  const cell = (l, s) => `<div class="trio"><span>${l}</span><b>${G(SIGNS[s].g)}</b><em>${SIGNS[s].n}</em></div>`;
+  const cell = (l, s) => `<div class="trio"><span>${l}</span><b>${SJ(SIGNS[s])}</b><em>${SIGNS[s].n}</em></div>`;
   let h = bdayBanner() + `<div class="hello"><div><small>${niceDate(today)}</small><h2>Olá${first ? ', ' + esc(first) : ''}! ${G(SIGNS[si].g)}</h2><small class="cnlink" id="cnGo">Signo chinês: ${chineseSign(p.d).e} ${chineseSign(p.d).n} (${chineseSign(p.d).el}) ›</small></div><button class="link" id="pEdit">editar</button></div>`;
   h += euChips() + bkCard() + yearCard() + `<button class="yrow" id="monGo">📊 <span>O meu mês</span><i>›</i></button>` + factBox() + cdBox() + routinesBox();
   if (dtb !== 0) h += `<div class="count">🎂 Faltam <b>${dtb}</b> dia${dtb > 1 ? 's' : ''} para o teu aniversário</div>`;
-  h += `<article class="sc mine" id="myCard" style="--c:${elc(rd.sign)}"><div class="sc-h"><span class="rk">${pos + 1}º</span><span class="gl">${G(rd.sign.g)}</span><div class="nm"><b>${rd.sign.n} hoje</b><small>${pos + 1}º lugar no Top do Dia · toca para abrir</small></div>${starsH(toStars(rd.overall))}</div><div class="vd ${v.k}"><b>${v.icon}</b> ${esc(v.txt)}</div><p class="ph">“${esc(rd.headline)}”</p></article>`;
+  h += `<article class="sc mine" id="myCard" style="--c:${elc(rd.sign)}"><div class="sc-h"><span class="rk">${pos + 1}º</span><span class="gl">${SJ(rd.sign)}</span><div class="nm"><b>${rd.sign.n} hoje</b><small>${pos + 1}º lugar no Top do Dia · toca para abrir</small></div>${starsH(toStars(rd.overall))}</div><div class="vd ${v.k}"><b>${v.icon}</b> ${esc(v.txt)}</div><p class="ph">“${esc(rd.headline)}”</p></article>`;
   if (p.favBook || p.favShow || p.favPlace || p.dream) h += `<div class="box favs"><h3>❤️ Os meus favoritos</h3>${p.favBook ? `<p>📚 ${esc(p.favBook)}</p>` : ''}${p.favShow ? `<p>🎬 ${esc(p.favShow)}</p>` : ''}${p.favPlace ? `<p>📍 ${esc(p.favPlace)}</p>` : ''}${p.dream ? `<p>✈️ Sonho: ${esc(p.dream)}</p>` : ''}</div>`;
   h += `<div class="trios">${cell('Sol', PD.sunSign)}${cell('Lua', PD.moonSign)}${p.t ? cell('Ascendente', PD.ascSign) : '<div class="trio"><span>Ascendente</span><b>?</b><em>põe a hora</em></div>'}</div>`;
   h += `<div class="box"><h3>Hoje, só para ti</h3>${PD.aspects.filter(a => p.t || a.np !== 'asc').map(a => `<p>${esc(a.txt)}</p>`).join('') || '<p>Dia calmo no teu mapa: nenhum trânsito forte.</p>'}</div>`;
@@ -257,7 +257,7 @@ function vEuMe() {
     <div class="chips">${ORACLE_SUGGEST.filter(q => !/meu filho/.test(q) || kids().length).map(q => `<button class="qchip">${q}</button>`).join('')}</div><form id="askF" class="ask"><input type="text" id="askQ" placeholder="Escreve a tua pergunta…" autocomplete="off"><button class="btn main">↑</button></form></div>`;
   h += (isMan() ? '' : cycleBox()) + momentsBox(null, 'Momentos') + kidsBox();
   const pets = P.list('ceu_pets');
-  h += `<div class="box" id="sec-pets"><h3>🐾 Os meus animais</h3>${pets.map((a, i) => { const s = spOf(a), ps = sunSignAt(a.d, a.t), r2 = petize(readDay(ps, today, ST.modern)), v2 = petVerdict(r2), dd = daysToBirthday(a.d); return `<div class="pet" data-k="${i}"><span class="em">${s[1]}</span><div><b>${esc(a.name)} <span class="g2" style="color:${elc(SIGNS[ps])}">${G(SIGNS[ps].g)}</span></b><small>${s[2]} · ${SIGNS[ps].n} · ${dd === 0 ? '🎂 faz anos hoje!' : (dd === 1 ? 'anos amanhã' : 'anos em ' + dd + ' dias')}</small><small class="vv ${v2.k}">${esc(v2.txt)}</small></div><span class="chev">›</span></div>`; }).join('') || '<p>Junta o teu animal para veres o signo, o dia dele e criares o cartaz de anos.</p>'}
+  h += `<div class="box" id="sec-pets"><h3>🐾 Os meus animais</h3>${pets.map((a, i) => { const s = spOf(a), ps = sunSignAt(a.d, a.t), r2 = petize(readDay(ps, today, ST.modern)), v2 = petVerdict(r2), dd = daysToBirthday(a.d); return `<div class="pet" data-k="${i}"><span class="em">${s[1]}</span><div><b>${esc(a.name)} <span class="g2" style="color:${elc(SIGNS[ps])}">${SJ(SIGNS[ps])}</span></b><small>${s[2]} · ${SIGNS[ps].n} · ${dd === 0 ? '🎂 faz anos hoje!' : (dd === 1 ? 'anos amanhã' : 'anos em ' + dd + ' dias')}</small><small class="vv ${v2.k}">${esc(v2.txt)}</small></div><span class="chev">›</span></div>`; }).join('') || '<p>Junta o teu animal para veres o signo, o dia dele e criares o cartaz de anos.</p>'}
     <button class="btn" id="petNew" style="width:100%;margin-top:6px">＋ Juntar animal</button></div>`;
   return h;
 }
@@ -600,7 +600,7 @@ function openPair(a, b, names) {
   const nd = d => { const [y, m, dd] = dParts(d); return `${DIAS[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()].toLowerCase().replace('-feira', '')}, ${dd}`; };
   const c = drawPairCard(D, 'feed');
   $('#sheetTitle').textContent = `${D.A.n} + ${D.B.n}`;
-  $('#sheetBody').innerHTML = `<div class="phero"><div class="pg"><span style="color:${elc(D.A)}">${G(D.A.g)}</span><b>${D.today}%</b><span style="color:${elc(D.B)}">${G(D.B.g)}</span></div><p>${D.elLbl} · ${D.summary}</p><p class="ph">“${esc(D.el)}”</p></div>
+  $('#sheetBody').innerHTML = `<div class="phero"><div class="pg"><span style="color:${elc(D.A)}">${SJ(D.A)}</span><b>${D.today}%</b><span style="color:${elc(D.B)}">${SJ(D.B)}</span></div><p>${D.elLbl} · ${D.summary}</p><p class="ph">“${esc(D.el)}”</p></div>
     ${names && nameMatch(names[0], names[1]) ? nameMatchBox(nameMatch(names[0], names[1])) : ''}<div class="box"><h3>💞 Compatibilidade</h3>${bar('❤️ Amor', 'amor')}${bar('🤝 Amizade', 'amizade')}${bar('💼 Trabalho', 'trabalho')}${bar('🔥 Paixão', 'paixao')}${bar('💬 Comunicação', 'comunicacao')}</div>
     <div class="box ok"><h3>Pontos fortes</h3>${D.force.map(x => `<p>✓ ${x}</p>`).join('')}</div><div class="box no"><h3>Desafios</h3>${D.chal.map(x => `<p>! ${x}</p>`).join('')}</div>
     <div class="box"><h3>🌙 Hoje para os dois</h3>${D.sky.map(x => `<p>${esc(x)}</p>`).join('')}<p><b>💡 ${esc(D.advice)}</b></p></div>
