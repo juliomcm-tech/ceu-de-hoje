@@ -1,4 +1,5 @@
 // ===== App de telemóvel =====
+const LINK0 = location.hash, LINK_T = Date.now(); // o link com que a app abriu: se uma versão nova recarregar a página logo a seguir, volta-se a ele
 const CNT_POSTAL = /^#postal/.test(location.hash), CNT_PAR = location.hash === '#parabens', CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
 function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma
   try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
@@ -9,7 +10,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '26.12.2026 14:40';
+const APP_VERSION = '26.12.2026 15:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -747,7 +748,7 @@ async function init() {
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 30 * 60 * 1000); }).catch(() => { });
-    let reloaded = false; const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtl) return; const busy = () => !!document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); const go = () => { if (!reloaded) { reloaded = true; location.reload(); } }; if (!busy()) go(); else { toast('✨ Há uma versão nova: atualiza quando acabares (ou fecha e abre a app).', 6000); const iv = setInterval(() => { if (!busy() && document.visibilityState === 'hidden') { clearInterval(iv); go(); } }, 4000); } });
+    let reloaded = false; const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtl) return; const busy = () => !!document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); const go = () => { if (!reloaded) { reloaded = true; if (/^#(ritual|cor|postal|parabens|alma=|casal=|salao)/.test(LINK0) && Date.now() - LINK_T < 15000) history.replaceState(null, '', location.pathname + LINK0); location.reload(); } }; if (!busy()) go(); else { toast('✨ Há uma versão nova: atualiza quando acabares (ou fecha e abre a app).', 6000); const iv = setInterval(() => { if (!busy() && document.visibilityState === 'hidden') { clearInterval(iv); go(); } }, 4000); } });
   }
 }
 init();
