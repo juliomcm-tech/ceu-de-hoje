@@ -193,6 +193,7 @@ async function botMake(kind, opt = {}) {
     const r = await recordAnim((x, t) => { f(x, t); if (t < S[0].dur) { x.globalAlpha = .85; x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '600 34px Manrope'; x.fillText('Exemplo com uma pessoa inventada', 540, 1620); x.globalAlpha = 1; } }, wrapDur(S), 1080, 1920, null, ''); o = r ? { r, cap: meuAnoCap(y) } : null; imgs = []; name = 'meuano-' + todayStr(); }
   else if (kind === 'advento') { o = await advPromo(); imgs = []; name = 'advento-' + todayStr(); }
   else if (kind === 'natal' || kind === 'ano') { o = await fesReel(kind); imgs = []; name = kind + '-' + todayStr(); }
+  else if (kind === 'corano') { o = await corReel(); imgs = []; name = 'corano-' + todayStr(); }
   else if (kind === 'rituais') { o = await ritReel(); imgs = []; name = 'rituais-' + todayStr(); }
   else if (kind === 'postal' || kind === 'postalano') { o = await fesPromo(kind === 'postalano' ? 'ano' : 'natal'); imgs = []; name = kind + '-' + todayStr(); }
   else if (kind === 'surpresa' || /^surpresa:/.test(kind)) { const sub = kind.split(':')[1] || opt.theme || SURP_K[Math.floor(Math.random() * SURP_K.length)]; o = await surpresaMake(sub); imgs = o ? o.imgs : []; name = 'surpresa-' + sub + '-' + todayStr(); fmt = 'surpresa'; theme = sub; }
