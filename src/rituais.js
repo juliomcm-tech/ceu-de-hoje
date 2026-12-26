@@ -27,7 +27,7 @@ function ritCartao(x, i) {
   const R = RIT[i], A = FES_ANO[i], S = SIGNS[i], nt = x.__noTheme; x.__noTheme = true; fesPostBg(x, A[1]); x.save(); x.textBaseline = 'alphabetic';
   x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 32px Cinzel'; x.fillText(`RITUAL DE ANO NOVO ${fesYear()}`, 540, 76);
   x.save(); x.globalAlpha = .5; fesConst(x, i, 255, 270, 350, 99, 0, 1); x.restore(); ritPeca(x, i, 255, 275, 330);
-  x.textAlign = 'left'; x.fillStyle = '#fff'; const nome = S.n.toUpperCase(); let q = 74; do { x.font = `700 ${q}px Cinzel`; q -= 2; } while (x.measureText(nome).width > 560); x.fillText(nome, 465, 200);
+  x.textAlign = 'left'; x.fillStyle = '#fff'; const nome = S.n.toUpperCase(); let q = 74; do { x.font = `700 ${q}px Cinzel`; q -= 2; } while (x.measureText(nome).width > 470); x.fillText(nome, 465, 200); { const jx = 465 + x.measureText(nome).width + 56; if (RIT_IMG[i]) { x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `72px ${SYMF}`; SJC(x, S, jx, 176); x.restore(); } }
   x.fillStyle = '#ffe9a8'; q = 66; do { x.font = `italic 700 ${q}px "Cormorant Garamond"`; q -= 2; } while (x.measureText(R[0]).width > 560); x.fillText(R[0], 465, 275);
   x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '600 33px Manrope'; ritLinhas(x, `Para largar: ${R[2]}`, 555).slice(0, 2).forEach((l, k) => x.fillText(l, 465, 340 + k * 42));
   const M = [['ANTES', R[3]], ['À MEIA-NOITE', R[4]], ['NO DIA 1', R[5]]]; let f = 44, L, h; // a letra encolhe até os três momentos caberem
@@ -40,7 +40,7 @@ function ritCartao(x, i) {
 const ritCap = i => `✨ ${SIGNS[i].g} ${SIGNS[i].n}: ${RIT[i][0]}\n\n🌙 Antes: ${RIT[i][3]}\n🥂 À meia-noite: ${RIT[i][4]}\n🌅 No dia 1: ${RIT[i][5]}\n\n💬 «${RIT[i][6]}»\n\n📜 ${RIT[i][8]}${RIT[i][9] ? `\n\n🤍 ${RIT[i][9]}` : ''}\n\nVê o ritual do teu signo: ${APP_URL}ritual`;
 const ritCv = i => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; ritCartao(c.getContext('2d'), i); return c; };
 // imagem do link (1200×630)
-function ritOg() { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d'); x.__noTheme = true; if (FES_IMG.fogo) x.drawImage(FES_IMG.fogo, 0, -500, 1200, 2133); x.fillStyle = 'rgba(6,8,28,.62)'; x.fillRect(0, 0, 1200, 630); x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText('CÉU DE HOJE', 600, 78); x.fillStyle = '#fff'; x.font = 'italic 700 82px "Cormorant Garamond"'; x.fillText('Qual é o teu ritual de Ano Novo?', 600, 175);
+function ritOg() { const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d'); x.__noTheme = true; if (FES_IMG.porto) x.drawImage(FES_IMG.porto, 0, 0, 1080, 567, 0, 0, 1200, 630); x.fillStyle = 'rgba(6,8,28,.62)'; x.fillRect(0, 0, 1200, 630); x.textAlign = 'center'; x.fillStyle = '#ffd98a'; x.font = '700 34px Cinzel'; x.fillText('CÉU DE HOJE', 600, 78); x.fillStyle = '#fff'; x.font = 'italic 700 82px "Cormorant Garamond"'; x.fillText('Qual é o teu ritual de Ano Novo?', 600, 175);
   [4, 0, 7, 3, 8, 11].forEach((i, k) => ritPeca(x, i, 130 + k * 188, 360, 190)); x.fillStyle = '#ffe9a8'; x.font = '700 38px Manrope'; x.fillText('Um ritual antigo para cada signo. Toca no teu ✨', 600, 545); return c; }
 // ---------- janela: toca no signo, vê a peça, a cor e o ritual, e vai marcando ----------
 function openRitual(si) {
