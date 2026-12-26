@@ -595,6 +595,22 @@ function soulWelcome(force, after) {
   return true;
 }
 
+// ---------- Primeiríssima visita: um toque no signo e o dia aparece logo (a Carta da Alma, que pede dados, fica para depois) ----------
+function primeiraVisita() {
+  if (P.get() || store.get('ceu_welcome')) return false;
+  let dlg = $('#pvDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'pvDlg'; dlg.className = 'advdlg pvdlg'; document.body.appendChild(dlg); }
+  const fim = () => { if (!store.get('ceu_welcome')) store.set('ceu_welcome', todayStr()); }, topo = t => `<div class="pvtop"><span>${t}</span><button class="icon" data-x aria-label="Fechar">✕</button></div>`, liga = () => { dlg.scrollTop = 0; dlg.querySelector('[data-x]').onclick = () => dlg.close(); };
+  const escolhe = () => { dlg.innerHTML = `${topo('CÉU DE HOJE')}<h2>Qual é o teu signo?</h2><p>Toca nele e vê já o teu dia.</p><div class="pvgr">${SIGNS.map((s, i) => `<button class="fchip" type="button" data-pv="${i}"><span style="color:${elc(s)}">${s.g}</span><b>${s.n}</b></button>`).join('')}</div>
+    <button class="link" id="pvNao" type="button">Não sei o meu signo</button><div id="pvData" hidden><label class="fesl">Em que dia nasceste?<input type="date" id="pvD" min="1900-01-01" max="${todayStr()}"></label><button class="btn main" id="pvVer" type="button">Descobrir</button></div>`; liga();
+    dlg.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => dia(+b.dataset.pv)); $('#pvNao').onclick = () => { $('#pvNao').hidden = true; $('#pvData').hidden = false; dlg.scrollTop = dlg.scrollHeight; };
+    $('#pvVer').onclick = () => { const d = $('#pvD').value; if (!d || d < '1900-01-01' || d > todayStr()) { toast('Escolhe o dia em que nasceste'); return; } dia(sunSignOf(d)); }; };
+  const dia = i => { store.set('ceu_signo', String(i)); fim(); const s = SIGNS[i], rd = readDay(i, todayStr(), ST.modern);
+    dlg.innerHTML = `${topo(s.n.toUpperCase() + ', HOJE')}<div class="pvg" style="color:${elc(s)}">${s.g}</div><p class="pvf">«${esc(rd.headline)}»</p><div class="pvst">${AREAS4(rd).slice(0, 2).map(([l, k], j) => `<span>${['❤️', '💼'][j]} ${l} ${starsH(rd.stars[k])}</span>`).join('')}</div>
+    <button class="btn main" id="pvTudo" type="button">Ver o meu dia completo</button><button class="btn" id="pvAlma" type="button">✨ Criar a minha Carta da Alma</button><button class="link" id="pvOutro" type="button">‹ Escolher outro signo</button>`; liga();
+    $('#pvTudo').onclick = () => { dlg.close(); const k = ST.rank.findIndex(r => r.sign === s); if (k >= 0) openSheet(k); }; $('#pvAlma').onclick = () => { dlg.close(); soulWelcome(true); }; $('#pvOutro').onclick = escolhe; };
+  escolhe(); dlg.addEventListener('close', fim, { once: true }); dlg.showModal(); dlg.focus(); return true;
+}
+
 // ---------- Alma da família: quem encaixa com quem lá em casa ----------
 const FAM_RELS = REL_GROUPS.filter(g => g[0] === 'Família' || g[0] === 'Amor').flatMap(g => g[1]);
 function familySouls() {
