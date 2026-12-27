@@ -312,6 +312,7 @@ footer.ft{color:var(--mute);font-size:11.5px;text-align:center;margin:18px 0 6px
 @keyframes advspin{to{transform:rotate(360deg)}}
 .advbtns .btn{flex:1 1 30%;min-width:0;padding-left:8px;padding-right:8px}
 .jg{display:inline-block;width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px rgba(0,0,0,.38))}.gl:has(.jg){width:40px}.gl .jg{width:40px;height:40px;display:block}.li .g .jg{width:30px;height:30px;display:block;margin:auto}.pvgr .jg{width:52px;height:52px;display:block;margin:0 auto 3px}.pvg .jg{width:150px;height:150px}.fessig .jg{width:42px;height:42px}.rittopo small .jg{width:24px;height:24px;margin:0;display:inline-block;animation:none;filter:none}.bg .jg{width:66px;height:66px}
+.festp{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.festp[style*="none"]{display:none!important}.festp .fchip{min-width:0;padding:8px 2px;font-size:13px;text-align:center}@media(max-width:350px){.festp{grid-template-columns:1fr 1fr}}
 .pvdlg,.ritdlg{position:fixed;outline:none}.pvdlg{padding:20px 18px 22px;text-align:center}.pvtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.pvtop span{flex:1;padding-left:40px;color:#ffd98a;font:700 13px Manrope,sans-serif;letter-spacing:.12em}.advdlg.pvdlg h2{margin:8px 0 2px;font-size:25px;line-height:1.25}.pvdlg p{margin:0 0 14px}.pvgr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.pvgr .fchip{min-width:0;padding:10px 2px;border-radius:18px;background:rgba(255,255,255,.06)}.pvgr span{display:block;font:32px/1.15 'Ceu Simbolos'}.pvgr b{font:700 13.5px Manrope,sans-serif}.pvdlg .link{display:block;margin:14px auto 0;padding:8px;color:#f4f1ff!important;font:600 14px Manrope,sans-serif;text-decoration:underline}.pvdlg .link[hidden]{display:none}.pvdlg .btn:not(.icon){width:100%;margin-top:10px}.pvg{font:104px/1.1 'Ceu Simbolos';margin-top:6px}.advdlg .pvf,.advdlg p.pvf{margin:10px 0 14px;font:italic 600 27px/1.22 "Cormorant Garamond",serif!important}.pvst{display:grid;gap:4px;justify-content:center;margin-bottom:8px;font:600 15px Manrope,sans-serif}.pvst .stars{color:#f2c76e}
 .ritgr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0 18px}.ritgr button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px 9px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 38%,transparent),rgba(255,255,255,.05) 72%);color:#fff;cursor:pointer}.ritgr img,.ritgr .ritbola{width:78px;height:78px;object-fit:contain}.ritgr b{font:700 14px Manrope,sans-serif}.ritbola{display:block;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,color-mix(in srgb,var(--c) 80%,#fff) 26%,var(--c) 58%,color-mix(in srgb,var(--c) 50%,#0e0822))}
 .rittopo{text-align:center;padding:4px 0 2px;border-radius:20px;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--c) 48%,transparent),transparent 66%)}.rittopo img,.rittopo .ritbola{width:190px;height:190px;margin:0 auto;display:block;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:ritsobe 1.1s ease-out both}.rittopo .ritbola{width:140px;height:140px;margin:25px auto}@keyframes ritsobe{from{opacity:0;transform:translateY(16px) scale(.94)}}@media (prefers-reduced-motion:reduce){.rittopo img,.rittopo .ritbola{animation:none}}.rittopo small{color:#ffd98a;font:700 14px Manrope,sans-serif}.advdlg .rittopo h2{margin:2px 0 4px;color:#ffe7a6!important}.advdlg .rittopo p{margin:0;font:500 15px/1.45 Manrope!important}
@@ -6437,13 +6438,76 @@ const FES_MSGS = { natal: [
   'Que este Natal te traga tudo o que não se compra: tempo, abraços e gargalhadas à mesa. 🎄', 'Obrigado por seres luz este ano. Que o teu Natal seja tão bonito como tu.', 'Que a tua casa se encha de cheiro a canela, de gente boa e de paz. Feliz Natal!', 'Este ano a melhor prenda foi ter-te por perto. Feliz Natal ✨', 'Desejo-te um Natal calmo, quentinho e cheio de pequenas alegrias.', 'Que nunca te faltem motivos para sorrir, nem pessoas para abraçar. Feliz Natal!', 'Que a estrela mais brilhante desta noite te guie em todos os teus sonhos.',
   'Este ano portei-me bem. Mais ou menos. Pronto, tentei. Feliz Natal! 😅', 'Que o teu Natal tenha mais bacalhau do que perguntas sobre namorados. 😂', 'Feliz Natal! Lembra-te: as calorias do Natal não contam. É ciência. 🍰', 'Desejo-te um Natal sem fios de luzes enrolados e sem discussões à mesa. 🎄', 'Que o teu Natal seja como as rabanadas: doce, quentinho e a acabar depressa demais.', 'Se não te ligar, é porque estou a comer. Feliz Natal! 🦃', 'Este postal é grátis, mas o carinho é de marca. Feliz Natal! 😉', 'Feliz Natal! Este ano o Pai Natal vem de trotinete: as renas estão de baixa. 🛴', 'No Natal toda a gente se lembra do Pai Natal… e ninguém se lembra das renas que puxam o trenó. Mas eu não me esqueci de ti. Feliz Natal! 🦌', 'Que o teu Natal tenha menos meias de presente e mais chocolates. 🧦🍫', 'Desejo-te um Natal com a família toda… e um sítio calmo para fugir depois do almoço. 😴', 'Feliz Natal! Se o bolo-rei tiver fava, a culpa não é minha. 👑', 'Que a tua única dieta este Natal seja de preocupações. 😄',
   'Para quem tem saudades de alguém este Natal: que a lembrança aqueça mais do que dói. 🤍', 'Mesmo longe, estás no meu coração e na minha mesa de Natal.', 'Nem todos os anos são fáceis. Que este Natal te dê descanso e esperança para o que vem.', 'Há pessoas que são casa. Tu és uma delas. Feliz Natal.', 'Que a magia do Natal te lembre do quanto és importante.', 'Que esta noite tenha a paz que mereces e o amor que dás aos outros.', 'A distância não apaga o que se sente. Feliz Natal, de coração.',
-  'Às pessoas que tornam a vida mais leve: obrigado. Feliz Natal à minha gente!', 'Que nunca nos falte uma mesa cheia, uma lareira acesa e uma boa conversa. Feliz Natal!'],
-  ano: [
-  'Que {A} te traga coragem para os sonhos grandes e calma para os dias difíceis. 🥂', 'Doze passas, doze desejos: que todos se cumpram contigo. Feliz Ano Novo!', 'Que o novo ano seja leve, bonito e cheio de primeiras vezes.', 'Novo ano, nova página. Escreve-a com coisas boas. ✨', 'Brindo a ti, às nossas histórias e às que ainda vamos viver. 🥂', 'Que nunca te falte gente boa à volta nem luz por dentro. Feliz {A}!', 'Que o novo ano te traga paz, saúde e uma boa razão para sorrir todos os dias.',
-  'Que {A} te dê saúde, gargalhadas e segundas-feiras mais simpáticas. 😄', 'Este ano prometo: ginásio, poupança e dormir cedo. Rimo-nos disto em fevereiro? 😂', 'Feliz Ano Novo! Que as tuas resoluções durem mais do que as passas. 🍇', 'Feliz {A}! Este ano vou ser mais organizado. A partir de segunda. Ou da outra. 📅', 'Que em {A} encontres sempre lugar para estacionar à primeira. 🚗', 'Resolução para {A}: rir mais, stressar menos e responder às mensagens (às vezes). 😅', 'Que em {A} o teu telemóvel tenha sempre bateria e o teu coração sempre motivos. 🔋', 'Saltar com o pé direito, comer as passas, abraçar quem se ama. Está feito: {A} vai correr bem!',
-  'Que o ano que chega seja mais gentil contigo do que o que parte.', 'Para quem fechou um ano difícil: o melhor ainda está por vir. 🤍', 'A meia-noite é só um minuto. O que importa é quem está ao teu lado. Feliz Ano Novo!', 'Que {A} seja o ano em que fazes aquilo que andas a adiar. Eu acredito em ti.', 'Obrigado por fazeres parte do meu ano. Que o próximo seja ainda melhor, contigo.'] };
+  'Às pessoas que tornam a vida mais leve: obrigado. Feliz Natal à minha gente!', 'Que nunca nos falte uma mesa cheia, uma lareira acesa e uma boa conversa. Feliz Natal!'] };
+// Ano Novo: três estilos; {A} = o ano que entra, {B} = o que acaba. Servem para quem escreve e para quem recebe, homem ou mulher.
+const FES_ANO_MSG = {
+  doces: ['Que {A} te traga coragem para os sonhos grandes e calma para os dias difíceis. 🥂',
+    'Há pessoas que fazem um ano inteiro valer a pena. Tu és uma delas. 💛',
+    'Guardei para ti o primeiro abraço de {A}. É só vires buscá-lo. 🤗',
+    'Que {A} te trate com o mesmo carinho com que tratas os outros.',
+    'Brindo a ti, às nossas histórias e às que ainda vamos viver. 🥂',
+    'Doze passas, doze desejos: que todos se cumpram contigo. Feliz Ano Novo!',
+    'Que {A} tenha mais sofá, mais mar e mais tempo com quem gostas. 🌊',
+    'Novo ano, nova página. Escreve-a com coisas boas. ✨',
+    'Se à meia-noite ouvires uma rolha a saltar, sou eu a brindar a ti. 🍾',
+    'Que nunca te falte gente boa à volta nem luz por dentro. Feliz {A}!',
+    'Que o novo ano seja leve, bonito e cheio de primeiras vezes.',
+    'Que o novo ano te traga paz, saúde e uma boa razão para sorrir todos os dias.'],
+  divertidas: ['Que {A} te traga saúde, amor e a tampa certa para cada caixa da cozinha. 😂',
+    'Este ano não faço resoluções novas. As de {B} ainda estão na embalagem. 😅',
+    'Que em {A} encontres sempre lugar para estacionar à primeira. 🚗',
+    'Feliz {A}! Este ano vou organizar a minha vida. A partir de segunda. Ou da outra. 📅',
+    'Que o teu ano tenha mais fins de semana e menos reuniões que podiam ser um e-mail. 📧',
+    'Comi as 12 passas em três segundos e pedi os desejos todos de uma vez. Seja o que Deus quiser. 🍇',
+    'Este ano prometo: ginásio, poupança e dormir cedo. Rimo-nos disto em fevereiro? 😂',
+    'Que em {A} encontres o par de todas as meias perdidas. Eu já desisti das minhas. 🧦',
+    'Feliz {A}! Agora é escrever {B} em todo o lado até março. ✍️',
+    'Que as tuas resoluções durem mais do que as passas. 🍇',
+    'Que em {A} o teu telemóvel tenha sempre bateria e o teu coração sempre motivos. 🔋',
+    'Quem se for deitar antes da meia-noite lava a loiça. Feliz {A}! 🍽️',
+    'Resolução para {A}: rir mais, stressar menos e responder às mensagens (às vezes). 😅',
+    'Que {A} te dê saúde, gargalhadas e segundas-feiras mais simpáticas. 😄'],
+  sentidas: ['Que o ano que chega seja mais gentil contigo do que o que parte.',
+    'Chegaste até aqui, mesmo nos dias em que não parecia possível. Isso merece um brinde. 🥂',
+    'Se este ano faltar alguém à mesa, que a saudade venha acompanhada de um abraço. 🤍',
+    'Não sei o que {A} nos vai trazer. Sei que quero cá estar, para o ver contigo.',
+    'Que {A} te devolva, em dobro, tudo o que deste sem ninguém ver.',
+    'À meia-noite estamos em sítios diferentes, mas o brinde é o mesmo. Estou aí contigo. 🤍',
+    'A meia-noite é só um minuto. O que importa é quem está ao teu lado. Feliz Ano Novo!',
+    'Que {A} seja o ano em que fazes aquilo que andas a adiar. Eu acredito em ti.',
+    'Para quem fechou um ano difícil: o melhor ainda está para vir. 🤍',
+    'Fecha os olhos à meia-noite e pensa no que conseguiste. Depois, no que ainda vais conseguir. ✨',
+    'Que bom teres feito parte do meu ano. Que o próximo seja ainda melhor, contigo.',
+    'Há abraços que o tempo não apaga. O teu é um deles. Feliz {A}. 🤍'] };
+// e, em cada signo, uma divertida e uma sentida (a doce é a de FES_ANO)
+const FES_ANO_SIG = { divertidas: ['Que em {A} chegues sempre primeiro… e esperes por nós à chegada. 😄',
+    'Que em {A} não te falte mesa posta, sofá livre e ninguém a mexer no teu prato. 🍽️',
+    'Que em {A} tenhas bateria para todas as conversas que vais começar ao mesmo tempo. 📱',
+    'Que {A} te traga muitos abraços e nenhuma vontade de reler mensagens antigas. 😅',
+    'Que em {A} todas as fotos de grupo te apanhem do teu melhor lado. 📸',
+    'Que em {A} esteja tudo no sítio. E, se não estiver, que ninguém te conte. 😂',
+    'Que em {A} escolhas o restaurante à primeira. Ou à terceira, vá. ⚖️',
+    'Que {A} te guarde muitas surpresas boas. Das outras, já sabias tudo. 🕵️',
+    'Que em {A} tenhas sempre a mala feita. E que não percas o avião. ✈️',
+    'Que em {A} tires férias. A sério. Sem e-mail. Nós vamos confirmar. 🏖️',
+    'Que em {A} as tuas ideias malucas deem certo. Todas as 47. 💡',
+    'Que em {A} te lembres sempre de onde deixaste as chaves. 🔑😄'],
+  sentidas: ['A tua coragem abre caminho a muita gente. Que {A} te abra caminho a ti.',
+    'És chão firme para tanta gente. Que {A} te dê o descanso que dás aos outros.',
+    'Contigo, nenhuma conversa é pequena. Que {A} te traga quem te saiba ouvir.',
+    'Cuidas de todos sem pedir nada. Em {A}, deixa que cuidem de ti. 🤍',
+    'A tua luz aquece quem está perto. Que em {A} nunca duvides dela.',
+    'Reparas no que mais ninguém vê. Que em {A} reparem em tudo o que fazes.',
+    'Trazes paz aonde chegas. Que {A} te devolva essa paz, inteira.',
+    'Já recomeçaste mais vezes do que contas. Que {A} te trate com doçura.',
+    'Por mais longe que vás, tens aqui um lugar teu. Que {A} te leve longe e te traga de volta.',
+    'Carregas muito e queixas-te pouco. Que {A} te deixe pousar o peso. 🤍',
+    'Não há ninguém como tu, e ainda bem. Que em {A} te sintas sempre em casa.',
+    'Sentes tudo em dobro. Que {A} te dê alegrias à tua medida. 🤍'] };
 // lista de mensagens de um postal: a do signo primeiro (se houver) e depois as soltas
-function fesMsgs(kind, si) { const P = FES_MSGS[kind === 'ano' ? 'ano' : 'natal'].map(m => m.replace(/\{A\}/g, fesYear())); return si >= 0 ? [kind === 'ano' ? FES_ANO[si][4] : FES_NATAL[si], ...P] : P; }
+function fesMsgs(kind, si, tipo) { if (kind !== 'ano') { const P = FES_MSGS.natal; return si >= 0 ? [FES_NATAL[si], ...P] : P; }
+  const T = tipo ? [tipo] : ['doces', 'divertidas', 'sentidas'], L = si >= 0 ? T.map(t => t === 'doces' ? FES_ANO[si][4] : FES_ANO_SIG[t][si]) : []; for (let k = 0; k < 20; k++) T.forEach(t => { if (FES_ANO_MSG[t][k]) L.push(FES_ANO_MSG[t][k]); }); // sem estilo escolhido: uma de cada, à vez
+  return L.map(m => m.replace(/\{A\}/g, fesYear()).replace(/\{B\}/g, fesYear() - 1)); }
 // postal livre: uma estrela grande no lugar da constelação do signo
 function fesBigStar(x, cx, cy, t, t0, col) { const a = fesE(t, t0, t0 + 1.2); if (!a) return; const pul = 1 + .05 * Math.sin(t * 2.4); x.save(); x.globalAlpha = a; const g = x.createRadialGradient(cx, cy, 0, cx, cy, 260); g.addColorStop(0, 'rgba(255,236,180,.55)'); g.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 260, 0, 6.283); x.fill();
   x.translate(cx, cy); x.scale(pul, pul); x.fillStyle = col || '#fff6d8'; x.shadowColor = '#ffd98a'; x.shadowBlur = 40; x.beginPath(); for (let k = 0; k < 16; k++) { const r = k % 2 ? 16 : (k % 4 ? 70 : 120), an = k / 16 * 6.283 - 1.5708; x.lineTo(Math.cos(an) * r, Math.sin(an) * r); } x.closePath(); x.fill(); x.restore(); }
@@ -6536,7 +6600,7 @@ function openFesta(kind, ini = {}) {
     ${kind === 'ano' ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}<div class="fessig"><button class="fchip fesfree${st.si < 0 ? ' on' : ''}" data-si="-1" aria-label="Livre, sem signo">✨<small>Livre · sem signo</small></button>${SIGNS.map((s, i) => `<button class="fchip${i === st.si ? ' on' : ''}" data-si="${i}" aria-label="${s.n}">${SJ(s)}<small>${s.n}</small></button>`).join('')}</div>
     ${D.length > 1 && kind !== 'ano' ? `<div class="fesdes">${D.map(d => `<button class="fchip${d[0] === st.des ? ' on' : ''}" data-des="${d[0]}">${d[1]}</button>`).join('')}</div>` : ''}
     <label class="fesl fesmsg">Para (opcional)<input id="fesTo" maxlength="24" placeholder="Ex.: Mãe, Rita, Avó…"></label>
-    <label class="fesl fesmsg">Mensagem<textarea id="fesMsg" rows="4" maxlength="240"></textarea></label><button class="btn fesnext fesmsg" id="fesNext" type="button">🎲 Outra mensagem</button>
+    ${kind === 'ano' ? `<div class="fesdes festp fesmsg">${[['', '🎲 Todas'], ['doces', '💛 Doces'], ['divertidas', '😂 Divertidas'], ['sentidas', '🤍 Sentidas']].map(([k, n], i) => `<button class="fchip${i ? '' : ' on'}" data-tp="${k}" type="button">${n}</button>`).join('')}</div>` : ''}<label class="fesl fesmsg">Mensagem<textarea id="fesMsg" rows="4" maxlength="240"></textarea></label><button class="btn fesnext fesmsg" id="fesNext" type="button">🎲 Outra mensagem</button>
     ${kind === 'ano' ? '<div class="fesdes" id="fesQm"><button class="fchip on" data-qm="0" type="button">🙋 É para mim</button><button class="fchip" data-qm="1" type="button">💛 Para outra pessoa</button></div>' : ''}<label class="fesl"><span id="fesDeL">De</span><input id="fesDe" maxlength="24" placeholder="O teu nome (opcional)"></label>
     <img id="fesPrev" class="advprev" alt="Pré-visualização do postal">
     <div class="note" id="fesIdeia" hidden></div>
@@ -6550,8 +6614,9 @@ function openFesta(kind, ini = {}) {
   let tm = 0; const upd = () => { clearTimeout(tm); ideia(); tm = setTimeout(async () => { await fontsReady(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const d = des(); d[2](c.getContext('2d'), d[3], st); $('#fesPrev').src = c.toDataURL('image/jpeg', .82); }, 150); };
   const quem = v => { if (st.outro === v) return; st.outro = v; if (v && st.de === euN) st.de = ''; if (!v) st.de = euN; $('#fesDe').value = st.de; dlg.querySelectorAll('[data-qm]').forEach(z => z.classList.toggle('on', (z.dataset.qm === '1') === v)); modo(); upd(); };
   dlg.querySelectorAll('[data-qm]').forEach(b => b.onclick = () => quem(b.dataset.qm === '1'));
-  const setMsg = () => { const L = fesMsgs(kind, st.si); st.mi = st.mi % L.length; st.msg = L[st.mi]; $('#fesMsg').value = st.msg; st.auto = true; };
+  const setMsg = () => { const L = fesMsgs(kind, st.si, st.tipo); st.mi = st.mi % L.length; st.msg = L[st.mi]; $('#fesMsg').value = st.msg; st.auto = true; };
   $('#fesNext').onclick = () => { st.mi++; setMsg(); upd(); };
+  dlg.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { st.tipo = b.dataset.tp; st.mi = 0; setMsg(); dlg.querySelectorAll('[data-tp]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
   dlg.querySelectorAll('[data-si]').forEach(b => b.onclick = () => { const was = st.auto; st.si = +b.dataset.si; if (cor() && mySi >= 0) quem(st.si >= 0 && st.si !== mySi); if (was) { st.mi = 0; setMsg(); } dlg.querySelectorAll('[data-si]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
   dlg.querySelectorAll('[data-des]').forEach(b => b.onclick = () => { st.des = b.dataset.des; if (!cor()) { if (st.outro) { if (!st.to && st.de) { st.to = st.de; $('#fesTo').value = st.to; } /* o nome passa a ser de quem recebe */ quem(false); } } else if (mySi >= 0 && st.si >= 0 && st.si !== mySi) quem(true); modo(); dlg.querySelectorAll('[data-des]').forEach(z => z.classList.toggle('on', z === b)); upd(); });
   $('#fesTo').oninput = e => { st.to = e.target.value; upd(); }; $('#fesDe').oninput = e => { st.de = e.target.value; upd(); }; $('#fesMsg').oninput = e => { st.msg = e.target.value; st.auto = false; upd(); };
@@ -6588,8 +6653,8 @@ async function fesPromo(kind) {
   await fontsReady(); await fesImgs(); const ano = kind === 'ano', W = 1080, H = 1920, T0 = 3.8, ST = 5.2, NP = ano ? 4 : 3, Tend = T0 + NP * ST;
   const card = document.createElement('canvas'); card.width = W; card.height = H; const cx = card.getContext('2d');
   const msgs = fesMsgs(ano ? 'ano' : 'natal', -1), sw = [-1, 4, 10, 2];
-  const steps = ano ? [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sensíveis'], ['3', 'Envia em vídeo pelo WhatsApp', 'com música de Ano Novo 🎷'], ['4', 'Descobre a tua cor de ' + fesYear(), 'e a cor do ano, para todos']]
-    : [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sensíveis'], ['3', 'Envia em vídeo pelo WhatsApp', 'com neve, música e tudo 🎄']];
+  const steps = ano ? [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sentidas'], ['3', 'Envia em vídeo pelo WhatsApp', 'com música de Ano Novo 🎷'], ['4', 'Descobre a tua cor de ' + fesYear(), 'e a cor do ano, para todos']]
+    : [['1', 'Escolhe o signo de quem recebe', 'ou ✨ Livre, se não souberes'], ['2', 'Toca em 🎲 para outra mensagem', 'doces, divertidas ou sentidas'], ['3', 'Envia em vídeo pelo WhatsApp', 'com neve, música e tudo 🎄']];
   const draw = (x, t) => {
     // fundo: o próprio postal, escurecido
     if (ano) fesFogo(x, 0, { si: -1, raw: 1 }); else fesNoiteBg(x, t, 0, 0, true); x.fillStyle = 'rgba(6,8,26,.62)'; x.fillRect(0, 0, W, H);
@@ -6611,8 +6676,8 @@ async function fesPromo(kind) {
     x.fillStyle = '#f2c76e'; x.font = '700 60px Cinzel'; x.fillText('ceudehoje.com', 540, 960); x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '500 38px Manrope'; x.fillText(`toca no ${ano ? '🥂' : '🎁'} no topo da app`, 540, 1040); x.fillText('grátis, sem registo', 540, 1100);
     x.restore(); brandFoot(x, W, H); };
   const dur = Tend + 6.5, r = await recordAnim(draw, dur, W, H, null, '');
-  const cap = ano ? `🥂 Postais de Ano Novo grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sensíveis\n3️⃣ Envia em vídeo, com música, pelo WhatsApp\n4️⃣ E descobre a tua cor para entrar em ${fesYear()} 🎨\n\n👉 https://ceudehoje.com/postal (botão 🥂 no topo da app). Sem registo 💌\n\n#anonovo #postal #signos #portugal`
-    : `🎁 Postais de Natal grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sensíveis\n3️⃣ Envia em vídeo, com neve e música, pelo WhatsApp\n\n👉 https://ceudehoje.com/postal (botão 🎁 no topo da app). Sem registo 💌\n\n#natal #postaldenatal #feliznatal #signos #portugal`;
+  const cap = ano ? `🥂 Postais de Ano Novo grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sentidas\n3️⃣ Envia em vídeo, com música, pelo WhatsApp\n4️⃣ E descobre a tua cor para entrar em ${fesYear()} 🎨\n\n👉 https://ceudehoje.com/postal (botão 🥂 no topo da app). Sem registo 💌\n\n#anonovo #postal #signos #portugal`
+    : `🎁 Postais de Natal grátis, feitos por ti\n\n1️⃣ Escolhe o signo de quem recebe (ou ✨ Livre)\n2️⃣ Toca em 🎲 para outra mensagem: há doces, divertidas e sentidas\n3️⃣ Envia em vídeo, com neve e música, pelo WhatsApp\n\n👉 https://ceudehoje.com/postal (botão 🎁 no topo da app). Sem registo 💌\n\n#natal #postaldenatal #feliznatal #signos #portugal`;
   return r ? { r, cap } : null;
 }
 // grelhas para o robô: a cor de cada signo e o ritual de cada signo (estrutura das cartas a virar)
@@ -8424,7 +8489,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '27.12.2026 10:50';
+const APP_VERSION = '27.12.2026 11:10';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
