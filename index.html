@@ -7005,7 +7005,7 @@ const IDEIASM = ['O que te custou esta semana?', 'O que te tirou a paciência?',
 const ideia = mau => { const L = mau ? IDEIASM : IDEIAS; return L[Math.floor(noonJd(segunda(todayStr())) / 7) % L.length]; };
 const EX = ['A avó riu-se tanto ao telefone que chorou.', 'Consegui lugar à porta. Duas vezes!', 'Um passeio à beira-mar sem olhar para o telemóvel.', 'Fiz bolo de laranja e não sobrou nada.', 'Um desconhecido desejou-me bom dia.', 'O cão aprendeu a dar a pata. Mais ou menos.', 'Acabei o livro que andava a adiar.', 'Jantar com amigos até à uma da manhã.', 'Dormi oito horas seguidas. Milagre!', 'Disse que não, e correu bem.'];
 const EXM = ['O carro avariou na véspera das férias.', 'Discuti por causa de uma torneira.', 'Perdi o telemóvel no autocarro.', 'Choveu no dia do piquenique.', 'Dormi mal a semana inteira.', 'Queimei o jantar. Outra vez.', 'Uma conversa que me deixou triste.'];
-const exemplo = mau => Array.from({ length: mau ? 14 : 38 }, (_, i) => ({ t: mau ? EXM[i % 7] : EX[i % 10], d: dayStr(noonJd(anoDe() + '-01-08') + i * (mau ? 24 : 9)) }));
+const exemplo = mau => Array.from({ length: mau ? 14 : 38 }, (_, i) => ({ t: mau ? EXM[i % 7] : EX[(i + 3 * Math.floor(i / 10)) % 10], d: dayStr(noonJd(anoDe() + '-01-08') + i * (mau ? 24 : 9)) }));
 // ---------- imagens: só se carregam quando o frasco é aberto ----------
 const IL = {}, TAMPAS = { 3: 'caranguejo' }, img = u => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 let prontas = null; const imagens = () => prontas || (prontas = Promise.all(['tras', 'frente', 'tras-mau', 'frente-mau', 'tampa-mau', 'varanda', 'tampa-geral'].map(async k => { IL[k] = await img(`frasco/${k}.webp`); })).then(() => { if (Object.values(IL).some(i => !i)) { prontas = null; throw new Error('sem imagens'); } }));
@@ -8767,7 +8767,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '28.12.2026 15:00';
+const APP_VERSION = '28.12.2026 15:30';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
