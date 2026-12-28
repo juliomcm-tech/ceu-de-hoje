@@ -2,7 +2,7 @@
 
 // ---------- Cópia de segurança ----------
 const BK_SKIP = /^ceu_(pin|news|sug_|lastbk|bksnooze|seen_|ep_|monseen_|tar_\d|tar3_|tarw_|conf_|tour|bddone_|soul_lvk|push|psync|pinfail)/; // os avisos são de cada telemóvel
-function hasPersonalData() { if (store.get('ceu_profile') || store.get('ceu_cycle')) return true; return ['ceu_moments', 'ceu_books', 'ceu_bdays', 'ceu_diario', 'ceu_trips', 'ceu_shows', 'ceu_pets', 'ceu_soul_links', 'ceu_colls', 'ceu_dreams', 'ceu_countdown'].some(k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) && v.length; } catch (e) { return false; } }); }
+function hasPersonalData() { if (store.get('ceu_profile') || store.get('ceu_cycle') || /"t":/.test(store.get('ceu_frasco') || '')) return true; return ['ceu_moments', 'ceu_books', 'ceu_bdays', 'ceu_diario', 'ceu_trips', 'ceu_shows', 'ceu_pets', 'ceu_soul_links', 'ceu_colls', 'ceu_dreams', 'ceu_countdown'].some(k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) && v.length; } catch (e) { return false; } }); }
 function backupData() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ceu_') && !BK_SKIP.test(k)) o[k] = localStorage.getItem(k); } } catch (e) { } return { app: 'ceu-de-hoje', v: 2, at: new Date().toISOString(), data: o }; }
 async function doBackup() {
   const bk = backupData(); try { if (typeof PHDB !== 'undefined') bk.photos = await PHDB.all(); } catch (e) { }
