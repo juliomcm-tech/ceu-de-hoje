@@ -2,8 +2,8 @@
 // Abre a app no frasco (o index.html troca o endereço para /#frasco) e dá ao WhatsApp e ao Facebook um título e uma imagem próprios.
 export async function onRequest({ request, env }) {
   const url = new URL(request.url), page = await env.ASSETS.fetch(new URL('/', url));
-  const title = '🫙 Um frasco, um ano, só coisas boas', desc = 'Um papelinho por semana com algo bom. A 31 de dezembro o frasco abre-se e vira um filme. Grátis e sem registo.';
-  const img = 'https://ceudehoje.com/frasco/og.jpg', set = v => ({ element(e) { e.setAttribute('content', v); } });
+  const title = '🫙 Dois frascos, um ano', desc = 'Um para as coisas boas, outro para as más. A 31 de dezembro abrem-se, contam-se e viram um filme. Grátis e sem registo.';
+  const img = 'https://ceudehoje.com/frasco/og2.jpg', set = v => ({ element(e) { e.setAttribute('content', v); } });
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(`${title} · Céu de Hoje`); } })
     .on('meta[name="description"]', set(desc)).on('meta[property="og:title"]', set(title)).on('meta[property="og:description"]', set(desc))
