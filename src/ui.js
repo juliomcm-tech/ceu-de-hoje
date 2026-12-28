@@ -1,16 +1,16 @@
 // ===== App de telemóvel =====
 const LINK0 = location.hash, LINK_T = Date.now(); // o link com que a app abriu: se uma versão nova recarregar a página logo a seguir, volta-se a ele
-const CNT_POSTAL = /^#postal/.test(location.hash), CNT_PAR = location.hash === '#parabens', CNT_ALMA = /#alma=/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
-function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma
+const CNT_POSTAL = /^#postal/.test(location.hash), CNT_PAR = location.hash === '#parabens', CNT_ALMA = /#alma=/.test(location.hash), CNT_FRASCO = /^#frasco$/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
+function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma ou do link dos dois frascos
   try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
     const ref = document.referrer || '', ua = navigator.userAgent || '';
     const s = CNT_PAR ? 'parabens' : CNT_POSTAL ? 'postal' : /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
     const novo = !localStorage.getItem('ceu_visto'); if (novo) localStorage.setItem('ceu_visto', '1');
-    const body = JSON.stringify({ s, n: novo ? 1 : 0, a: CNT_ALMA ? 1 : 0 });
+    const body = JSON.stringify({ s, n: novo ? 1 : 0, a: CNT_ALMA ? 1 : 0, f: CNT_FRASCO ? 1 : 0 });
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '28.12.2026 15:30';
+const APP_VERSION = '28.12.2026 22:15';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
