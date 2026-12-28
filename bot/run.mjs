@@ -255,14 +255,18 @@ const igCap = cap => { const c = String(cap || ''); if (/link na bio/i.test(c)) 
 async function publishInstagram(buf, cap) {
   cap = igCap(cap);
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
-  const c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
-  await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
-  for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
-    await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
-    if (st.status_code === 'FINISHED') break;
-    if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error('Instagram recusou o vídeo: ' + st.status_code);
-    if (i === 39) throw new Error('Instagram demorou demasiado a processar o vídeo');
-  }
+  // o envio às vezes falha do lado do Instagram: tenta até 3 vezes com um envio novo. Publicar (a seguir) nunca se repete, para não sair a dobrar
+  let c; for (let v = 1; ; v++) try {
+    c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
+    await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
+    for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
+      await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
+      if (st.status_code === 'FINISHED') break;
+      if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error('Instagram recusou o vídeo: ' + st.status_code);
+      if (i === 39) throw new Error('Instagram demorou demasiado a processar o vídeo');
+    }
+    break;
+  } catch (e) { if (v >= 3 || /demorou demasiado/.test(e.message)) throw e; console.log(`ℹ️ Instagram, tentativa ${v}: ${safe(e.message).slice(0, 160)}. Tento outra vez…`); await sleep(+process.env.BOT_POLL_MS || v * 45000); }
   const p = await graph(`/${IG_ID}/media_publish`, { creation_id: c.id });
   return p.id;
 }
