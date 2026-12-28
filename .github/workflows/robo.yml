@@ -20,7 +20,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write # guarda por momentos os reels longos num «release», para o Instagram os ir buscar
 
 concurrency:
   group: robo
@@ -46,6 +46,7 @@ jobs:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.ensaio && '1' || '0' }}
           TZ: Europe/Lisbon
           ONDE: ${{ github.event_name == 'workflow_dispatch' && inputs.onde || 'ambos' }}

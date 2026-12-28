@@ -7,6 +7,7 @@
 import { chromium } from 'playwright';
 import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -173,7 +174,7 @@ async function decideMorning() {
   console.log(`🧠 Escolha da manhã: ${kind} (ontem: ${last || '—'})`); return { kind, theme: '' };
 }
 // dias especiais (publicações marcadas à mão): tarde = reel; foto = publicação de imagem numa das voltas das respostas, a partir da hora indicada
-const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-26': { plano: { kind: 'surpresa', theme: 'magia' } }, '2026-12-27': { plano: { kind: 'surpresa', theme: 'curiosidade' }, foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' }, foto: { album: 'https://ceudehoje.com/social/rituais-2027', semAgua: true, desde: 11, cap: 'ritPostCap()', legendas: 'SIGNS.map((s, i) => ritCap(i))', prefixo: '🕯️ 12 signos, 12 rituais' } }, '2026-12-23': { plano: { kind: 'amanha', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'corano', theme: '' } }, '2026-12-30': { plano: { kind: 'rituais', theme: '' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' }, foto: { lembrete: 'https://ceudehoje.com/social/cores-2027', desde: 10, cap: 'fesHojeCap()', prefixo: '⏰ É hoje à meia-noite', original: '💫 Prepara-te para 2027' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' }, foto: { reel: 'social/frascos-2027/reel.mp4', capa: 'social/frascos-2027/capa.jpg', desde: 11, prefixo: '🫙 Hoje abrem os frascos de 2027', texto: '🫙 Hoje abrem os frascos de 2027!\n\nUm para as coisas boas, outro para as más. Durante o ano vais pondo papelinhos, sem limites. A 31 de dezembro abrem-se: as más vão com o vento, as boas viram estrelas, e o céu deixa-te uma mensagem para o teu signo ✨\n\nO vídeo é um exemplo de como vai ser, com papelinhos inventados 🎬\n\nComeça hoje, é grátis e sem registo: ceudehoje.com/frasco\n\nQue coisa boa já te trouxe o primeiro dia do ano? 💛\n\n#frasco2027 #desafio2027 #signos #anonovo #ceudehoje' } }, '2027-01-02': { plano: { kind: 'meuano', theme: '' } }, '2027-01-03': { foto: { album: 'https://ceudehoje.com/social/livro-2026', lista: ['00-capa', '01-livro', '02-palavra', '03-leituras', '04-caminhos', '05-pessoas', '06-diario', '07-momentos', '08-carta', '09-como-se-faz'], desde: 11, cap: 'livroAnoCap(2026)', prefixo: '📖 E se o teu 2026 fosse um livro' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
+const ESPECIAIS = { /* espera: true = pronto mas só sai quando o Júlio der luz verde */ '2026-12-26': { plano: { kind: 'surpresa', theme: 'magia' } }, '2026-12-27': { plano: { kind: 'surpresa', theme: 'curiosidade' }, foto: { album: 'https://ceudehoje.com/social/cores-2027', desde: 11, cap: 'fesPostCap()', legendas: 'SIGNS.map((s, i) => fesPostLeg(i))', prefixo: '💫 Prepara-te para 2027' } }, '2026-12-22': { plano: { kind: 'postal', theme: '' } }, '2026-12-29': { plano: { kind: 'postalano', theme: '' }, foto: { album: 'https://ceudehoje.com/social/rituais-2027', semAgua: true, desde: 11, cap: 'ritPostCap()', legendas: 'SIGNS.map((s, i) => ritCap(i))', prefixo: '🕯️ 12 signos, 12 rituais' } }, '2026-12-23': { plano: { kind: 'amanha', theme: '' } }, '2026-12-24': { plano: { kind: 'natal', theme: '' } }, '2026-12-25': { plano: { kind: 'como', theme: 'no jantar de Natal' } }, '2026-12-28': { plano: { kind: 'corano', theme: '' } }, '2026-12-30': { plano: { kind: 'rituais', theme: '' } }, '2026-12-31': { plano: { kind: 'ano', theme: '' }, foto: { lembrete: 'https://ceudehoje.com/social/cores-2027', desde: 10, cap: 'fesHojeCap()', prefixo: '⏰ É hoje à meia-noite', original: '💫 Prepara-te para 2027' } }, '2027-01-01': { plano: { kind: 'como', theme: 'com as resoluções de Ano Novo' }, foto: { reel: 'social/frascos-2027/reel.mp4', url: 'https://ceudehoje.com/social/frascos-2027/reel.mp4', capa: 'social/frascos-2027/capa.jpg', desde: 11, prefixo: '🫙 Hoje abrem os frascos de 2027', texto: '🫙 Hoje abrem os frascos de 2027!\n\nUm para as coisas boas, outro para as más. Durante o ano vais pondo papelinhos, sem limites. A 31 de dezembro abrem-se: as más vão com o vento, as boas viram estrelas, e o céu deixa-te uma mensagem para o teu signo ✨\n\nO vídeo é um exemplo de como vai ser, com papelinhos inventados 🎬\n\nComeça hoje, é grátis e sem registo: ceudehoje.com/frasco\n\nQue coisa boa já te trouxe o primeiro dia do ano? 💛\n\n#frasco2027 #desafio2027 #signos #anonovo #ceudehoje' } }, '2027-01-02': { plano: { kind: 'meuano', theme: '' } }, '2027-01-03': { foto: { album: 'https://ceudehoje.com/social/livro-2026', lista: ['00-capa', '01-livro', '02-palavra', '03-leituras', '04-caminhos', '05-pessoas', '06-diario', '07-momentos', '08-carta', '09-como-se-faz'], desde: 11, cap: 'livroAnoCap(2026)', prefixo: '📖 E se o teu 2026 fosse um livro' } }, '2027-01-04': { plano: { kind: 'como', theme: 'no regresso ao trabalho' } }, '2027-01-06': { plano: { kind: 'como', theme: 'no Dia de Reis' } }, '2027-01-18': { plano: { kind: 'como', theme: 'na Blue Monday' } }, '2026-12-05': { plano: { kind: 'como', theme: 'e a prenda ideal no amigo secreto' }, foto: { url: 'https://ceudehoje.com/social/amigo-secreto-2026.jpg', desde: 16, prefixo: '🎁 Amigo secreto', cap: 'amigoCap()' } } };
 const temEspecialAmanha = () => { const d = new Date(hojeYMD() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); const k = d.toISOString().slice(0, 10); return !!(ESPECIAIS[k] && ESPECIAIS[k].plano) || +k.slice(8) <= 7; }; // a pergunta promete resposta «amanhã»: só sai se amanhã houver lugar para ela
 const hojeYMD = () => process.env.BOT_YMD || new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date());
 async function decide(themes, ev) {
@@ -252,13 +253,20 @@ async function publishFacebook(buf, cap, imgs) {
 }
 // no Instagram os endereços na legenda não abrem: aponta para o link da bio (a primeira linha fica igual, para o robô reconhecer o formato)
 const igCap = cap => { const c = String(cap || ''); if (/link na bio/i.test(c)) return c; const i = c.search(/ceudehoje\.com(?![\/\w])/); if (i > c.indexOf('\n') && i >= 0) return c.slice(0, i) + 'ceudehoje.com (🔗 link na bio)' + c.slice(i + 'ceudehoje.com'.length); const k = c.search(/\n\s*#/); return k > 0 ? c.slice(0, k) + '\n\n🔗 App grátis: link na bio' + c.slice(k) : c + '\n\n🔗 App grátis: link na bio'; };
-async function publishInstagram(buf, cap) {
+// o Instagram só aceita envios diretos até 60 s (medido a 28/12/2026); os mais longos têm de ir por endereço público: sobem a um «release» do repositório e saem de lá no fim
+const duraDe = buf => { const f = path.join(out, '_dur.mp4'); try { writeFileSync(f, buf); return parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) || 0; } catch (e) { return 0; } finally { try { unlinkSync(f); } catch (e) { } } };
+const REPO = process.env.GITHUB_REPOSITORY || 'juliomcm-tech/ceu-de-hoje', ghCli = (...a) => execFileSync('gh', [...a, '-R', REPO], { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+async function enderecoDe(buf) { const nome = `reel-${Date.now()}.mp4`, f = path.join(out, nome); writeFileSync(f, buf); try { try { ghCli('release', 'view', 'videos'); } catch (e) { ghCli('release', 'create', 'videos', '--title', 'Vídeos do robô', '--notes', 'Passagem temporária dos reels com mais de 60 segundos para o Instagram.', '--latest=false'); } ghCli('release', 'upload', 'videos', f); } finally { unlinkSync(f); }
+  const url = `https://github.com/${REPO}/releases/download/videos/${nome}`; for (let i = 0; i < 10; i++) { const r = await fetch(url, { method: 'HEAD' }).catch(() => null); if (r && r.ok && +r.headers.get('content-length') === buf.length) break; if (i === 9) throw new Error('o endereço do vídeo não abriu'); await sleep(3000); } return { url, apaga: () => { try { ghCli('release', 'delete-asset', 'videos', nome, '-y'); } catch (e) { } } }; }
+async function publishInstagram(buf, cap, url = '', soTeste = false) {
+  await mkdir(out, { recursive: true }); const d = duraDe(buf), longo = d > 59.5; let end = null;
+  try { if (longo && !url) { end = await enderecoDe(buf); url = end.url; } if (longo) console.log(`🔗 Vídeo de ${d.toFixed(0)} s: vai para o Instagram por endereço`);
   cap = igCap(cap);
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
   // o envio às vezes falha do lado do Instagram: tenta até 3 vezes com um envio novo. Publicar (a seguir) nunca se repete, para não sair a dobrar
   let c; for (let v = 1; ; v++) try {
-    c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', upload_type: 'resumable', caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
-    await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
+    c = await graph(`/${IG_ID}/media`, { media_type: 'REELS', ...(longo ? { video_url: url } : { upload_type: 'resumable' }), caption: cap, share_to_feed: 'true', thumb_offset: '3000', audio_name: 'Céu de Hoje · música original', ...(collab.length ? { collaborators: JSON.stringify(collab) } : {}) });
+    if (!longo) await rupload(c.uri || `https://rupload.facebook.com/ig-api-upload/v25.0/${c.id}`, buf);
     for (let i = 0; i < 40; i++) { // o Instagram processa o vídeo antes de deixar publicar
       await sleep(+process.env.BOT_POLL_MS || 15000); const st = await graph(`/${c.id}`, { fields: 'status_code' }, 'GET');
       if (st.status_code === 'FINISHED') break;
@@ -267,8 +275,10 @@ async function publishInstagram(buf, cap) {
     }
     break;
   } catch (e) { if (v >= 3 || /demorou demasiado/.test(e.message)) throw e; console.log(`ℹ️ Instagram, tentativa ${v}: ${safe(e.message).slice(0, 160)}. Tento outra vez…`); await sleep(+process.env.BOT_POLL_MS || v * 45000); }
+  if (soTeste) return 'aceite (teste, não publicado)';
   const p = await graph(`/${IG_ID}/media_publish`, { creation_id: c.id });
   return p.id;
+  } finally { if (end) end.apaga(); }
 }
 
 // música original (sem direitos de autor): acordes suaves que mudam a cada 4 s; a progressão muda conforme o dia
@@ -326,7 +336,7 @@ async function reelEspecial(F) {
   if (onde !== 'facebook' && IG_ID) try {
     if (saiu(await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET'), 'caption', 'timestamp')) console.log('📌 Reel especial já publicado no Instagram.');
     else if (DRY) console.log('🧪 Ensaio: publicaria no Instagram o reel especial');
-    else console.log('📌 Instagram: reel especial ' + await publishInstagram(buf, F.texto));
+    else console.log('📌 Instagram: reel especial ' + await publishInstagram(buf, F.texto, F.url || ''));
   } catch (e) { console.log('ℹ️ Reel especial no Instagram: ' + safe(e.message).slice(0, 160)); }
 }
 async function fotoEspecial(page) {
@@ -412,7 +422,7 @@ if (KIND === 'estatisticas') {
   process.exit(0);
 }
 
-const v = process.env.TESTE_IG ? { name: 'teste', ext: 'mp4', cap: 'Teste', b64: (await readFile(path.join(root, 'social/frascos-2027/reel.mp4'))).toString('base64') } : await make();
+const v = await make();
 await mkdir(out, { recursive: true });
 const raw = path.join(out, `${v.name}-sem-som.${v.ext}`), file = path.join(out, `${v.name}.${v.ext}`);
 await writeFile(raw, Buffer.from(v.b64, 'base64')); await writeFile(path.join(out, `${v.name}.txt`), v.cap); for (const [i, b] of (v.imgs || []).entries()) await writeFile(path.join(out, `${v.name}-cartao-${i + 1}.jpg`), Buffer.from(b, 'base64'));
@@ -435,13 +445,8 @@ let storyBuf = null; if (v.story) { const sr = path.join(out, `${v.name}-story-s
 console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n--- legenda ---\n${v.cap}\n---------------`);
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }
-// diagnóstico: envia versões do vídeo ao Instagram para ver quais aceita, SEM publicar nenhuma (os envios expiram sozinhos em 24 h)
-if (process.env.TESTE_IG) {
-  const R = path.join(root, 'social/frascos-2027/reel.mp4'), ff = t => { const o = path.join(out, `teste-${t}.mp4`); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', R, '-t', String(t), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', o]); return o; }, B = { media_type: 'REELS', upload_type: 'resumable', caption: 'Teste', share_to_feed: 'true', thumb_offset: '3000' };
-  const T = [['60,5 s', ff(60.5), B], ['68 s', ff(68), B], ['75 s', ff(75), B], ['83 s sem share_to_feed', R, { media_type: 'REELS', upload_type: 'resumable', caption: 'Teste' }], ['83 s só no separador Reels', R, { ...B, share_to_feed: 'false' }], ['83 s por endereço', null, { media_type: 'REELS', video_url: 'https://ceudehoje.com/social/frascos-2027/reel.mp4', caption: 'Teste', share_to_feed: 'true', thumb_offset: '3000' }]];
-  for (const [n, f, P] of T) try { const c = await graph(`/${IG_ID}/media`, P); let e = ''; if (f) try { await rupload(c.uri, await readFile(f)); } catch (x) { e = safe(x.message).slice(0, 160); } let st = {}; for (let i = 0; i < 25; i++) { st = await graph(`/${c.id}`, { fields: 'status_code,status' }, 'GET').catch(x => ({ status: safe(x.message).slice(0, 200) })); if (e || st.status_code !== 'IN_PROGRESS') break; await sleep(8000); } console.log(`🔬 ${e ? '❌' : st.status_code === 'FINISHED' ? '✅' : '⚠️'} ${n}: ${e || 'envio aceite'} | ${st.status_code || ''} ${st.status || ''}`); } catch (x) { console.log(`🔬 ❌ ${n}: ${safe(x.message).slice(0, 220)}`); }
-  console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(0);
-}
+// diagnóstico: manda o reel ao Instagram pelo caminho verdadeiro, SEM o publicar (o envio expira sozinho em 24 h)
+if (process.env.TESTE_IG) { try { console.log('🔬', await publishInstagram(buf, v.cap, '', true)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(0); }
 if (DRY) { console.log('Modo de ensaio: não publiquei nada.'); process.exit(0); }
 try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); console.log(pg.access_token === TOKEN ? '🔑 O segredo já tem o token da página.' : '🔑 Fui buscar o token da página a partir do teu token.'); } } catch (e) { console.log('🔑 Não consegui obter o token da página (' + safe(e.message).slice(0, 120) + '); uso o do segredo.'); }
 let fail = 0; const ONDE = process.env.ONDE || 'ambos';
