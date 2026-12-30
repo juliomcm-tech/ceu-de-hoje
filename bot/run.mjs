@@ -52,7 +52,7 @@ const FMT_OF = cap => { const c = (cap || '').trim();
   if (/^🎬 Dilema do dia/.test(c)) return ['dilema', ''];
   { const SU = [['animais', /^🐾 Os signos como animais/], ['cao', /^🐶 O horóscopo de hoje, escrito pelo cão/], ['gato', /^🐈 O horóscopo de hoje, escrito pelo gato/], ['confissoes', /^🙊 Confissões dos signos/], ['magia', /^🪄 Cada signo numa escola de magia/], ['aviso', /^⚠️ Comunicado do céu/], ['curiosidade', /^🤯 Sabias que/], ['sorteio', /^🎲 Sorteio do universo/]].find(([, re]) => re.test(c)); if (SU) return ['surpresa', SU[0]]; }
   if (/^🌙 O céu de amanhã/.test(c)) return ['amanha', ''];
-  if (/^🎄 Feliz Natal! ✨\n\nCada signo/.test(c)) return ['natal', ''];
+  if (/^🎄 Feliz Natal! ✨[^\n]*\n\nCada signo/.test(c)) return ['natal', ''];
   if (/^🎁 Postais de Natal grátis/.test(c)) return ['postal', ''];
   if (/^🥂 Postais de Ano Novo grátis/.test(c)) return ['postalano', ''];
   if (/^🥂 Feliz \d{4}!/.test(c)) return ['ano', ''];
@@ -228,14 +228,47 @@ async function rupload(url, buf, extra = {}, tok = TOKEN) {
   return j;
 }
 
-async function publishFacebook(buf, cap, imgs) {
+// ---------- Facebook: o link à vista (antes do «Ver mais») e um comentário com o link. No Instagram os links não funcionam: fica tudo igual ----------
+const SITIO = cap => /a tua cor|cor de cada signo|^💫 Prepara-te/.test(String(cap || '').split('\n')[0]) ? 'ceudehoje.com/postal' : (String(cap || '').match(/ceudehoje\.com\/(postal|ritual|frasco|parabens|alma)\b/) || ['ceudehoje.com'])[0];
+// junta o link à primeira frase, sem mudar o início (é por ele que o robô reconhece as publicações)
+function comLink(cap) { const c = String(cap || ''), i = c.indexOf('\n'), l = i < 0 ? c : c.slice(0, i), s = SITIO(c); return s === 'ceudehoje.com' || /ceudehoje\.com/.test(l) || l.length + s.length > 95 ? c : `${l.trimEnd()} 👉 ${s}${i < 0 ? '' : c.slice(i)}`; }
+function comentarioDe(cap) {
+  const c = String(cap || ''), l = c.split('\n')[0], f = FMT_OF(c)[0], y = (l.match(/\b20\d\d\b/) || [''])[0], s = SITIO(c), v = a => a[Math.floor(Date.parse(hojeYMD() + 'T12:00:00Z') / 864e5) % a.length];
+  if (/^🫙/.test(l)) return `🫙 Abre aqui os teus dois frascos, grátis e sem registo: ceudehoje.com/frasco\nQual vai ser o teu primeiro papelinho? 👇`;
+  if (/^🎨 A cor de cada signo/.test(l) || f === 'cores') return `🎨 Faz o teu cartão com o teu nome e a tua cor${y ? ' para ' + y : ''}, grátis e sem registo: ceudehoje.com/postal\nE tu, de que signo és? Diz-nos e contamos-te a tua cor 👇`;
+  if (f === 'rituais') return '🕯️ O ritual completo do teu signo está aqui, grátis e sem registo: ceudehoje.com/ritual\nE tu, de que signo és? Diz-nos e contamos-te o teu 👇';
+  if (f === 'ano' || f === 'postalano') return '🥂 Faz um postal de Ano Novo para quem gostas, com o nome e o signo, grátis e sem registo: ceudehoje.com/postal\nA quem vais enviar o primeiro? 💛';
+  if (f === 'natal' || f === 'postal') return '🎄 Faz um postal de Natal para quem gostas, grátis e sem registo: ceudehoje.com/postal';
+  if (f === 'meuano' || f === 'livroano') return '📖 Começa hoje a guardar o teu ano, grátis e sem registo: ceudehoje.com\nQue momento não querias esquecer? 💛';
+  if (/^patudos|^pquando/.test(f)) return '🐾 Vê o dia do teu patudo, grátis e sem registo: ceudehoje.com\nComo se chama o teu? 👇';
+  if (/^top/.test(f)) return v(['🌙 A leitura completa do teu signo para hoje, grátis e sem registo: ceudehoje.com\nO teu signo ficou bem ou mal? 👇', '✨ O teu dia no amor, no trabalho e no dinheiro, grátis e sem registo: ceudehoje.com\nE tu, de que signo és? 👇', '💫 Vê como está hoje o teu signo e o de quem gostas, grátis e sem registo: ceudehoje.com\nDiz-nos o teu signo e contamos-te o teu dia 👇']);
+  if (f === 'lua') return '🌙 O calendário completo da Lua está aqui, grátis e sem registo: ceudehoje.com';
+  if (/^(como|evento|quando|ordem|sorte|surpresa|amanha|par)$/.test(f)) return v(['✨ Vê o teu dia, grátis e sem registo: ceudehoje.com\nE tu, de que signo és? 👇', '🌙 O que te diz o céu hoje? Vê aqui, grátis e sem registo: ceudehoje.com\nQue signo és tu? 👇']);
+  return f === 'outro' ? '' : `✨ Há mais todos os dias, grátis e sem registo: ${s}`;
+}
+// nunca pode falhar para fora: se o comentário não sair, a publicação já está feita (a ronda seguinte tenta outra vez)
+async function comentaLink(id, cap) {
+  const t = comentarioDe(cap); if (!t) return false;
+  for (let i = 0; i < 3; i++) try { if (i) await sleep(+process.env.BOT_POLL_MS || 15000); await graph(`/${id}/comments`, { message: t }, 'POST', PTOKEN); console.log(`🔗 Facebook: comentário com o link («${t.split('\n')[0].slice(0, 70)}…»)`); return true; }
+    catch (e) { if (i === 2 || /#200|#190|#368|Permissions/.test(e.message)) { console.log('ℹ️ Facebook: o comentário com o link fica para a próxima ronda (' + safe(e.message).slice(0, 120) + ')'); return false; } }
+}
+// rondas: publicações das últimas 20 horas sem nenhum comentário com o link (o do Júlio também conta)
+async function linksEmFalta() {
+  const dia = Date.now() - 20 * 3600e3, P = (await fbPosts(8)).filter(p => Date.parse(p.created_time) > dia && comentarioDe(p.message)); if (!P.length) return;
+  const R = (await graph(`/${PAGE_ID}/video_reels`, { fields: 'id,description', limit: '10' }, 'GET', PTOKEN)).data || []; // sem estas leituras não se comenta nada (evita repetidos)
+  for (const p of P) { const ids = new Set([p.id, ...R.filter(r => (r.description || '').slice(0, 60) === (p.message || '').slice(0, 60)).map(r => r.id)]); let tem = false;
+    for (const id of ids) if (((await graph(`/${id}/comments`, { fields: 'message', filter: 'toplevel', limit: '100' }, 'GET', PTOKEN)).data || []).some(c => /ceudehoje\.com/i.test(c.message || ''))) { tem = true; break; }
+    if (tem) continue; if (DRY) console.log('🧪 Ensaio: comentaria «' + comentarioDe(p.message).slice(0, 80) + '…»'); else await comentaLink(p.id, p.message); }
+}
+async function publishFacebook(buf, cap0, imgs) {
+  const cap = comLink(cap0);
   try {
     const s = await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'start' }, 'POST', PTOKEN);
     await rupload(s.upload_url || `https://rupload.facebook.com/video-upload/v25.0/${s.video_id}`, buf, {}, PTOKEN);
-    await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap, title: cap.split('\n')[0].replace(/[#].*$/, '').slice(0, 90).trim() }, 'POST', PTOKEN);
+    await graph(`/${PAGE_ID}/video_reels`, { upload_phase: 'finish', video_id: s.video_id, video_state: 'PUBLISHED', description: cap, title: cap0.split('\n')[0].replace(/[#].*$/, '').slice(0, 90).trim() }, 'POST', PTOKEN);
     if (THUMB) { for (let i = 0; i < 4; i++) { try { await sleep(i ? (+process.env.BOT_POLL_MS || 20000) : 8000); const f = new FormData(); f.append('access_token', PTOKEN); f.append('is_preferred', 'true'); f.append('source', new Blob([THUMB], { type: 'image/jpeg' }), 'capa.jpg');
       const r = await fetch(`${API}/${s.video_id}/thumbnails`, { method: 'POST', body: f }); const j = await r.json().catch(() => ({})); if (r.ok && !j.error) { console.log('🖼️ Facebook: capa do reel definida'); break; } if (i === 3) console.log('ℹ️ Facebook: não deu para definir a capa (' + safe(JSON.stringify(j.error || j)).slice(0, 140) + ')'); } catch (e) { } } }
-    return 'reel ' + s.video_id;
+    await comentaLink(s.video_id, cap); return 'reel ' + s.video_id;
   } catch (e) { // plano B: o mesmo vídeo como publicação de vídeo normal na página
     console.log('ℹ️ O Facebook recusou o Reel (' + safe(e.message).slice(0, 200) + '). A publicar como vídeo normal…');
     const fd = new FormData(); fd.append('access_token', PTOKEN); fd.append('description', cap); fd.append('source', new Blob([buf], { type: 'video/mp4' }), 'reel.mp4');
@@ -297,7 +330,7 @@ async function albumEspecial(page, F) {
   if (onde !== 'instagram') try {
     /* lê o feed diretamente: se a leitura falhar, não publica (evita repetidos) */ if (((await graph(`/${PAGE_ID}/feed`, { fields: 'id,message,created_time', limit: '12' }, 'GET', PTOKEN)).data || []).some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) console.log('📌 Álbum já publicado no Facebook.');
     else if (ens) console.log('🧪 Ensaio: publicaria no Facebook ' + (signos.length + 1 + dois.length) + ' imagens');
-    else { const junta = async L => { const P = { message: cap }; for (const [i, [n, t]] of L.entries()) { const r = await graph(`/${PAGE_ID}/photos`, { url: u(n), published: 'false', ...(t ? { caption: t } : {}) }, 'POST', PTOKEN); P[`attached_media[${i}]`] = JSON.stringify({ media_fbid: r.id }); } return (await graph(`/${PAGE_ID}/feed`, P, 'POST', PTOKEN)).id; };
+    else { const junta = async L => { const P = { message: comLink(cap) }; for (const [i, [n, t]] of L.entries()) { const r = await graph(`/${PAGE_ID}/photos`, { url: u(n), published: 'false', ...(t ? { caption: t } : {}) }, 'POST', PTOKEN); P[`attached_media[${i}]`] = JSON.stringify({ media_fbid: r.id }); } return (await graph(`/${PAGE_ID}/feed`, P, 'POST', PTOKEN)).id; };
       let id; try { id = await junta(F.lista ? F.lista.map(n => [n, '']) : [['00-capa', ''], ...dois, ...signos.map((n, i) => [n, leg[i]])]); } catch (e) { if (F.lista) throw e; console.log('ℹ️ 14 imagens recusadas (' + safe(e.message).slice(0, 120) + '): vou com 8'); id = await junta([['00-capa', ''], ...dois, ...pares.map(n => [n, ''])]); }
       console.log('📌 Facebook: álbum ' + id); }
   } catch (e) { console.log('ℹ️ Álbum no Facebook: ' + safe(e.message).slice(0, 160)); }
@@ -317,8 +350,8 @@ async function lembreteEspecial(page, F, h) {
   if (feed.some(x => Date.parse(x.created_time) > dia && (x.message || '').startsWith(F.prefixo))) { console.log('📌 Lembrete já publicado.'); return; }
   const orig = feed.find(x => (x.message || '').startsWith(F.original) && x.permalink_url);
   if (DRY) { console.log('🧪 Ensaio: publicaria o lembrete' + (orig ? ' com o álbum' : ' com a capa')); return; }
-  if (onde !== 'instagram') { let id = ''; if (orig) try { id = (await graph(`/${PAGE_ID}/feed`, { message: cap, link: orig.permalink_url }, 'POST', PTOKEN)).id; } catch (e) { console.log('ℹ️ Não deu para partilhar o álbum (' + safe(e.message).slice(0, 120) + '): vai a capa'); }
-    if (!id) id = (await graph(`/${PAGE_ID}/photos`, { url: `${F.lembrete}/00-capa.jpg`, caption: cap }, 'POST', PTOKEN)).id; console.log('📌 Facebook: lembrete ' + id); }
+  if (onde !== 'instagram') { let id = ''; if (orig) try { id = (await graph(`/${PAGE_ID}/feed`, { message: comLink(cap), link: orig.permalink_url }, 'POST', PTOKEN)).id; } catch (e) { console.log('ℹ️ Não deu para partilhar o álbum (' + safe(e.message).slice(0, 120) + '): vai a capa'); }
+    if (!id) id = (await graph(`/${PAGE_ID}/photos`, { url: `${F.lembrete}/00-capa.jpg`, caption: comLink(cap) }, 'POST', PTOKEN)).id; console.log('📌 Facebook: lembrete ' + id); }
   if (h >= F.desde + 3 && !process.env.BOT_YMD) return; // stories só na primeira volta, para nunca repetirem
   const img = `${F.lembrete}/hoje-story.jpg`;
   if (onde !== 'instagram') try { const f = await graph(`/${PAGE_ID}/photos`, { url: img, published: 'false' }, 'POST', PTOKEN); await graph(`/${PAGE_ID}/photo_stories`, { photo_id: f.id }, 'POST', PTOKEN); console.log('📱 Facebook: story do lembrete'); } catch (e) { console.log('ℹ️ Story no Facebook: ' + safe(e.message).slice(0, 140)); }
@@ -373,6 +406,12 @@ async function respostas() {
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > old)) {
       const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', order: 'reverse_chronological', limit: '100' }, 'GET', PTOKEN);
       for (const c of C.data || []) {
+        if (c.from && c.from.id === PAGE_ID && /ceudehoje\.com/i.test(c.message || '') && c.comments) { // quem responde por baixo do nosso comentário: um gosto da página marca os que já tiveram resposta
+          try { const N = (await graph(`/${c.id}/comments`, { fields: 'id,message,from,user_likes', limit: '100' }, 'GET', PTOKEN)).data || [];
+            for (const k of N) { if (n >= MAX) break; if (done.has(k.id) || (k.from && k.from.id === PAGE_ID) || k.user_likes !== false) continue; done.add(k.id); const txt = await reply(k.message, k.id, { cap: p.message || '', d: lisDate(p.created_time) }); if (!txt) continue;
+              console.log(`💬 Facebook (por baixo do link): «${safe(k.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
+              if (!DRY) { await graph(`/${k.id}/likes`, {}, 'POST', PTOKEN); await graph(`/${k.id}/comments`, { message: txt }, 'POST', PTOKEN); } n++; await pause(); }
+          } catch (e) { console.log('ℹ️ Facebook: respostas por baixo do link (' + safe(e.message).slice(0, 120) + ')'); } }
         const fk = 'fb:' + ((c.from && c.from.id) || c.id) + ':' + (c.message || ''); if (n >= MAX) break; if (done.has(c.id) || done.has(fk)) continue; done.add(c.id); done.add(fk); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
         const txt = await reply(c.message, c.id, { cap: p.message || '', d: lisDate(p.created_time) }); if (!txt) continue;
         console.log(`💬 Facebook: «${safe(c.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
@@ -380,6 +419,7 @@ async function respostas() {
       }
     }
   } catch (e) { console.log('ℹ️ Facebook: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão pages_manage_engagement?'); }
+  if ((process.env.ONDE || 'ambos') !== 'instagram') await linksEmFalta().catch(e => console.log('ℹ️ Links em falta: ' + safe(e.message).slice(0, 120)));
   await browser.close(); console.log(`✅ Respostas ${DRY ? '(ensaio) ' : ''}feitas: ${n}`);
 }
 // teste: envia ao Instagram o próximo reel especial pelo caminho verdadeiro, mas NUNCA publica
