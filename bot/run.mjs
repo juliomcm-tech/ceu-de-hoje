@@ -352,12 +352,12 @@ async function respostas() {
   const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--allow-file-access-from-files'] });
   const ctx = await browser.newContext({ timezoneId: 'Europe/Lisbon', locale: 'pt-PT' }), page = await ctx.newPage();
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href + '?bot=1'); await page.waitForFunction(() => typeof botReplyFor === 'function', null, { timeout: 60000 });
-  const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 12, old = Date.now() - 3 * 864e5, done = new Set(); let n = 0;
+  const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 25, old = Date.now() - 5 * 864e5, done = new Set(); let n = 0;
   const pause = () => sleep(DRY ? 0 : 8000 + Math.random() * 17000);
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
   await fotoEspecial(page).catch(e => console.log('ℹ️ Publicação especial: ' + safe(e.message).slice(0, 160)));
   if (IG_ID) try {
-    const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp,caption', limit: '8' }, 'GET');
+    const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp,caption', limit: '16' }, 'GET');
     for (const m of (M.data || []).filter(x => Date.parse(x.timestamp) > old)) {
       const C = await graph(`/${m.id}/comments`, { fields: 'id,text,username,timestamp,replies{username}', limit: '50' }, 'GET');
       for (const c of C.data || []) {
@@ -369,14 +369,14 @@ async function respostas() {
     }
   } catch (e) { console.log('ℹ️ Instagram: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão instagram_manage_comments?'); }
   try {
-    const P = { data: await fbPosts(8) };
+    const P = { data: await fbPosts(18) };
     for (const p of (P.data || []).filter(x => Date.parse(x.created_time) > old)) {
-      const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', limit: '50' }, 'GET', PTOKEN);
+      const C = await graph(`/${p.id}/comments`, { fields: 'id,message,from,comments{from}', order: 'reverse_chronological', limit: '100' }, 'GET', PTOKEN);
       for (const c of C.data || []) {
-        const fk = 'fb:' + ((c.from && c.from.id) || '') + ':' + (c.message || ''); if (n >= MAX) break; if (done.has(c.id) || done.has(fk)) continue; done.add(c.id); done.add(fk); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
+        const fk = 'fb:' + ((c.from && c.from.id) || c.id) + ':' + (c.message || ''); if (n >= MAX) break; if (done.has(c.id) || done.has(fk)) continue; done.add(c.id); done.add(fk); if ((c.from && c.from.id) === PAGE_ID || ((c.comments && c.comments.data) || []).some(r => r.from && r.from.id === PAGE_ID)) continue;
         const txt = await reply(c.message, c.id, { cap: p.message || '', d: lisDate(p.created_time) }); if (!txt) continue;
         console.log(`💬 Facebook: «${safe(c.message).slice(0, 60)}» → «${txt.slice(0, 80)}…»`);
-        if (!DRY) await graph(`/${c.id}/comments`, { message: txt }, 'POST', PTOKEN); n++; await pause();
+        if (!DRY) try { await graph(`/${c.id}/comments`, { message: txt }, 'POST', PTOKEN); } catch (e) { if (/#200|#190|#368|Permissions/.test(e.message)) throw e; console.log('ℹ️ Facebook: um comentário ficou por responder (' + safe(e.message).slice(0, 120) + ')'); continue; } n++; await pause();
       }
     }
   } catch (e) { console.log('ℹ️ Facebook: não consegui responder (' + safe(e.message).slice(0, 160) + '). Falta a permissão pages_manage_engagement?'); }

@@ -5056,11 +5056,21 @@ function evInfo(ev) {
   return { ico: '☀️', kicker: solst || 'Começa uma nova época', title: `O Sol entra em ${sg}`, when, verb: 'Foco:', pal: ['#d08a2a', '#2a1606'], tag: '#epocadosigno', why: `${solst ? solst + ': ' : ''}começa a época de ${sg}, com um novo foco para cada signo.` };
 }
 // respostas automáticas a comentários: só quando a pessoa diz o signo (ou faz uma pergunta); texto variado, sem links
-const SIGN_RX = [/\b(carneiro|aries)\b/, /\btouro\b/, /\bgemeos\b/, /\b(caranguejo|cancer)\b/, /\bleao\b/, /\bvirgem\b/, /\b(balanca|libra)\b/, /\bescorpiao\b/, /\bsagitario\b/, /\bcapricornio\b/, /\baquario\b/, /\bpeixes\b/];
+const SIGN_RX = [/\b(carneiro|aries|sou arian[ao])\b/, /\b(touro|taurin[ao])\b/, /\b(gemeos|geminian[ao])\b/, /\b(caranguejo|cancer|cancerian[ao])\b/, /\b(leao|leonin[ao])\b/, /\b(virgem|virginian[ao])\b/, /\b(balanca|libra|librian[ao])\b/, /\b(escorpiao|escorpian[ao])\b/, /\b(sagitario|sagitarian[ao])\b/, /\b(capricornio|caprico?rnian[ao])\b/, /\b(aquario|aquarian[ao])\b/, /(\b(peixes|piscian[ao])\b|^\W*(sou )?peixe\W*$)/];
+// nas publicações da cor e do ritual de Ano Novo, quem escreve o signo recebe a sua cor ou o seu ritual (depois da meia-noite, no passado)
+function anoReply(si, cap, pickR) {
+  const c = cap.split('\n')[0], cor = /cor de cada signo|Prepara-te para 20\d\d|É hoje à meia-noite/.test(c), rit = /rituais de Ano Novo|ritual de Ano Novo/.test(c); if (!cor && !rit) return '';
+  const S = SIGNS[si].n, y = +((cap.match(/\b20\d\d\b/) || [])[0] || fesYear()), ja = todayStr() >= y + '-01-01';
+  if (cor) { const k = FES_ANO[si][0], ch = FES_CHAMA[si], id = FES_IDEIA[si]; return ja ? pickR([`${S}, a tua cor para ${y} é o ${k}: chama ${ch} 🎨 Ainda vais a tempo de a usar este mês. Feliz ano! ✨`, `Para ${S}, ${k}: chama ${ch} 💫 Que ${y} te traga muito disso!`])
+    : pickR([`${S} entra em ${y} com algo ${k}: chama ${ch} 🎨 Ideias fáceis: ${id}. Boas entradas! 🥂`, `A tua cor é o ${k}, ${S}! Chama ${ch} ✨ Podes usar ${id}. Feliz ${y}! 💛`, `${S}? Algo ${k} à meia-noite, para chamar ${ch} 💫 Sugestões: ${id}. 🥂`]); }
+  const R = RIT[si]; return ja ? `${S} tem «${R[0]}» 🕯️ ${todayStr() === y + '-01-01' ? `Hoje ainda há uma parte: ${R[5]}` : 'Fizeste o teu? Que o ano te corra lindamente!'} ✨`
+    : pickR([`${S}, o teu ritual é «${R[0]}» 🕯️ À meia-noite: ${R[4]} 🥂`, `«${R[0]}», ${S}! À meia-noite: ${R[4]} Boas entradas ✨`]).replace('2026', y - 1).replace('2027', y);
+}
 function botReplyFor(text, id = '', ctx = {}) {
   const t = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), r = seeded('rp' + id + todayStr()), pickR = a => a[Math.floor(r() * a.length)];
   let si = -1, at = 1e9; SIGN_RX.forEach((rx, i) => { const m = t.match(rx); if (m && m.index < at) { at = m.index; si = i; } }); // o primeiro signo que a pessoa escreveu
   const dz = dzReply(String(text || ''), si, String(ctx.cap || '').trim(), ctx.d || todayStr(), pickR); if (dz) return dz.slice(0, 300);
+  const fa = si >= 0 ? anoReply(si, String(ctx.cap || '').trim(), pickR) : ''; if (fa) return fa;
   if (si >= 0) { const d = readDay(si, todayStr()), S = SIGNS[si].n, area = pickR([['💞', d.love], ['💼', d.work], ['💰', d.money], ['⚡', d.energy]]), extra = area[1] ? ` ${area[0]} ${firstSentence(String(area[1]))}` : '';
     return pickR([`${S}, hoje: ${d.headline}${extra} 🌙`, `Para ${S} hoje: ${d.headline}${extra} ✨`, `${S}? ${d.headline}${extra} 💫`]).slice(0, 300); }
   if (/\?/.test(t) && t.length > 6) return pickR(['Boa pergunta! 🌙 Diz-nos o teu signo e contamos-te como está o teu dia.', 'Obrigado pela pergunta ✨ Se nos disseres o teu signo, respondemos com o teu dia de hoje.', 'Diz-nos o teu signo e vemos juntos o que o céu te traz hoje 💫']);
@@ -8767,7 +8777,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '28.12.2026 22:15';
+const APP_VERSION = '30.12.2026 23:00';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
