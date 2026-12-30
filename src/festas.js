@@ -265,6 +265,22 @@ function fesCor(x, t, o) { const W = 1080, H = 1920, IMG = FES_IMG.fogo, yr = fe
 }
 // onde arranjar cada cor: ideias simples (o que já há em casa ou custa pouco), pela ordem dos signos
 const FES_IDEIA = ['um batom ou verniz vermelho, umas meias, um guardanapo de Natal', 'um raminho de louro no bolso, um lenço, umas uvas verdes na mão', 'umas meias, uma flor, uma fita amarela no pulso', 'uns brincos ou um relógio, uma fita de presente, uma estrela de papel de alumínio', 'um anel ou brinco, uma moeda dourada no bolso, a fita dos bombons', 'uma camisola de malha, um cachecol, uma rolha de cortiça no bolso', 'um verniz, um batom, uma flor ou um elástico do cabelo', 'uma gravata, um verniz escuro, um copo de vinho tinto na mão', 'um lenço, umas uvas pretas, a fita de um embrulho', 'um cinto ou sapatos, um pau de canela no bolso, um quadrado de chocolate', 'um verniz, uma caneta azul viva no bolso, uns atacadores', 'um raminho de alfazema, um verniz, um lenço claro'];
+// a palavra de cada signo para o ano (publicação de 1 de janeiro): [palavra, para quê, o gesto de hoje], pela ordem dos signos
+const FES_PALAVRA = [
+  ['Coragem', 'para começares o que andas a adiar', 'Escreve uma coisa que queres começar. Só uma.'],
+  ['Sabor', 'para aproveitares melhor o que já tens', 'Come devagar algo de que gostas, sem o telemóvel ao lado.'],
+  ['Conversa', 'para te rires e aprenderes pelo caminho', 'Liga a alguém, em vez de mandares mensagem.'],
+  ['Colo', 'para dares, e também para receberes', 'Um abraço bem demorado. Ou uma manta e um chá: também conta.'],
+  ['Brilho', 'para seres tu, sem pedires licença', 'Veste algo de que gostes muito, mesmo para ficar em casa.'],
+  ['Leveza', 'porque nem tudo tem de ser perfeito', 'Deixa uma coisa por arrumar. De propósito.'],
+  ['Escolha', 'para dizeres o que tu queres', 'Escolhe tu o filme. E ninguém discute.'],
+  ['Confiança', 'para abrires a porta a quem a merece', 'Conta a alguém uma coisa boa que costumas guardar para ti.'],
+  ['Aventura', 'para ires longe, nem que seja a pé', 'Dá uma volta por uma rua onde nunca passaste.'],
+  ['Descanso', 'para chegares lá acima com fôlego', 'Hoje não se fazem planos. O ano espera por ti.'],
+  ['Liberdade', 'para seres diferente sem dares explicações', 'Faz uma coisa ao contrário do costume.'],
+  ['Sonho', 'para lhe dares um passo, e não só um suspiro', 'Escreve o que sonhaste esta noite. Se não te lembras, inventa.']
+];
+const fesPalavraCap = y => `🌅 A palavra de cada signo para ${y}, e um gesto para hoje\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_PALAVRA[i][0]}, ${FES_PALAVRA[i][1]}`).join('\n')}\n\n📜 Porquê uma palavra? No primeiro dia do ano, os romanos procuravam dizer só boas palavras. Acreditavam que os começos dão o tom ao que vem a seguir. Quem o conta é o poeta Ovídio, há 2000 anos.\n\nDiz a tua em voz alta e guarda-a: é o primeiro papelinho do teu frasco de ${y} 🫙\n👉 ceudehoje.com/frasco (grátis, sem registo)\n\nFeliz ano novo! 💛\nAs palavras fomos nós que as escolhemos, com carinho. É brincadeira, mas faz bem ✨\n\n#anonovo #signos #palavradoano #${y} #portugal`;
 const FES_IDEIA_AGUA = [['🔎', 'Na loja, procura por', '«turquesa claro» ou «verde-água»: quase nenhuma etiqueta diz Aqua Splash'], ['🏠', 'Em casa', 'a pulseira ou o lenço da praia, um elástico, uma toalha de rosto'], ['🛍️', 'Por pouco dinheiro', 'um verniz, umas meias ou um metro de fita numa retrosaria'], ['⏰', 'À última hora', 'um guardanapo dessa cor ou a fita à volta do copo do brinde']];
 // ---- «Prepara-te para 2027»: imagens 4:5 para publicação (álbum no Facebook: um signo por imagem; carrossel no Instagram: dois por imagem) ----
 function fesBotao(x, nome, hex, cx, y, h, px) { x.save(); x.textAlign = 'center'; x.font = `800 ${px}px Manrope`; const w = x.measureText(nome).width + h * .9, l = cx - w / 2, metal = hex === '#f2c76e' || hex === '#c9d2de'; x.shadowColor = hex; x.shadowBlur = 34;

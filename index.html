@@ -5059,6 +5059,7 @@ function evInfo(ev) {
 const SIGN_RX = [/\b(carneiro|aries|sou arian[ao])\b/, /\b(touro|taurin[ao])\b/, /\b(gemeos|geminian[ao])\b/, /\b(caranguejo|cancer|cancerian[ao])\b/, /\b(leao|leonin[ao])\b/, /\b(virgem|virginian[ao])\b/, /\b(balanca|libra|librian[ao])\b/, /\b(escorpiao|escorpian[ao])\b/, /\b(sagitario|sagitarian[ao])\b/, /\b(capricornio|caprico?rnian[ao])\b/, /\b(aquario|aquarian[ao])\b/, /(\b(peixes|piscian[ao])\b|^\W*(sou )?peixe\W*$)/];
 // nas publicações da cor e do ritual de Ano Novo, quem escreve o signo recebe a sua cor ou o seu ritual (depois da meia-noite, no passado)
 function anoReply(si, cap, pickR) {
+  if (/^🌅 A palavra de cada signo/.test(cap)) { const [W, pq, h] = FES_PALAVRA[si], Y = (cap.match(/\b20\d\d\b/) || [''])[0], N = SIGNS[si].n, d1 = todayStr() === Y + '-01-01'; return pickR([`${N}, a tua palavra para ${Y} é «${W}»: ${pq} ✨`, `«${W}», ${N}! ${pq.charAt(0).toUpperCase() + pq.slice(1)} 💛`]) + (d1 ? ` E o gesto de hoje: ${(h.charAt(0).toLowerCase() + h.slice(1)).replace(/^hoje não se fazem planos/, 'nada de planos')}` : ''); }
   const c = cap.split('\n')[0], cor = /cor de cada signo|Prepara-te para 20\d\d|É hoje à meia-noite/.test(c), rit = /rituais de Ano Novo|ritual de Ano Novo/.test(c); if (!cor && !rit) return '';
   const S = SIGNS[si].n, y = +((cap.match(/\b20\d\d\b/) || [])[0] || fesYear()), ja = todayStr() >= y + '-01-01';
   if (cor) { const k = FES_ANO[si][0], ch = FES_CHAMA[si], id = FES_IDEIA[si]; return ja ? pickR([`${S}, a tua cor para ${y} é o ${k}: chama ${ch} 🎨 Ainda vais a tempo de a usar este mês. Feliz ano! ✨`, `Para ${S}, ${k}: chama ${ch} 💫 Que ${y} te traga muito disso!`])
@@ -6567,6 +6568,22 @@ function fesCor(x, t, o) { const W = 1080, H = 1920, IMG = FES_IMG.fogo, yr = fe
 }
 // onde arranjar cada cor: ideias simples (o que já há em casa ou custa pouco), pela ordem dos signos
 const FES_IDEIA = ['um batom ou verniz vermelho, umas meias, um guardanapo de Natal', 'um raminho de louro no bolso, um lenço, umas uvas verdes na mão', 'umas meias, uma flor, uma fita amarela no pulso', 'uns brincos ou um relógio, uma fita de presente, uma estrela de papel de alumínio', 'um anel ou brinco, uma moeda dourada no bolso, a fita dos bombons', 'uma camisola de malha, um cachecol, uma rolha de cortiça no bolso', 'um verniz, um batom, uma flor ou um elástico do cabelo', 'uma gravata, um verniz escuro, um copo de vinho tinto na mão', 'um lenço, umas uvas pretas, a fita de um embrulho', 'um cinto ou sapatos, um pau de canela no bolso, um quadrado de chocolate', 'um verniz, uma caneta azul viva no bolso, uns atacadores', 'um raminho de alfazema, um verniz, um lenço claro'];
+// a palavra de cada signo para o ano (publicação de 1 de janeiro): [palavra, para quê, o gesto de hoje], pela ordem dos signos
+const FES_PALAVRA = [
+  ['Coragem', 'para começares o que andas a adiar', 'Escreve uma coisa que queres começar. Só uma.'],
+  ['Sabor', 'para aproveitares melhor o que já tens', 'Come devagar algo de que gostas, sem o telemóvel ao lado.'],
+  ['Conversa', 'para te rires e aprenderes pelo caminho', 'Liga a alguém, em vez de mandares mensagem.'],
+  ['Colo', 'para dares, e também para receberes', 'Um abraço bem demorado. Ou uma manta e um chá: também conta.'],
+  ['Brilho', 'para seres tu, sem pedires licença', 'Veste algo de que gostes muito, mesmo para ficar em casa.'],
+  ['Leveza', 'porque nem tudo tem de ser perfeito', 'Deixa uma coisa por arrumar. De propósito.'],
+  ['Escolha', 'para dizeres o que tu queres', 'Escolhe tu o filme. E ninguém discute.'],
+  ['Confiança', 'para abrires a porta a quem a merece', 'Conta a alguém uma coisa boa que costumas guardar para ti.'],
+  ['Aventura', 'para ires longe, nem que seja a pé', 'Dá uma volta por uma rua onde nunca passaste.'],
+  ['Descanso', 'para chegares lá acima com fôlego', 'Hoje não se fazem planos. O ano espera por ti.'],
+  ['Liberdade', 'para seres diferente sem dares explicações', 'Faz uma coisa ao contrário do costume.'],
+  ['Sonho', 'para lhe dares um passo, e não só um suspiro', 'Escreve o que sonhaste esta noite. Se não te lembras, inventa.']
+];
+const fesPalavraCap = y => `🌅 A palavra de cada signo para ${y}, e um gesto para hoje\n\n${SIGNS.map((s, i) => `${s.g} ${s.n}: ${FES_PALAVRA[i][0]}, ${FES_PALAVRA[i][1]}`).join('\n')}\n\n📜 Porquê uma palavra? No primeiro dia do ano, os romanos procuravam dizer só boas palavras. Acreditavam que os começos dão o tom ao que vem a seguir. Quem o conta é o poeta Ovídio, há 2000 anos.\n\nDiz a tua em voz alta e guarda-a: é o primeiro papelinho do teu frasco de ${y} 🫙\n👉 ceudehoje.com/frasco (grátis, sem registo)\n\nFeliz ano novo! 💛\nAs palavras fomos nós que as escolhemos, com carinho. É brincadeira, mas faz bem ✨\n\n#anonovo #signos #palavradoano #${y} #portugal`;
 const FES_IDEIA_AGUA = [['🔎', 'Na loja, procura por', '«turquesa claro» ou «verde-água»: quase nenhuma etiqueta diz Aqua Splash'], ['🏠', 'Em casa', 'a pulseira ou o lenço da praia, um elástico, uma toalha de rosto'], ['🛍️', 'Por pouco dinheiro', 'um verniz, umas meias ou um metro de fita numa retrosaria'], ['⏰', 'À última hora', 'um guardanapo dessa cor ou a fita à volta do copo do brinde']];
 // ---- «Prepara-te para 2027»: imagens 4:5 para publicação (álbum no Facebook: um signo por imagem; carrossel no Instagram: dois por imagem) ----
 function fesBotao(x, nome, hex, cx, y, h, px) { x.save(); x.textAlign = 'center'; x.font = `800 ${px}px Manrope`; const w = x.measureText(nome).width + h * .9, l = cx - w / 2, metal = hex === '#f2c76e' || hex === '#c9d2de'; x.shadowColor = hex; x.shadowBlur = 34;
@@ -8777,7 +8794,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '30.12.2026 23:00';
+const APP_VERSION = '31.12.2026 00:15';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
