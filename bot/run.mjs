@@ -428,8 +428,8 @@ async function respostas() {
   await browser.close(); console.log(`✅ Respostas ${DRY ? '(ensaio) ' : ''}feitas: ${n}`);
 }
 // teste: envia ao Instagram o próximo reel especial pelo caminho verdadeiro, mas NUNCA publica
-if (KIND === 'testereel') { const reels = k => [].concat((ESPECIAIS[k] && ESPECIAIS[k].foto) || []).filter(f => f.reel), k = Object.keys(ESPECIAIS).sort().find(d => d >= hojeYMD() && reels(d).length); if (!k) console.log('🔬 Não há nenhum reel especial marcado.'); await mkdir(out, { recursive: true });
-  for (const F of k ? reels(k) : []) try { const buf = await readFile(path.join(root, F.reel)); console.log(`🔬 Reel de ${k} · ${path.basename(F.reel)}: ${duraDe(buf).toFixed(1)} s, ${(buf.length / 1e6).toFixed(1)} MB${F.espera ? ' (em espera)' : ''}`); console.log('🔬', await publishInstagram(buf, F.texto || F.prefixo, F.url || '', true)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); process.exitCode = 1; } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(); }
+if (KIND === 'testereel') { const reels = k => [].concat((ESPECIAIS[k] && ESPECIAIS[k].foto) || []).filter(f => f.reel), dias = Object.keys(ESPECIAIS).sort().filter(d => d >= hojeYMD() && reels(d).length); if (!dias.length) console.log('🔬 Não há nenhum reel especial marcado.'); await mkdir(out, { recursive: true });
+  for (const k of dias) for (const F of reels(k)) try { const buf = await readFile(path.join(root, F.reel)); console.log(`🔬 Reel de ${k} · ${path.basename(F.reel)}: ${duraDe(buf).toFixed(1)} s, ${(buf.length / 1e6).toFixed(1)} MB${F.espera ? ' (em espera)' : ''}`); console.log('🔬', await publishInstagram(buf, F.texto || F.prefixo, F.url || '', true)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); process.exitCode = 1; } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(); }
 if (KIND === 'respostas') { await respostas(); process.exit(0); }
 // estatísticas (só leitura): Instagram e Facebook, por publicação e por formato; grava out/estatisticas.json
 if (KIND === 'estatisticas') {
