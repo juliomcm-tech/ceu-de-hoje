@@ -177,6 +177,7 @@ function botReplyFor(text, id = '', ctx = {}) {
   const t = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), r = seeded('rp' + id + todayStr()), pickR = a => a[Math.floor(r() * a.length)];
   let si = -1, at = 1e9; SIGN_RX.forEach((rx, i) => { const m = t.match(rx); if (m && m.index < at) { at = m.index; si = i; } }); // o primeiro signo que a pessoa escreveu
   const dz = dzReply(String(text || ''), si, String(ctx.cap || '').trim(), ctx.d || todayStr(), pickR); if (dz) return dz.slice(0, 300);
+  const bo = Bolo.resposta(t, si, String(ctx.cap || '').trim(), pickR); if (bo) return bo;
   const fa = si >= 0 ? anoReply(si, String(ctx.cap || '').trim(), pickR) : ''; if (fa) return fa;
   if (si >= 0) { const d = readDay(si, todayStr()), S = SIGNS[si].n, area = pickR([['💞', d.love], ['💼', d.work], ['💰', d.money], ['⚡', d.energy]]), extra = area[1] ? ` ${area[0]} ${firstSentence(String(area[1]))}` : '';
     return pickR([`${S}, hoje: ${d.headline}${extra} 🌙`, `Para ${S} hoje: ${d.headline}${extra} ✨`, `${S}? ${d.headline}${extra} 💫`]).slice(0, 300); }

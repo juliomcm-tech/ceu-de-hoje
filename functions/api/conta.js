@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }) {
   let b = {}; try { b = JSON.parse((await request.text()).slice(0, 300)); } catch (e) { return new Response(null, { status: 204 }); }
   const src = FONTES.includes(b.s) ? b.s : 'outro', dia = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date()), key = 'd:' + dia;
   const o = (await kv.get(key, 'json')) || { aberturas: 0, novos: 0, alma: 0, fontes: {} };
-  o.aberturas++; if (b.n === 1) o.novos++; if (b.a === 1) o.alma++; if (b.f === 1) o.frasco = (o.frasco || 0) + 1; o.fontes[src] = (o.fontes[src] || 0) + 1;
+  o.aberturas++; if (b.n === 1) o.novos++; if (b.a === 1) o.alma++; if (b.f === 1) o.frasco = (o.frasco || 0) + 1; if (b.b === 1) o.bolo = (o.bolo || 0) + 1; o.fontes[src] = (o.fontes[src] || 0) + 1;
   await kv.put(key, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 400 });
   return new Response(null, { status: 204 });
 }
