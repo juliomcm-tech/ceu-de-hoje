@@ -10,7 +10,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '01.01.2027 11:20';
+const APP_VERSION = '01.01.2027 11:45';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -733,6 +733,7 @@ async function init() {
   $('#studioBtn').onclick = () => { $('#menu').close(); openStudio(); }; $('#tourBtn').onclick = () => { $('#menu').close(); maybeTour(true); }; $('#testAl').onclick = testAlert;
   $('#copyCap').onclick = () => { const { cap } = buildPost(ST.type === 'eu' ? 'top' : ST.type); ST.cap = cap; copyCap(); };
   applyTheme();
+  window.__pronta = 1; // chegou aqui: a app arrancou (com PIN, espera por ele)
   if (hasPin()) await lockScreen();
   ST.date = todayStr();
   if (/aniversarios/.test(location.search + location.hash)) { ST.type = 'anos'; ST.anosView = 'agenda'; }
@@ -751,7 +752,7 @@ async function init() {
   try { await Promise.race([Promise.all(['700 40px Cinzel', 'italic 600 40px "Cormorant Garamond"', '500 20px Manrope', '600 20px Manrope', '700 20px Manrope', '800 20px Manrope'].map(f => document.fonts.load(f)).concat([document.fonts.load('40px "Noto Sans Symbols"', '♈♉♊♋♌♍♎♏♐♑♒♓☉☽☿♀♂♃♄'), document.fonts.load('40px "Noto Sans Symbols 2"', '♅♆♇★✂✓✕')])), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
   if (/github\.io$|(^|\.)ceudehoje\.com$|\.pages\.dev$|^localhost$/.test(location.hostname) && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update(); setInterval(() => r.update(), 30 * 60 * 1000); }).catch(() => { });
-    let reloaded = false; const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtl) return; const busy = () => !!document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); const go = () => { if (!reloaded) { reloaded = true; if (/^#(ritual|cor|postal|parabens|frasco|bolo-rei|alma=|casal=|salao)/.test(LINK0) && Date.now() - LINK_T < 15000) history.replaceState(null, '', location.pathname + LINK0); location.reload(); } }; if (!busy()) go(); else { toast('✨ Há uma versão nova: atualiza quando acabares (ou fecha e abre a app).', 6000); const iv = setInterval(() => { if (!busy() && document.visibilityState === 'hidden') { clearInterval(iv); go(); } }, 4000); } });
+    let reloaded = false; const hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadCtl) return; const busy = () => !!document.querySelector('dialog[open]') || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); const go = () => { if (!reloaded) { reloaded = true; if (/^#(ritual|cor|postal|parabens|frasco|bolo-rei|alma=|casal=|add=|salao)/.test(LINK0) && Date.now() - LINK_T < 15000) history.replaceState(null, '', location.pathname + LINK0); location.reload(); } }; if (!busy()) go(); else { toast('✨ Há uma versão nova: atualiza quando acabares (ou fecha e abre a app).', 6000); const iv = setInterval(() => { if (!busy() && document.visibilityState === 'hidden') { clearInterval(iv); go(); } }, 4000); } });
   }
 }
 init();
