@@ -41,6 +41,7 @@ const firstSentence = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[
 const MEDAL = ['🥇', '🥈', '🥉'];
 const plainEmoji = t => t.replace(/^[^\p{L}\d]+/u, '');
 function toast(msg, ms) { // por cima de tudo, também das janelas abertas (camada de topo, «popover»)
+  if (Nav.mudo(msg)) return;
   const t = $('#toast'); t.textContent = msg; try { if (t.showPopover) { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } } catch (e) { }
   t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => { t.classList.remove('on'); setTimeout(() => { try { if (!t.classList.contains('on') && t.hidePopover) t.hidePopover(); } catch (e) { } }, 300); }, ms || 2600); }
 const rxList = s => (ST.modern ? ALLP : CLASSIC).filter(p => s[p].rx);
@@ -630,12 +631,14 @@ async function copyCap() { try { await navigator.clipboard.writeText(ST.cap); to
 let JSZipP = null;
 function loadZip() { return JSZipP || (JSZipP = new Promise((res, rej) => { if (window.JSZip) return res(window.JSZip); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = () => res(window.JSZip); s.onerror = () => { JSZipP = null; rej(); }; document.head.appendChild(s); })); }
 async function saveBlob(blob, name) {
+  if (Nav.preso) { Nav.mostra(); return false; } // dentro do Facebook a gravação é bloqueada sem aviso
   if (DL) { try { await DL.save({ filename: name, data: blob }); toast('Guardado'); return true; } catch (e) { if (e && (e.code === 'declined' || e.code === 'rate_limited')) return false; } }
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast('Guardado'); return true; } catch (e) { toast('Carrega sem soltar na imagem para guardar'); return false; }
 }
 async function shareFiles(files, txt) {
   copySync(txt);
   try { if (navigator.canShare && navigator.canShare({ files })) { const withTxt = txt && navigator.canShare({ files, text: txt }); await navigator.share(withTxt ? { files, text: txt } : { files }); toast(withTxt ? 'Se o texto não aparecer, está copiado: cola-o 📋' : 'Legenda copiada: cola-a no Facebook'); return true; } } catch (e) { if (e && e.name === 'AbortError') return true; }
+  if (Nav.preso) { Nav.mostra(); return true; }
   return false;
 }
 let VIEW = 0;

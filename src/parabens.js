@@ -149,6 +149,7 @@ function openParabens(ini = {}) {
   let dlg = $('#parDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'parDlg'; dlg.className = 'advdlg fesdlg pardlg'; document.body.appendChild(dlg); }
   const me = P.get() || {}, sv = (() => { try { return JSON.parse(store.get('ceu_par') || '{}'); } catch (e) { return {}; } })(), st = { des: PAR_DES[sv.des] ? sv.des : 'velas', tema: PAR_MSGS[ini.tema || sv.tema] ? ini.tema || sv.tema : 'curtas', to: ini.to || '', de: ini.de ?? ((me.name || '').split(' ')[0] || ''), si: sunSignOf(todayStr()), msg: '' };
   const vistos = {}; const tira = () => { const L = PAR_MSGS[st.tema], v = vistos[st.tema] = vistos[st.tema] && vistos[st.tema].length ? vistos[st.tema] : L.map((_, i) => i).sort(() => Math.random() - .5).filter(i => L[i] !== st.msg); return L[v.pop()]; }; st.msg = tira();
+  const bg = Nav.leva('parabens'); if (bg) { if (PAR_DES[bg.des]) st.des = bg.des; if (PAR_MSGS[bg.tema]) st.tema = bg.tema; if (Number.isInteger(bg.si) && bg.si >= 0 && bg.si < 12) st.si = bg.si; st.to = Nav.txt(bg.to, 22); st.de = Nav.txt(bg.de, 24); st.msg = Nav.txt(bg.msg, 200) || st.msg; }
   dlg.innerHTML = `<div class="advwrap"><div class="advhead"><h2>🎂 Postal de parabéns</h2><button class="icon" data-x aria-label="Fechar">✕</button></div>
     <p class="advt">Só precisas do nome. Não é preciso saber a data de nascimento 😉</p>
     <label class="fesl">Para quem é?<input id="parTo" maxlength="22" placeholder="Ex.: Rita, Avó, Tio Zé…"></label>
@@ -160,7 +161,7 @@ function openParabens(ini = {}) {
     <canvas id="parPrev" class="advprev" width="540" height="960" role="img" aria-label="Pré-visualização do postal, animada"></canvas><button class="btn fesnext" id="parRep" type="button">↻ Ver a animação outra vez</button>
     <div class="drow"><button class="btn main" id="parVid">🎬 Enviar vídeo</button><button class="btn" id="parImg">🖼️ Enviar imagem</button></div>
     <p class="note">O vídeo é animado e tem música. Envia por WhatsApp, Messenger ou põe no estado.</p></div>`;
-  $('#parTo').value = st.to; $('#parDe').value = st.de; $('#parMsg').value = st.msg; $('#parSi').value = st.si;
+  $('#parTo').value = st.to; $('#parDe').value = st.de; $('#parMsg').value = st.msg; $('#parSi').value = st.si; dlg._mala = () => ['parabens', { des: st.des, tema: st.tema, si: st.si, to: st.to, de: st.de, msg: st.msg }]; Nav.faixaEnvio(dlg);
   const marca = () => { dlg.querySelectorAll('[data-pdes]').forEach(b => b.classList.toggle('on', b.dataset.pdes === st.des)); dlg.querySelectorAll('[data-ptema]').forEach(b => b.classList.toggle('on', b.dataset.ptema === st.tema)); $('#parSiL').hidden = st.des !== 'ceu'; store.set('ceu_par', JSON.stringify({ des: st.des, tema: st.tema })); };
   // pré-visualização viva: meia resolução, 30 imagens por segundo, só com a janela aberta e o postal à vista
   const cv = $('#parPrev'), cx = cv.getContext('2d'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; let t0 = 0, ult = 0, pronto = false, ocupado = false, avista = true, sujo = true;
@@ -174,6 +175,6 @@ function openParabens(ini = {}) {
   const nomeF = () => `parabens${st.to.trim() ? '-' + norm2(st.to.trim()).replace(/[^a-z0-9]+/gi, '-') : ''}`;
   $('#parImg').onclick = async () => { await parImgs(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; parFrame(c.getContext('2d'), 99, st); await shareCanvases([{ c, name: nomeF() }], parCap(st)); };
   $('#parVid').onclick = async () => { if (ocupado) return; const b = reelBusy(); ocupado = true; try { await parImgs(); const o = { ...st }, r = await recordAnim((x, t) => parFrame(x, t, o), parDur(o), 1080, 1920, b, '🎬 A criar o postal…', navigator.webdriver ? '' : parMus(o), 4.5e6, 24); if (r) showReel(r, parCap(o), nomeF()); } finally { ocupado = false; ini0(); b.remove(); } };
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); parImgs().then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; ini0(); if (bg) setTimeout(() => { toast('O teu postal veio contigo. Já o podes enviar 💛', 5000); cv.scrollIntoView({ block: 'center' }); }, 900); parImgs().then(() => { PAR_TX = null; pronto = true; ini0(); requestAnimationFrame(roda); setTimeout(() => { loadMuxer(); if (!navigator.webdriver) ['velas', 'flores'].forEach(d => fetch(parMus({ des: d })).catch(() => { })); }, 1500); /* deixa tudo a postos para o vídeo arrancar logo */ });
 }
 const parLink = () => { if (location.hash !== '#parabens') return false; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => openParabens(), 400); return true; };

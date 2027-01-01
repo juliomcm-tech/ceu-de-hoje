@@ -91,6 +91,7 @@ async function corReel() {
 // ---------- janela: toca no signo, vê a peça, a cor e o ritual, e vai marcando ----------
 function openRitual(si, para0) {
   let dlg = $('#ritDlg'); if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'ritDlg'; dlg.className = 'advdlg fesdlg ritdlg'; document.body.appendChild(dlg); }
+  dlg._mala = () => ['ritual', {}];
   const me = P.get() || {}, K = 'ceu_rit_' + fesYear(), feitos = () => { try { return JSON.parse(store.get(K) || '{}'); } catch (e) { return {}; } }; let para = para0 || '', s = si ?? (me.d ? profSign(me) : +(store.get('ceu_signo') ?? -1));
   const peca = i => RIT_PECA[i] ? `<img src="amuletos/${CAL_SLUG[i]}.webp" alt="" width="420" height="420">` : SJ(SIGNS[i], 1);
   // pessoas guardadas na app: um toque abre logo o signo delas, com o nome no cartão

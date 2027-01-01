@@ -1,8 +1,8 @@
 // ===== App de telemóvel =====
-const LINK0 = location.hash, LINK_T = Date.now(); // o link com que a app abriu: se uma versão nova recarregar a página logo a seguir, volta-se a ele
+const LINK0 = Nav.h0 || location.hash, LINK_T = Date.now(); // o link com que a app abriu: se uma versão nova recarregar a página logo a seguir, volta-se a ele
 const CNT_POSTAL = /^#postal/.test(location.hash), CNT_PAR = location.hash === '#parabens', CNT_ALMA = /#alma=/.test(location.hash), CNT_FRASCO = /^#frasco$/.test(location.hash), CNT_BOLO = /^#bolo-rei$/.test(location.hash); // veio de um link da Carta da Alma (lido antes de a app limpar o endereço)
 function countVisit() { // contador próprio e anónimo: só a origem da visita, se é a primeira vez neste telemóvel e se veio de uma Carta da Alma ou do link dos dois frascos ou do bolo-rei
-  try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1');
+  try { if (sessionStorage.getItem('ceu_cnt') || navigator.webdriver || !/ceudehoje\.com$/.test(location.hostname)) return; sessionStorage.setItem('ceu_cnt', '1'); if (Nav.voltou) { localStorage.setItem('ceu_visto', '1'); return; } // já foi contada dentro do Facebook
     const ref = document.referrer || '', ua = navigator.userAgent || '';
     const s = CNT_PAR ? 'parabens' : CNT_POSTAL ? 'postal' : /^android-app:\/\/com\.ceudehoje\.app/.test(ref) ? 'play' : /Instagram/i.test(ua) || /instagram\./.test(ref) ? 'instagram' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) || /facebook\.|fb\.me|fb\.com/.test(ref) ? 'facebook' : /WhatsApp/i.test(ua) || /whatsapp/.test(ref) ? 'whatsapp' : /google\./.test(ref) ? 'google' : isStandalone() ? 'app' : ref && !/ceudehoje\.com/.test(ref) ? 'outro' : 'direto';
     const novo = !localStorage.getItem('ceu_visto'); if (novo) localStorage.setItem('ceu_visto', '1');
@@ -10,7 +10,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '31.12.2026 15:10';
+const APP_VERSION = '01.01.2027 10:55';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -620,6 +620,7 @@ async function shareCanvases(list, cap) {
   copySync(cap); ST.cap = cap;
   const files = await Promise.all(list.map(async x => new File([await blobOf(x.c)], `${x.name}.jpg`, { type: 'image/jpeg' })));
   try { if (navigator.canShare && navigator.canShare({ files })) { const withTxt = cap && !list.some(x => /story/.test(x.name)) && navigator.canShare({ files, text: cap }); await navigator.share(withTxt ? { files, text: cap } : { files }); toast(withTxt ? 'Se o texto não aparecer, está copiado: cola-o 📋' : 'Texto copiado: cola-o na publicação'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (Nav.preso) { Nav.mostra(); return; }
   // sem partilha nativa: mostrar as imagens para guardar
   ST.canvases = list;
   $('#imgsBody').innerHTML = list.map((x, i) => `<figure><img src="${stampOnce(x.c).toDataURL('image/jpeg', .9)}" alt=""><button class="btn" data-k="${i}">Guardar</button></figure>`).join('');
@@ -718,7 +719,7 @@ async function init() {
   document.querySelectorAll('.installBtn').forEach(b => { b.onclick = doInstall; b.hidden = isStandalone(); });
   countVisit();
   $('#installHelp').innerHTML = isIOS() ? '<p><b>iPhone:</b> abre no Safari ou no Chrome, toca em <b>Partilhar</b> (□↑) e escolhe <b>«Adicionar ao ecrã principal»</b>.</p>' : '<p><b>Android (Chrome):</b> toca nos <b>⋮</b> em cima à direita e escolhe <b>«Instalar app»</b> ou <b>«Adicionar ao ecrã principal»</b>.</p>';
-  if (!isStandalone() && !store.get('ceu_inst_hide')) { $('#instBanner').hidden = false; if ($('#instHow')) $('#instHow').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No Safari: Partilhar ⬆️ → «Adicionar ao ecrã principal».' : 'Fica no ecrã do telemóvel, como uma app.'; $('#instClose').onclick = () => { $('#instBanner').hidden = true; store.set('ceu_inst_hide', '1'); }; $('#instGo').onclick = doInstall; }
+  if (!isStandalone() && !store.get('ceu_inst_hide')) { $('#instBanner').hidden = false; if ($('#instHow')) $('#instHow').textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'No Safari: Partilhar ⬆️ → «Adicionar ao ecrã principal».' : 'Fica no ecrã do telemóvel, como uma app.'; $('#instClose').onclick = () => { $('#instBanner').hidden = true; store.set('ceu_inst_hide', '1'); }; $('#instGo').onclick = doInstall; if (Nav.dentro) { $('#instBanner').querySelector('span').textContent = '🌐'; $('#instBanner').querySelector('b').textContent = `Estás dentro ${Nav.doApp}`; $('#instHow').textContent = `No ${Nav.onde} já podes enviar vídeos, guardar os teus dados e instalar a app.`; $('#instGo').outerHTML = Nav.bot('Abrir'); } }
   $('#sheetShare').onclick = sheetShareMenu;
   $('#sheetPrev').onclick = () => openSheet(SHEET - 1); $('#sheetNext').onclick = () => openSheet(SHEET + 1);
   let tx = null; $('#sheetBody').addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });

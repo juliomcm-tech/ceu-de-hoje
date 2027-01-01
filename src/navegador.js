@@ -1,0 +1,29 @@
+// ===== Dentro do Facebook / Instagram =====
+// Os links abertos nestas apps ficam num navegador próprio que não deixa enviar nem guardar ficheiros, e guarda os dados à parte.
+// Aqui: avisa antes, leva a pessoa (e o que já fez) para o navegador do telemóvel, e nunca diz «guardado» quando não guardou.
+const Nav = (() => {
+  const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
+  const app = /Instagram/i.test(ua) ? 'o Instagram' : /Messenger|FBAN\/Messenger|Orca/i.test(ua) ? 'o Messenger' : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'o Facebook' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'o TikTok' : and && /; wv\)/.test(ua) ? 'esta app' : '';
+  const dentro = !!app, envia = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } })();
+  const preso = dentro && !envia, onde = ios ? 'Safari' : 'Chrome', doApp = app.replace(/^o /, 'do ').replace(/^esta/, 'desta');
+  // o que vem na bagagem: #nome~código (fica só no telemóvel: esta parte do endereço nunca é enviada ao servidor)
+  const poe = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), tira = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  let mala = null, h0 = location.hash, voltou = false; { const m = /^#([a-z-]{3,20})~([\w-]{0,4000})$/.exec(h0); if (m) { voltou = true; try { const v = tira(m[2]); if (v && typeof v === 'object' && !Array.isArray(v)) mala = { n: m[1], v }; } catch (e) { } history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); } }
+  const leva = n => { if (!mala || mala.n.indexOf(n) !== 0) return null; const v = mala.v; mala = null; return v; };
+  const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const rota = dl => { const d = dl && dl._mala ? dl : [...document.querySelectorAll('dialog[open]')].reverse().find(x => x._mala); if (!d) return ''; try { const [n, o] = d._mala(); return '#' + n + '~' + poe(o || {}); } catch (e) { return ''; } };
+  const href = dl => { const r = rota(dl), u = 'ceudehoje.com/' + r; return and ? `intent://${u}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://' + u)};end` : ios ? 'x-safari-https://' + u : 'https://' + u; };
+  const bot = (t, dl) => `<a class="btn main navgo" data-nav href="${href(dl).replace(/"/g, '&quot;')}">${t || 'Abrir no ' + onde}</a>`;
+  let cala = 0, seguiu = false;
+  const janela = (h, fim) => { let d = document.getElementById('navDlg'); if (!d) { d = document.createElement('dialog'); d.id = 'navDlg'; d.className = 'navdlg'; document.body.appendChild(d); } if (d.open) d.close(); d.innerHTML = h; d.returnValue = ''; d.onclose = () => fim && fim(d.returnValue); d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => d.close(b.dataset.r)); d.onclick = e => { if (e.target === d) d.close(); }; d.showModal(); d.scrollTop = 0; return d; };
+  // se o botão não abrir nada, os três pontos do Facebook levam ao mesmo sítio: por isso o endereço já fica com a bagagem
+  function mostra(antes) { cala = Date.now(); const r = rota(), volta = location.pathname + location.search; if (r) history.replaceState(null, '', volta + r); const tem = !!r && !/^#frasco/.test(r);
+    return new Promise(res => janela(`<h2>${antes ? 'Antes de criares o vídeo' : 'Falta um passo para enviar'}</h2><p>${app[0].toUpperCase() + app.slice(1)} não deixa enviar nem guardar vídeos e fotos a partir daqui. No ${onde} já dá.${tem ? ' <b>O que fizeste vai contigo.</b>' : ''}</p>${bot()}<div class="navman"><b>Não abriu?</b> Toca ${ios ? 'nos <b>⋯</b> ou na bússola' : 'nos <b>⋮</b>, em cima à direita,'} e escolhe <b>«Abrir no ${ios ? 'Safari' : 'navegador'}»</b>.</div><button class="btn" data-r="${antes ? 'segue' : ''}" type="button">${antes ? 'Ver o vídeo só aqui' : 'Ficar aqui'}</button>`, v => { if (r) history.replaceState(null, '', volta); res(v === 'segue'); })); }
+  const antes = async () => { if (!preso || seguiu) return true; const s = await mostra(true); if (s) seguiu = true; return s; };
+  const faixa = (d, t) => { if (!dentro || !d) return; const h = d.querySelector('.advhead'); if (!h || d.querySelector('.navfx')) return; const x = document.createElement('div'); x.className = 'navfx'; x.innerHTML = `<p>${t || `Estás dentro ${doApp}, que não deixa enviar vídeos nem fotos.`}</p>${bot('', d)}`; h.after(x); };
+  const faixaEnvio = d => { if (preso) faixa(d); }, faixaDados = d => faixa(d, `Aqui, os papelinhos ficam guardados só dentro ${doApp}.`);
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-nav]'); if (!a) return; a.href = href(); if (!a.closest('#navDlg')) setTimeout(() => { if (!document.hidden) mostra(); }, 2200); }, true);
+  // partilhar só texto (convites e desafios): aqui não há menu do telemóvel, mas o WhatsApp abre
+  if (preso && !navigator.share) try { navigator.share = ({ text, url } = {}) => new Promise((res, rej) => { const t = [text, url].filter(Boolean).join(' '), d = janela(`<h2>Enviar</h2><div class="navtx"></div><a class="btn main navgo" id="navWa" href="https://wa.me/?text=${encodeURIComponent(t)}">💬 Enviar por WhatsApp</a><button class="btn" id="navCp" type="button">📋 Copiar o texto</button><button class="btn" data-r="" type="button">Fechar</button>`, v => v ? res() : rej(new DOMException('fechou', 'AbortError'))); d.querySelector('.navtx').textContent = t; d.querySelector('#navWa').onclick = () => setTimeout(() => d.close('ok'), 600); d.querySelector('#navCp').onclick = () => { copyAny(t); d.close('ok'); }; }); } catch (e) { }
+  return { app, doApp, onde, dentro, preso, voltou, h0, leva, txt, mostra, antes, faixaEnvio, faixaDados, href, bot, mudo: m => preso && Date.now() - cala < 2500 && /guardad|copiad/i.test(m) };
+})();
