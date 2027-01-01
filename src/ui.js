@@ -10,7 +10,7 @@ function countVisit() { // contador próprio e anónimo: só a origem da visita,
     if (!(navigator.sendBeacon && navigator.sendBeacon('/api/conta', new Blob([body], { type: 'text/plain' })))) fetch('/api/conta', { method: 'POST', body, keepalive: true }).catch(() => { });
   } catch (e) { }
 }
-const APP_VERSION = '01.01.2027 10:55';
+const APP_VERSION = '01.01.2027 11:20';
 const TABS = { top: ['dia', 'semana', 'mes', 'ano'], pares: ['dia'], lua: ['dia', 'mes'], anos: ['dia'], horas: ['dia'], eu: ['dia'] };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const G = g => `${g}&#xFE0E;`;
@@ -90,15 +90,15 @@ function vAgenda() {
   const days = new Date(Date.UTC(yy, mm, 0)).getUTCDate(), first = (new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay() + 6) % 7;
   const inMonth = all.filter(x => +x.d.slice(5, 7) === mm).sort((a, b) => +a.d.slice(8) - +b.d.slice(8));
   const ico = x => x.kind === 'a' ? spOf(P.list('ceu_pets')[x.k] || {}).at(1) : x.kind === 'me' ? '✨' : relIcon(x);
-  let h = `<div class="agnav"><button class="arrow" id="agPrev">‹</button><b>${cap1(MESES[mm - 1])} ${yy}</b><button class="arrow" id="agNext">›</button></div><div class="cal ag">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<span class="wd">${d}</span>`).join('')}`;
+  let h = Liga.cartao() + `<div class="agnav"><button class="arrow" id="agPrev">‹</button><b>${cap1(MESES[mm - 1])} ${yy}</b><button class="arrow" id="agNext">›</button></div><div class="cal ag">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(d => `<span class="wd">${d}</span>`).join('')}`;
   for (let i = 0; i < first; i++) h += '<span></span>';
   for (let d = 1; d <= days; d++) { const ds = `${ym}-${String(d).padStart(2, '0')}`, xs = inMonth.filter(x => +x.d.slice(8) === d); h += `<span class="ac${ds === today ? ' today' : ''}${xs.length ? ' has' : ''}" data-d="${d}"><b>${d}</b>${xs.slice(0, 3).map(x => `<i>${esc(ico(x))}</i>`).join('')}</span>`; }
   h += `</div><h2 class="vt">🎂 Em ${MESES[mm - 1]}</h2>`;
   h += inMonth.length ? `<div class="aglist">${inMonth.map(x => { const age = ageOn(x.d, `${yy}-${x.d.slice(5)}`), si = x.t ? sunSignAt(x.d, x.t) : sunSignOf(x.d), dd = daysToBirthday(x.d); return `<div class="agi" data-kind="${x.kind}" data-k="${x.k ?? ''}" id="ag-${+x.d.slice(8)}"><span class="day">${+x.d.slice(8)}</span><div class="who"><b>${esc(x.name)}</b><small>${esc(relLabel(x))} · ${age > 0 ? 'faz ' + age : 'nasceu'} · ${G(SIGNS[si].g)} ${SIGNS[si].n}${dd === 0 ? ' · <em>HOJE</em>' : ''}</small></div><a class="ib" href="${waLink(x)}" target="_blank" rel="noopener" title="WhatsApp">💬</a><button class="ib mk" title="Cartaz">🎉</button></div>`; }).join('')}</div>` : '<p class="hint">Ninguém faz anos neste mês.</p>';
   const next = all.map(x => ({ ...x, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd).slice(0, 5);
   if (next.length) h += `<h2 class="vt">⏭️ Próximos</h2><div class="list">${next.map(x => `<div class="li bd agx" data-kind="${x.kind}" data-k="${x.k ?? ''}"><span class="g">${esc(ico(x))}</span><b>${esc(x.name)}</b><span></span><span></span><span>${esc(relLabel(x))}</span><em>${x.dd === 0 ? 'HOJE 🎂' : x.dd === 1 ? 'amanhã' : 'em ' + x.dd + ' dias'}</em></div>`).join('')}</div>`;
-  const ppl = P.list('ceu_bdays').map((x, k) => ({ ...x, k })).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
-  if (ppl.length) h += `<details class="box allp"><summary>👥 Todas as pessoas (${ppl.length}) · toca para abrir</summary><div class="list">${ppl.map(x => `<div class="li bd agx" data-kind="p" data-k="${x.k}"><span class="g">${esc(relIcon(x))}</span><b>${esc(x.name)}</b><span></span><span></span><span>${esc(relLabel(x))}</span><em>›</em></div>`).join('')}</div></details>`;
+  const ppl = all.filter(x => x.kind !== 'me').sort((a, b) => a.name.localeCompare(b.name, 'pt')), nA = ppl.filter(x => x.kind === 'a').length;
+  if (ppl.length) h += `<details class="box allp"><summary>👥 ${nA ? 'Pessoas e animais' : 'Todas as pessoas'} (${ppl.length}) · toca para abrir</summary><div class="list">${ppl.map(x => `<div class="li bd agx" data-kind="${x.kind}" data-k="${x.k}"><span class="g">${esc(ico(x))}</span><b>${esc(x.name)}</b><span></span><span></span><span>${esc(relLabel(x))}</span><em>›</em></div>`).join('')}</div></details>`;
   const st = alertState(), ps = store.get('ceu_psync') === '1';
   h += `<div class="tools" style="margin-top:14px"><button class="btn main" id="agAdd">＋ Adicionar aniversário</button></div><div class="agtools"><button class="btn" id="agVcf">📇 Importar dos contactos</button><button class="btn" id="agWeek">📅 A minha semana</button></div>
     <div class="box alerts"><h3>🔔 Alertas</h3>
@@ -112,14 +112,14 @@ function openPerson(k, preset) {
   const l = P.list('ceu_bdays'), x = k === null ? { name: '', rel: '', d: '', t: '', tel: '', relTxt: '', ...(preset || {}) } : l[k];
   const groups = REL_GROUPS.filter(g => g[0] !== 'Animais').map(g => `<optgroup label="${g[0]}">${g[1].map(r => `<option value="${r}"${x.rel === r && !x.relTxt ? ' selected' : ''}>${(RELS.find(z => z[0] === r) || [])[2]}</option>`).join('')}</optgroup>`).join('');
   $('#perBody').innerHTML = `<div class="form"><label>Nome<input type="text" id="xName" maxlength="24" value="${esc(x.name)}" placeholder="Ex.: João"></label>
-    <label>Quem é para ti<select id="xRel">${x.rel ? '' : '<option value="" selected disabled>Escolhe… (mãe, amigo, filho…)</option>'}${groups}<option value="outro"${x.relTxt ? ' selected' : ''}>Outra…</option></select></label>
+    <label>Quem é para ti<select id="xRel">${x.rel ? '' : '<option value="" selected disabled>Escolhe… (mãe, amigo, filho…)</option>'}${k === null ? '<optgroup label="Animais"><option value="animal">🐾 Um animal meu</option></optgroup>' : ''}${groups}<option value="outro"${x.relTxt ? ' selected' : ''}>Outra…</option></select></label>
     <label id="xRelTxtL"${x.relTxt ? '' : ' hidden'}>Escreve a ligação<input type="text" id="xRelTxt" maxlength="24" value="${esc(x.relTxt || '')}" placeholder="Ex.: Vizinha, Professor, Treinador"></label>
     <label>Data de nascimento${x.md ? ` <small>(faz anos a ${+x.md.slice(3)} de ${MESES[+x.md.slice(0, 2) - 1]}: falta só o ano)</small>` : ''}<input type="date" id="xDate" max="${todayStr()}" value="${x.d}"></label><label>Hora (opcional)<input type="time" id="xTime" value="${x.t || ''}"></label>
     <label>Telemóvel (opcional, para o WhatsApp)<input type="tel" id="xTel" inputmode="tel" value="${esc(x.tel || '')}" placeholder="9xx xxx xxx"></label></div>`;
   $('#perTitle').textContent = k === null ? 'Novo aniversário' : 'Editar ' + x.name; $('#perDel').hidden = k === null; $('#perSave').hidden = false;
-  $('#xRel').onchange = () => $('#xRelTxtL').hidden = $('#xRel').value !== 'outro';
+  $('#xRel').onchange = () => { if ($('#xRel').value === 'animal') { const o = { name: $('#xName').value.trim().slice(0, 20), sp: 'cao', d: $('#xDate').value, t: $('#xTime').value }; $('#perDlg').close(); openPet(0, true, false, o); return; } $('#xRelTxtL').hidden = $('#xRel').value !== 'outro'; };
   if (k !== null) { $('#perBody').insertAdjacentHTML('beforeend', '<button class="btn" id="xCard" style="width:100%;margin-top:8px">🪪 Enviar o cartão (a pessoa guarda na app dela)</button>'); $('#xCard').onclick = () => sharePerson(l[k]); }
-  $('#perSave').onclick = () => { const n = $('#xName').value.trim(), d = $('#xDate').value; if (!n || !d) { toast('Nome e data'); return; } const rel = $('#xRel').value; if (!rel) { toast('Escolhe quem é para ti (mãe, amigo…)'); return; } const o = { name: n, rel: rel === 'outro' ? (/a$/i.test(($('#xRelTxt').value.trim().split(/\s+/)[0] || '')) ? 'amiga' : 'amigo') : rel, relTxt: rel === 'outro' ? $('#xRelTxt').value.trim() || 'Outro' : '', d, t: $('#xTime').value, tel: $('#xTel').value.trim() }; const L = P.list('ceu_bdays'); if (k === null) L.push(o); else L[k] = { ...L[k], ...o }; P.setList('ceu_bdays', L); $('#perDlg').close(); ST.agMonth = d.slice(0, 4) <= todayStr().slice(0, 4) ? todayStr().slice(0, 5) + d.slice(5, 7) : ST.agMonth; toast('Guardado 🎂'); render(); if (k !== null) openPersonSheet(k); };
+  $('#perSave').onclick = () => { const n = $('#xName').value.trim(), d = $('#xDate').value; if (!n || !d) { toast('Nome e data'); return; } const rel = $('#xRel').value; if (!rel) { toast('Escolhe quem é para ti (mãe, amigo…)'); return; } const o = { name: n, rel: rel === 'outro' ? (/a$/i.test(($('#xRelTxt').value.trim().split(/\s+/)[0] || '')) ? 'amiga' : 'amigo') : rel, relTxt: rel === 'outro' ? $('#xRelTxt').value.trim() || 'Outro' : '', d, t: $('#xTime').value, tel: $('#xTel').value.trim() }; const L = P.list('ceu_bdays'); let jt = null; if (k === null) jt = Liga.guarda(o); else { L[k] = { ...L[k], ...o }; P.setList('ceu_bdays', L); } $('#perDlg').close(); ST.agMonth = d.slice(0, 4) <= todayStr().slice(0, 4) ? todayStr().slice(0, 5) + d.slice(5, 7) : ST.agMonth; toast(jt && jt.junto ? `${jt.nome} já cá estava: juntei os dados 🎂` : 'Guardado 🎂', jt && jt.junto ? 4500 : 0); render(); if (k !== null) openPersonSheet(k); };
   $('#perDel').onclick = () => { const L = P.list('ceu_bdays'); L.splice(k, 1); P.setList('ceu_bdays', L); $('#perDlg').close(); render(); };
   $('#perDlg').showModal();
 }
@@ -182,8 +182,9 @@ function vAnos() {
   if (ST.anosView !== 'criar') return seg + vAgenda();
   return seg + vCriar();
 }
+const critLista = () => agendaAll().filter(x => x.kind !== 'me' && x.d).map(x => ({ ...x, ix: x.k, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd); // pessoas e animais
 function vCriar() {
-  const list = P.list('ceu_bdays').map((x, ix) => ({ ...x, ix, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd);
+  const list = critLista();
   const relOpts = RELS.filter(r => r[0] !== 'eu').map(r => `<option value="${r[0]}">${r[2]}</option>`).join('');
   let h = `<h2 class="vt">${PIC('anos')} Criar parabéns</h2><button class="parcta" id="parOpen" type="button"><span>💌</span><i style="font-style:normal"><b>Postal livre, só com o nome</b><small>Animado, com música e frases bonitas. Não precisas da data de nascimento.</small></i></button><h3 class="vt">Cartaz completo</h3><p class="sub2">Com o nome, o signo, a idade e a numerologia de quem faz anos. Aqui precisas da data.</p>
     <div class="form"><label>Nome<input type="text" id="bdName" maxlength="24" placeholder="Ex.: João"></label>
@@ -193,7 +194,7 @@ function vCriar() {
     <label class="chk"><input type="checkbox" id="bdAge" checked> Mostrar a idade</label>
     <label>De (opcional)<input type="text" id="bdFrom" maxlength="24" placeholder="O teu nome" value="${esc((P.get() || {}).name || '')}"></label>
     <button class="btn main" id="bdGo">Criar cartaz</button></div><div id="bdOut"></div>`;
-  if (list.length) h += `<h2 class="vt">📅 Próximos aniversários</h2><div class="list">${list.map((x, i) => `<div class="li bd" data-k="${i}"><span class="g">${SJ(SIGNS[sunSignOf(x.d)])}</span><b>${esc(x.name)}</b><span></span><span></span><span>${(RELS.find(r => r[0] === x.rel) || RELS[0])[2]}</span><em>${x.dd === 0 ? 'HOJE 🎂' : x.dd === 1 ? 'amanhã' : 'em ' + x.dd + ' dias'}</em><button class="bded" data-ix="${x.ix}" aria-label="Abrir">›</button></div>`).join('')}</div>`;
+  if (list.length) h += `<h2 class="vt">📅 Próximos aniversários</h2><div class="list">${list.map((x, i) => `<div class="li bd" data-k="${i}"><span class="g">${SJ(SIGNS[sunSignOf(x.d)])}</span><b>${esc(x.name)}</b><span></span><span></span><span>${esc(relLabel(x))}</span><em>${x.dd === 0 ? 'HOJE 🎂' : x.dd === 1 ? 'amanhã' : 'em ' + x.dd + ' dias'}</em><button class="bded" data-kind="${x.kind}" data-ix="${x.ix}" aria-label="Abrir">›</button></div>`).join('')}</div>`;
   const B = birthday(ST.date, ST.modern), sg = SIGNS[B.si];
   h += `<div class="bday" style="--c:${elc(sg)}"><p class="pre">Se fazes anos hoje…</p><h2>Parabéns!</h2><span class="bg">${SJ(sg)}</span><p>Sol a ${B.deg}° de ${sg.n} · o teu novo ano astral</p><p class="ph">“${esc(B.headline)}”</p></div><div class="box">${B.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
   return h;
@@ -206,7 +207,7 @@ async function showBday(o, save, seed, outro) {
   logBday(o); bdMarkDone(o);
   const style = o.style || store.get('ceu_bdstyle') || 'plain'; o.style = style;
   let Bd = makeBday(o); if (style === 'plain') Bd = plainize(Bd, seed ?? Math.floor(Math.random() * 1e6)); ST.bdN = outro ? (ST.bdN || 0) + 1 : 0; if (Bd.cat !== 'pet') Bd.cena = cenaDe(Bd, ST.bdN); ST.bd = Bd; ST.bdO = o;
-  if (save) { const l = P.list('ceu_bdays'), j = l.findIndex(x => x.name === o.name && x.d === o.d); if (j >= 0) l[j] = { ...l[j], rel: o.rel }; else l.push({ name: o.name, rel: o.rel, d: o.d, t: o.t || '' }); P.setList('ceu_bdays', l); }
+  if (save) { const n = { name: o.name, rel: o.rel, d: o.d, t: o.t || '' }; if (!(Liga.bicho(n) && P.list('ceu_pets').some(a => Liga.mesmoBicho(a, n) === 2))) Liga.guarda(n, true); } /* um animal que já tem ficha não se repete na agenda */
   if (Bd.cena) { if (!outro) $('#bdOut').innerHTML = '<p class="note">🎈 A preparar o cartaz…</p>'; await parImgs(); if (ST.bd !== Bd || !$('#bdOut')) return; } /* entretanto mudou de pessoa ou de página */
   const c = bdDraw(Bd, 'feed');
   $('#bdOut').innerHTML = `<img class="poster" src="${stampOnce(c).toDataURL('image/jpeg', .9)}" alt="Cartaz de ${esc(Bd.name)}"><div class="row2"><button class="btn main" id="bdShare">Partilhar cartaz</button><button class="btn" id="bdVideo">🎬 Criar reel</button></div>${Bd.theme === 'plain' ? '<button class="btn" id="bdAgain" style="width:100%;margin-top:8px">🎲 Outro cenário e outras frases</button>' : ''}`;
@@ -259,7 +260,7 @@ function vEuMe() {
   h += (isMan() ? '' : cycleBox()) + momentsBox(null, 'Momentos') + kidsBox();
   const pets = P.list('ceu_pets');
   h += `<div class="box" id="sec-pets"><h3>🐾 Os meus animais</h3>${pets.map((a, i) => { const s = spOf(a), ps = sunSignAt(a.d, a.t), r2 = petize(readDay(ps, today, ST.modern)), v2 = petVerdict(r2), dd = daysToBirthday(a.d); return `<div class="pet" data-k="${i}"><span class="em">${s[1]}</span><div><b>${esc(a.name)} <span class="g2" style="color:${elc(SIGNS[ps])}">${SJ(SIGNS[ps])}</span></b><small>${s[2]} · ${SIGNS[ps].n} · ${dd === 0 ? '🎂 faz anos hoje!' : (dd === 1 ? 'anos amanhã' : 'anos em ' + dd + ' dias')}</small><small class="vv ${v2.k}">${esc(v2.txt)}</small></div><span class="chev">›</span></div>`; }).join('') || '<p>Junta o teu animal para veres o signo, o dia dele e criares o cartaz de anos.</p>'}
-    <button class="btn" id="petNew" style="width:100%;margin-top:6px">＋ Juntar animal</button></div>`;
+    ${/bicho/.test((Liga.pendente() || {}).t || '') ? Liga.cartao() : ''}<button class="btn" id="petNew" style="width:100%;margin-top:6px">＋ Juntar animal</button></div>`;
   return h;
 }
 function bdayBanner() {
@@ -271,8 +272,8 @@ const bdKey = o => norm2(o.name || '') + '|' + String(o.d || '').slice(5);
 const bdDone = () => (store.get('ceu_bddone_' + todayStr()) || '').split(',').filter(Boolean);
 function bdMarkDone(o) { if (!o || !o.d || daysToBirthday(o.d) !== 0) return; const L = bdDone(), k = bdKey(o); if (!L.includes(k)) { L.push(k); store.set('ceu_bddone_' + todayStr(), L.join(',')); } }
 function bindBanner() { const L = todaysBirthdays(); document.querySelectorAll('.bdmk').forEach(b => b.onclick = e => { e.stopPropagation(); const o = L[+b.dataset.k].o; ST.type = 'anos'; ST.anosView = 'criar'; render(); showBday(o, false); }); }
-function openPet(i, isNew, edit) {
-  const pets = P.list('ceu_pets'), a = isNew ? { name: '', sp: 'cao', d: '', t: '' } : pets[i];
+function openPet(i, isNew, edit, preset) {
+  const pets = P.list('ceu_pets'), a = isNew ? { name: '', sp: 'cao', d: '', t: '', ...(preset || {}) } : pets[i]; if (!a) return;
   const spOpts = SPECIES.map(s => `<option value="${s[0]}"${spOf(a)[0] === s[0] ? ' selected' : ''}>${s[1]} ${s[2]}</option>`).join('');
   let h = `<div class="form"><label>Nome<input type="text" id="aName" maxlength="20" value="${esc(a.name)}" placeholder="Ex.: Bobi"></label><label>Espécie<select id="aSp">${spOpts}</select></label>
     <label class="chk" id="aMixL"><input type="checkbox" id="aMix"${a.mix ? ' checked' : ''}> 🧬 É cruzado (mistura de raças)</label><label id="aBreedL">Raça<select id="aBreed"></select></label><div class="two" id="aMixBox" hidden><label>Raça 1<select id="aMix1"></select></label><label>Raça 2<select id="aMix2"></select></label></div><label id="aBreedTxtL" hidden>Escreve a raça<input type="text" id="aBreedTxt" maxlength="30" value="${esc(a.breed || '')}" placeholder="Ex.: Lop, Canário, Ruivo…"></label>
@@ -303,7 +304,7 @@ function openPet(i, isNew, edit) {
   if ($('#aSp')) { $('#aMix').onchange = fillBreeds; $('#aSp').onchange = fillBreeds; $('#aBreed').onchange = () => $('#aBreedTxtL').hidden = $('#aBreed').value !== '__outra'; fillBreeds(); }
   $('#petTitle').textContent = isNew ? 'Juntar animal' : edit ? 'Editar ' + a.name : '';
   $('#petSave').hidden = !(isNew || edit);
-  const save = () => { const n = $('#aName').value.trim(), d = $('#aDate').value; if (!n || !d) { toast('Nome e data do animal'); return; } const l = P.list('ceu_pets'), sp = $('#aSp').value, mix = BREEDS[sp] && $('#aMix').checked ? [$('#aMix1').value, $('#aMix2').value] : null; if (mix && mix[0] === mix[1]) { toast('Escolhe duas raças diferentes'); return; } const br = mix ? (mix[1] === BREEDS[sp][0][0] ? `${mix[0].replace(/ \(.*\)/, '')} × rafeiro` : `${mix[0].replace(/ \(.*\)/, '')} × ${mix[1].replace(/ \(.*\)/, '')}`) : BREEDS[sp] && $('#aBreed').value !== '__outra' ? $('#aBreed').value : $('#aBreedTxt').value.trim(), o = { name: n, sp, breed: br, mix, d, t: $('#aTime').value, adopt: $('#aAdoptD').value || '' }; if (isNew) l.push(o); else l[i] = { ...l[i], ...o }; P.setList('ceu_pets', l); $('#petDlg').close(); toast('Guardado 🐾'); render(); };
+  const save = () => { const n = $('#aName').value.trim(), d = $('#aDate').value; if (!n || !d) { toast('Nome e data do animal'); return; } const l = P.list('ceu_pets'), sp = $('#aSp').value, mix = BREEDS[sp] && $('#aMix').checked ? [$('#aMix1').value, $('#aMix2').value] : null; if (mix && mix[0] === mix[1]) { toast('Escolhe duas raças diferentes'); return; } const br = mix ? (mix[1] === BREEDS[sp][0][0] ? `${mix[0].replace(/ \(.*\)/, '')} × rafeiro` : `${mix[0].replace(/ \(.*\)/, '')} × ${mix[1].replace(/ \(.*\)/, '')}`) : BREEDS[sp] && $('#aBreed').value !== '__outra' ? $('#aBreed').value : $('#aBreedTxt').value.trim(), o = { name: n, sp, breed: br, mix, d, t: $('#aTime').value, adopt: $('#aAdoptD').value || '' }; let jt = null; if (isNew) jt = Liga.guardaBicho(o); else { l[i] = { ...l[i], ...o }; P.setList('ceu_pets', l); try { syncAlertData(); } catch (e) { } } $('#petDlg').close(); if (isNew && ST.type === 'anos') ST.agMonth = todayStr().slice(0, 5) + d.slice(5, 7); toast(!isNew ? 'Guardado 🐾' : jt.junto || jt.daAgenda ? `${n} já cá estava: juntei os dados 🐾` : 'Guardado 🐾 Aparece no Eu e nos aniversários', isNew ? 4500 : 0); render(); };
   $('#petSave').onclick = save;
   document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ST.petTab = b.dataset.pt; openPet(i, false, false); });
   if ($('.care')) bindCare(i); bindOwnerPet(a); bindPetSoul(a, i);
@@ -526,8 +527,8 @@ function bindAnos() {
   $('#bdStyle').onchange = () => store.set('ceu_bdstyle', $('#bdStyle').value);
   $('#parOpen').onclick = () => openParabens({ to: $('#bdName').value.trim() });
   $('#bdGo').onclick = () => $('#bdName').value.trim() && !$('#bdDate').value ? (toast('Sem data? Faz um postal só com o nome 💌'), openParabens({ to: $('#bdName').value.trim(), de: $('#bdFrom').value.trim() })) : showBday({ name: $('#bdName').value.trim(), rel: $('#bdRel').value, d: $('#bdDate').value, showAge: $('#bdAge').checked, from: $('#bdFrom').value.trim(), style: $('#bdStyle').value }, true);
-  document.querySelectorAll('.bded').forEach(b => b.onclick = e => { e.stopPropagation(); ST.perTab = 'hoje'; openPersonSheet(+b.dataset.ix); });
-  document.querySelectorAll('.li.bd').forEach(el => el.onclick = () => { const x = P.list('ceu_bdays').map(x => ({ ...x, dd: daysToBirthday(x.d) })).sort((a, b) => a.dd - b.dd)[+el.dataset.k]; $('#bdName').value = x.name; $('#bdRel').value = x.rel; $('#bdDate').value = x.d; showBday({ name: x.name, rel: x.rel, d: x.d, showAge: true, from: $('#bdFrom').value.trim() }, false); });
+  document.querySelectorAll('.bded').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.kind === 'a') { ST.petTab = 'hoje'; openPet(+b.dataset.ix); return; } ST.perTab = 'hoje'; openPersonSheet(+b.dataset.ix); });
+  document.querySelectorAll('.li.bd').forEach(el => el.onclick = () => { const x = critLista()[+el.dataset.k]; if (!x) return; $('#bdName').value = x.name; $('#bdRel').value = x.rel; $('#bdDate').value = x.d; showBday({ name: x.name, rel: x.rel, d: x.d, showAge: true, from: $('#bdFrom').value.trim() }, false); });
 }
 
 const VIEWS = { top: vTop, pares: vPares, lua: vLua, anos: vAnos, horas: vHoras, eu: vEu };
@@ -741,6 +742,7 @@ async function init() {
   document.addEventListener('close', e => { if (e.target && e.target.tagName === 'DIALOG' && e.target.id !== 'selDlg') stopAll(); }, true); // fechar uma janela cala a leitura e a respiração // ao sair da app, os avisos ficam com os dados mais recentes
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#topHow')) topHow(); });
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go != null) routeQS(String(e.data.go), true); }); } catch (e) { } // toque num aviso com a app aberta
+  Liga.arruma();
   ST._day = todayStr(); setTimeout(() => pushSync(false), 4000); try { if (navigator.storage && navigator.storage.persist && hasPersonalData()) navigator.storage.persist(); } catch (e) { }
   render();
   if (/^#mig=/.test(location.hash)) setTimeout(checkMigLink, 300); else if (/#add=/.test(location.hash)) setTimeout(checkAddLink, 400); else if (/#casal=/.test(location.hash)) checkCoupleLink(); else if (/^#alma=/.test(location.hash)) checkSoulLink(); else if (/^#salao/.test(location.hash)) setTimeout(openSalao, 500); else if (Bolo.link()) { /* abre o bolo-rei */ } else if (Frasco.link()) { /* abre o frasco do ano */ } else if (parLink()) { /* abre o postal de parabéns */ } else if (ritLink()) { /* abre o ritual de Ano Novo */ } else if (fesLink()) setTimeout(() => { const k = fesLink(true); if (k === 'fora') { openParabens(); toast('Os postais de Natal e Ano Novo voltam em dezembro. Entretanto, há os de parabéns 🎂', 5000); } else openFesta(k); }, 400); else if (!isOldHost()) setTimeout(() => { if (!primeiraVisita() && !adventAuto() && !showTodayDlg(false)) maybeTour(); /* quem chega pela primeira vez escolhe o signo; o Advento abre na visita seguinte */ }, 600);

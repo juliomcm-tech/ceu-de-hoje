@@ -479,7 +479,7 @@ function openPersonSheet(k) {
   if ($('#xMsg')) $('#xMsg').onclick = () => openBdMsg(k); if ($('#xGift')) $('#xGift').onclick = () => { $('#infoTitle').textContent = '🎁 Ideias de prenda'; $('#infoBody').innerHTML = giftBox(x); $('#infoDlg').showModal(); };
   if ($('#cmSh')) $('#cmSh').onclick = () => shareCoupleMap(x);
   if ($('#xSpk')) $('#xSpk').onclick = e => speakText(`${first}, ${S.n}. ${rd.headline}. No amor: ${firstSentence(rd.love)} No trabalho: ${firstSentence(rd.work || '')}`, e.currentTarget, '🔊 Ouvir o dia de ' + first);
-  if ($('#xKid')) $('#xKid').onclick = () => { $('#perDlg').close(); const i = kids().findIndex(z => z.name === x.name && z.d === x.d); openKid(i >= 0 ? i : 0); };
+  if ($('#xKid')) $('#xKid').onclick = () => { $('#perDlg').close(); openKid(k); };
   if ($('#xEdit')) $('#xEdit').onclick = () => openPerson(k);
   if ($('#xDel')) $('#xDel').onclick = () => { if (!confirmBox(`Apagar ${x.name}?`)) return; const M = P.list('ceu_bdays'); M.splice(k, 1); P.setList('ceu_bdays', M); $('#perDlg').close(); render(); };
   if (!$('#perDlg').open) $('#perDlg').showModal();
