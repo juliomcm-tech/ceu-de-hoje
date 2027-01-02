@@ -294,8 +294,8 @@ const duraDe = buf => { const f = path.join(out, '_dur.mp4'); try { writeFileSyn
 const REPO = process.env.GITHUB_REPOSITORY || 'juliomcm-tech/ceu-de-hoje', ghCli = (...a) => execFileSync('gh', [...a, '-R', REPO], { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 async function enderecoDe(buf) { const nome = `reel-${Date.now()}.mp4`, f = path.join(out, nome); writeFileSync(f, buf); try { try { ghCli('release', 'view', 'videos'); } catch (e) { ghCli('release', 'create', 'videos', '--title', 'Vídeos do robô', '--notes', 'Passagem temporária dos reels com mais de 60 segundos para o Instagram.', '--latest=false'); } ghCli('release', 'upload', 'videos', f); } finally { unlinkSync(f); }
   const url = `https://github.com/${REPO}/releases/download/videos/${nome}`; for (let i = 0; i < 10; i++) { const r = await fetch(url, { method: 'HEAD' }).catch(() => null); if (r && r.ok && +r.headers.get('content-length') === buf.length) break; if (i === 9) throw new Error('o endereço do vídeo não abriu'); await sleep(3000); } return { url, apaga: () => { try { ghCli('release', 'delete-asset', 'videos', nome, '-y'); } catch (e) { } } }; }
-async function publishInstagram(buf, cap, url = '', soTeste = false) {
-  await mkdir(out, { recursive: true }); const d = duraDe(buf), longo = d > 59.5; let end = null;
+async function publishInstagram(buf, cap, url = '', soTeste = false, porEnd = false) {
+  await mkdir(out, { recursive: true }); const d = duraDe(buf); let longo = d > 59.5 || porEnd, end = null; // longo = vai por endereço
   try { if (longo && !url) { end = await enderecoDe(buf); url = end.url; } if (longo) console.log(`🔗 Vídeo de ${d.toFixed(0)} s: vai para o Instagram por endereço`);
   cap = igCap(cap);
   const collab = (process.env.IG_COLLABORATORS || '').split(',').map(x => x.trim().replace(/^@/, '')).filter(Boolean).slice(0, 3);
@@ -310,12 +310,30 @@ async function publishInstagram(buf, cap, url = '', soTeste = false) {
       if (i === 39) throw new Error('Instagram demorou demasiado a processar o vídeo');
     }
     break;
-  } catch (e) { if (v >= 3 || /demorou demasiado/.test(e.message)) throw e; console.log(`ℹ️ Instagram, tentativa ${v}: ${safe(e.message).slice(0, 160)}. Tento outra vez…`); await sleep(+process.env.BOT_POLL_MS || v * 45000); }
+  } catch (e) { if (v >= 4 || /demorou demasiado/.test(e.message)) throw e; console.log(`ℹ️ Instagram, tentativa ${v}: ${safe(e.message).slice(0, 160)}. Tento outra vez…`);
+    // o envio direto falha às vezes do lado deles (28 e 29/12, 2/1); por endereço nunca falhou: a partir da 2.ª tentativa vai por aí
+    if (!longo) try { if (!url) { end = await enderecoDe(buf); url = end.url; } longo = true; console.log('🔗 Instagram: agora por endereço'); } catch (x) { console.log('ℹ️ Sem endereço (' + safe(x.message).slice(0, 100) + '): continuo pelo envio direto'); }
+    await sleep(+process.env.BOT_POLL_MS || v * 45000); }
   if (soTeste) return 'aceite (teste, não publicado)';
   const p = await graph(`/${IG_ID}/media_publish`, { creation_id: c.id });
   return p.id;
   } finally { if (end) end.apaga(); }
 }
+
+// rede de segurança: se o Instagram falhar mesmo, o vídeo fica guardado no «release» e as rondas seguintes publicam-no (até 8 horas depois)
+const PEND = /^pendente-(\d+)\.mp4$/;
+function guardaPendente(buf, cap) { const t = Date.now(), v = path.join(out, `pendente-${t}.mp4`), x = path.join(out, `pendente-${t}.txt`); writeFileSync(v, buf); writeFileSync(x, cap); try { try { ghCli('release', 'view', 'videos'); } catch (e) { ghCli('release', 'create', 'videos', '--title', 'Vídeos do robô', '--notes', 'Passagem temporária dos reels para o Instagram.', '--latest=false'); } ghCli('release', 'upload', 'videos', x); ghCli('release', 'upload', 'videos', v); } finally { for (const f of [v, x]) try { unlinkSync(f); } catch (e) { } } }
+async function recuperaInstagram() {
+  let L = []; try { L = JSON.parse(ghCli('release', 'view', 'videos', '--json', 'assets')).assets.map(a => a.name).filter(n => PEND.test(n)).sort(); } catch (e) { return; } // ainda não há «release»: nada pendente
+  for (const n of L) { const t = +PEND.exec(n)[1], horas = (Date.now() - t) / 36e5, txt = n.replace('.mp4', '.txt'), apaga = () => { for (const k of [n, txt]) try { ghCli('release', 'delete-asset', 'videos', k, '-y'); } catch (e) { } };
+    if (horas > 8) { console.log('🗑️ Instagram: um reel por publicar passou da hora, já não sai.'); if (!DRY) apaga(); continue; }
+    await mkdir(out, { recursive: true }); ghCli('release', 'download', 'videos', '-p', n, '-p', txt, '-D', out, '--clobber'); const buf = await readFile(path.join(out, n)), cap = (await readFile(path.join(out, txt))).toString(), l1 = cap.split('\n')[0].slice(0, 60);
+    // se a resposta do Instagram se perdeu mas o reel saiu, não repete (se esta leitura falhar, também não publica)
+    const M = (await graph(`/${IG_ID}/media`, { fields: 'caption,timestamp', limit: '10' }, 'GET')).data || []; if (M.some(x => Date.parse(x.timestamp) > t - 40 * 6e4 && (x.caption || '').startsWith(l1))) { console.log('📌 Instagram: o reel pendente afinal já tinha saído.'); if (!DRY) apaga(); continue; }
+    if (DRY) { console.log('🧪 Ensaio: publicaria no Instagram o reel pendente «' + l1 + '»'); continue; }
+    try { console.log('♻️ Instagram: reel que tinha falhado,', await publishInstagram(buf, cap, '', false, true)); apaga(); } catch (e) { console.log('⚠️ Instagram: ainda não deu (' + safe(e.message).slice(0, 160) + ')'); if (horas > 5) falhou = 1; } }
+}
+let falhou = 0;
 
 // música original (sem direitos de autor): acordes suaves que mudam a cada 4 s; a progressão muda conforme o dia
 function musica() {
@@ -393,6 +411,7 @@ async function respostas() {
   const reply = (t, id, c = {}) => page.evaluate(([t, id, c]) => botReplyFor(t, id, c), [t, id, c]), MAX = 25, old = Date.now() - 5 * 864e5, done = new Set(); let n = 0;
   const pause = () => sleep(DRY ? 0 : 8000 + Math.random() * 17000);
   try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); } } catch (e) { }
+  if (IG_ID && (process.env.ONDE || 'ambos') !== 'facebook') await recuperaInstagram().catch(e => console.log('ℹ️ Reel pendente: ' + safe(e.message).slice(0, 160)));
   await fotoEspecial(page).catch(e => console.log('ℹ️ Publicação especial: ' + safe(e.message).slice(0, 160)));
   if (IG_ID) try {
     const me = await graph(`/${IG_ID}`, { fields: 'username' }, 'GET'), M = await graph(`/${IG_ID}/media`, { fields: 'id,timestamp,caption', limit: '16' }, 'GET');
@@ -430,7 +449,7 @@ async function respostas() {
 // teste: envia ao Instagram o próximo reel especial pelo caminho verdadeiro, mas NUNCA publica
 if (KIND === 'testereel') { const reels = k => [].concat((ESPECIAIS[k] && ESPECIAIS[k].foto) || []).filter(f => f.reel), dias = Object.keys(ESPECIAIS).sort().filter(d => d >= hojeYMD() && reels(d).length); if (!dias.length) console.log('🔬 Não há nenhum reel especial marcado.'); await mkdir(out, { recursive: true });
   for (const k of dias) for (const F of reels(k)) try { const buf = await readFile(path.join(root, F.reel)); console.log(`🔬 Reel de ${k} · ${path.basename(F.reel)}: ${duraDe(buf).toFixed(1)} s, ${(buf.length / 1e6).toFixed(1)} MB${F.espera ? ' (em espera)' : ''}`); console.log('🔬', await publishInstagram(buf, F.texto || F.prefixo, F.url || '', true)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); process.exitCode = 1; } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(); }
-if (KIND === 'respostas') { await respostas(); process.exit(0); }
+if (KIND === 'respostas') { await respostas(); process.exit(falhou); }
 // estatísticas (só leitura): Instagram e Facebook, por publicação e por formato; grava out/estatisticas.json
 if (KIND === 'estatisticas') {
   const R = { quando: new Date().toISOString(), ig: {}, fb: {}, erros: [] }, tryG = async (k, f) => { try { return await f(); } catch (e) { R.erros.push(k + ': ' + safe(e.message).slice(0, 160)); return null; } };
@@ -494,12 +513,12 @@ console.log(`🎬 ${path.basename(file)} (${(buf.length / 1e6).toFixed(1)} MB)\n
 if (v.ext !== 'mp4') throw new Error('o vídeo não saiu em MP4; não publico');
 if (!DRY && (!/^\d{5,}$/.test(PAGE_ID) || (IG_ID && !/^\d{5,}$/.test(IG_ID)))) { console.error('❌ O segredo META_PAGE_ID (ou IG_USER_ID) não é um número. Confirma que o token está no META_PAGE_TOKEN e não no META_PAGE_ID.'); process.exit(1); }
 // diagnóstico: manda o reel ao Instagram pelo caminho verdadeiro, SEM o publicar (o envio expira sozinho em 24 h)
-if (process.env.TESTE_IG) { try { console.log('🔬', await publishInstagram(buf, v.cap, '', true)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(0); }
+if (process.env.TESTE_IG) { for (const porEnd of [false, true]) try { console.log('🔬', porEnd ? 'por endereço:' : 'envio direto:', await publishInstagram(buf, v.cap, '', true, porEnd)); } catch (e) { console.log('🔬 ❌', safe(e.message).slice(0, 300)); } console.log('🔬 Fim do teste: nada foi publicado.'); process.exit(0); }
 if (DRY) { console.log('Modo de ensaio: não publiquei nada.'); process.exit(0); }
 try { const pg = await graph(`/${PAGE_ID}`, { fields: 'access_token' }, 'GET'); if (pg.access_token) { PTOKEN = pg.access_token; if (process.env.GITHUB_ACTIONS) console.log('::add-mask::' + PTOKEN); console.log(pg.access_token === TOKEN ? '🔑 O segredo já tem o token da página.' : '🔑 Fui buscar o token da página a partir do teu token.'); } } catch (e) { console.log('🔑 Não consegui obter o token da página (' + safe(e.message).slice(0, 120) + '); uso o do segredo.'); }
 let fail = 0; const ONDE = process.env.ONDE || 'ambos';
 if (ONDE !== 'instagram') { try { console.log('✅ Facebook:', await publishFacebook(buf, v.cap, v.imgs)); } catch (e) { fail++; console.error('❌ Facebook:', safe(e.message)); } }
-if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { fail++; console.error('❌ Instagram:', safe(e.message)); } }
+if (IG_ID && ONDE !== 'facebook') { try { console.log('✅ Instagram:', await publishInstagram(buf, v.cap)); } catch (e) { console.error('❌ Instagram:', safe(e.message)); try { guardaPendente(buf, v.cap); console.log('♻️ Instagram: o reel ficou guardado e sai sozinho na próxima ronda.'); } catch (x) { fail++; console.error('❌ Não deu para guardar o reel:', safe(x.message).slice(0, 160)); } } }
 if (storyBuf && !fail) {
   if (ONDE !== 'instagram') { try { console.log('📱 Story no Facebook:', await storyFacebook(storyBuf)); } catch (e) { console.log('ℹ️ Story no Facebook falhou (' + safe(e.message).slice(0, 160) + ')'); } }
   if (IG_ID && ONDE !== 'facebook') { try { console.log('📱 Story no Instagram:', await storyInstagram(storyBuf)); } catch (e) { console.log('ℹ️ Story no Instagram falhou (' + safe(e.message).slice(0, 160) + ')'); } }
